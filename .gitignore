@@ -22,7 +22,9 @@ yarn-error.log*
 
 # local env files
 .env*.local
-.env
+.env.homolog
+.env.prodution
+.env.me
 
 # vercel
 .vercel
@@ -35,3 +37,9 @@ next-env.d.ts
 .DS_Store
 *.pem
 next-README.md
+
+.env*
+
+.flaskenv*
+!.env.project
+!.env.vault
