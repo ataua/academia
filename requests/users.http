@@ -1,0 +1,10 @@
+@URL = http://localhost:3000/api/v1/users
+
+###
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "nome": "Teste",
+    "email": "teste1@elo.com"
+}
