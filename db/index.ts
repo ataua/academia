@@ -10,7 +10,7 @@ const {
     DB_PASSWORD = 'pwd',
 } = env
 const port = parseInt(DB_PORT)
-const dialect = DB_DIALECT as Dialect
+const dialect = DB_DIALECT == 'postgres' ? 'postgres' : 'mysql'
 
 const db = new Sequelize(
     DB_NAME,

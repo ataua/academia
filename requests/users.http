@@ -1,10 +1,37 @@
 @URL = http://localhost:3000/api/v1/users
+@STAGING = https://agendamento-delta.vercel.app/api/v1/users
+
+###
+GET {{URL}}
 
 ###
 POST {{URL}}
 Content-Type: application/json
 
 {
-    "nome": "Teste",
-    "email": "teste1@elo.com"
+    "username": "teste1",
+    "name": "Teste",
+    "lastName": "Um",
+    "email": "teste1@elo.com",
+    "whatsapp": "5541987654321",
+    "password": "password123",
+    "isAdmin": true,
+    "isInstructor": true,
+    "description": "This is really me."
+}
+
+###
+POST {{STAGING}}
+Content-Type: application/json
+
+{
+    "username": "teste1",
+    "name": "Teste",
+    "lastName": "Um",
+    "email": "teste1@elo.com",
+    "whatsapp": "5541987654321",
+    "password": "password123",
+    "isAdmin": "true",
+    "isInstructor": "true",
+    "description": "This is really me."
 }

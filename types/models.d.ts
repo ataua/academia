@@ -12,4 +12,4 @@ export interface IUserModel {
     description: string;
 }
 
-export interface IUserAttributes extends Omit<IUserModel, "id"> {}
+export interface IUserAttributes extends Omit<IUserModel, ["id", "createdAt", "updatedAt"]> {}
