@@ -6,19 +6,21 @@
     "node": "^18"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev | tee logs.txt",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "test": "jest"
   },
   "dependencies": {
+    "@types/pg": "^8.10.2",
     "autoprefixer": "10.4.15",
     "dotenv": "^16.3.1",
     "eslint": "8.49.0",
     "eslint-config-next": "13.4.19",
     "mysql2": "^3.6.1",
     "next": "13.4.19",
+    "pg": "^8.11.3",
     "postcss": "8.4.29",
     "react": "18.2.0",
     "react-dom": "18.2.0",
