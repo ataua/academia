@@ -1,23 +1,18 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { createUserService } from '../../../services/UserService'
-import { IUserAttributes } from '../../../types/models'
-
-const environment = process.env.NODE_ENV
+import { createUserRoute, getUsersRoute } from '../../../routes/userRoute'
 
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     switch ( req.method ) {
         case 'GET':
-            return res.status( 200 ).json( { message: 'GET' } )
+            try {
+                return await getUsersRoute(req,res)
+            } catch ( error ) {
+                return res.status( 400 ).json( { error } )
+            }
 
         case 'POST':
             try {
-                const userData: IUserAttributes = req.body
-                console.log( userData )
-
-                const user = await createUserService( userData )
-
-                return res.status( 200 ).json( { message: 'POST', user } )
-
+                return await createUserRoute(req,res)
             } catch ( error ) {
                 return res.status( 400 ).json( { error } )
             }

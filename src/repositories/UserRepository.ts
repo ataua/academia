@@ -12,3 +12,20 @@ export const createUser = async ( userData: IUserAttributes ): Promise<Model<IUs
         throw error;
     }
 }
+
+export const getUsers = async (): Promise<Model<IUserModel, IUserAttributes>[]> => {
+    try {
+        const users = await UserModel.findAll();
+        return users;
+    } catch ( error ) {
+        throw error;
+    }
+}
+
+export const deleteUsers = async ( id: number ): void => {
+    try {
+        await UserModel.destroy( { where: { id }, truncate: false } );
+    } catch ( error ) {
+        throw error;
+    }
+}
