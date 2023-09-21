@@ -9,10 +9,10 @@ POST {{URL}}
 Content-Type: application/json
 
 {
-    "username": "teste1",
+    "username": "teste3",
     "name": "Teste",
     "lastName": "Um",
-    "email": "teste1@elo.com",
+    "email": "teste3@elo.com",
     "whatsapp": "5541987654321",
     "password": "password123",
     "isAdmin": true,
