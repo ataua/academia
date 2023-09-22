@@ -39,3 +39,7 @@ next-README.md
 logs.txt
 credentials.json
 *secret*.*
+
+!.env.example
+
+!.env.project
