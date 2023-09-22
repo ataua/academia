@@ -13,3 +13,5 @@ export interface IUserModel {
 }
 
 export interface IUserAttributes extends Omit<IUserModel, ["id", "createdAt", "updatedAt"]> {}
+
+export interface IUserAttributesOptional extends Partial<IUserModel> {}
