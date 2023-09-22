@@ -1,4 +1,4 @@
-import './globals.css'
+import '../styles/globals.css'
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 
@@ -10,12 +10,10 @@ export const metadata: Metadata = {
 }
 
 const RootLayout = ( { children }: { children: React.ReactNode } ) => {
+    console.log('Root')
     return (
         <html lang="en">
-            <body className={ inter.className }>
-                <div>
-                    <h1>Teste</h1>
-                </div>
+            <body className={ `${inter.className} h-100vh` }>
                 { children }
             </body>
         </html>
