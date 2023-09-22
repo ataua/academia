@@ -37,3 +37,5 @@ next-env.d.ts
 *.pem
 next-README.md
 logs.txt
+credentials.json
+*secret*.*

@@ -22,7 +22,7 @@ export const getUsers = async (): Promise<Model<IUserModel, IUserAttributes>[]> 
     }
 }
 
-export const deleteUsers = async ( id: number ): void => {
+export const deleteUsers = async ( id: number ): Promise<void> => {
     try {
         await UserModel.destroy( { where: { id }, truncate: false } );
     } catch ( error ) {
