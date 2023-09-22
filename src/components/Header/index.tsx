@@ -1,9 +1,16 @@
 import { useSession, signIn, signOut } from 'next-auth/react'
 import Image from 'next/image'
 import Om from '@public/assets/images/om.jpg'
+import Link from 'next/link';
+import { useState } from 'react';
 
 const Header = () => {
     const { data: session } = useSession();
+    const [ show, setShow ] = useState( false );
+
+    const handleShow = () => {
+        setShow( !show )
+    }
 
     const handleSignin = () => {
         signIn();
@@ -14,38 +21,61 @@ const Header = () => {
     };
 
     return (
-        <header className="w-100 display-flex flex-row gap-5">
+        <>
+            { session && (
+                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-purple-600 via-pink-600 to-pink-600 transition-all ease-in-out duration-[280ms] -z-10
+            ${ show ? 'top-[96px]' : '-top-[100%]' }` }
+                >
+                    <li className='w-100 text-center'>
+                        <Link href='/cadastro' className='w-100 text-center'>Cadastro</Link>
+                    </li>
+                </ul>
+            ) }
+            <header className='p-2 bg-gradient-to-r from-indigo-800 via-purple-600 to-pink-600'>
+                <ul className=" w-100 flex flex-row gap-8 align-middle text-center list-none uppercase font-bold z-50">
+                    <li className="mr-auto">
+                        <Link href="/">
+                            <Image
+                                src={ Om }
+                                width={ 80 }
+                                height={ 80 }
+                                alt="logo"
+                                className='rounded-md'
+                                priority
+                            />
+                        </Link>
+                    </li>
 
-            <div className="m-auto">
-                <a href="#">
-                    <Image
-                        src={ Om }
-                        width={ 50 }
-                        height={ 50 }
-                        alt="logo"
-                    // layout="fixed"
-                    // className="contain center"
-                    // priority
-                    />
-                </a>
-            </div>
+                    <li className='flex'>
+                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/">About</Link>
+                    </li>
 
-            <div>
-                <a href="#">About</a>
-            </div>
+                    <li className='flex'>
+                        <button
+                            onClick={
+                                session ? handleSignout : handleSignin }
+                            className="my-auto px-6 py-4 rounded-2xl bg-gradient-to-br from-indigo-300 to-indigo-400 hover:from-indigo-200 hover:to-indigo-400 text-gray-800 font-bold uppercase "
+                        >
+                            { session ? 'sair' : 'login' }
+                        </button>
+                    </li>
 
-            <div>
-                { session ? (
-                    <button onClick={ session ? handleSignout : handleSignout } className="btn-signin">
-                        Sign out
-                    </button>
-                ) : (
-                    <button onClick={ handleSignin } className="btn-signin">
-                         Sign in
-                    </button>
-                ) }
-            </div>
-        </header>
+                    { session?.user?.image && (
+                        <li className="flex">
+                            <Image
+                                src={ session.user.image }
+                                width={ 80 }
+                                height={ 80 }
+                                alt="logo"
+                                className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
+                                onClick={ handleShow }
+                                priority
+                            />
+                        </li>
+                    ) }
+                </ul>
+            </header>
+        </>
     )
 }
 
