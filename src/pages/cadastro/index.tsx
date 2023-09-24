@@ -30,22 +30,25 @@ const Cadastro = () => {
         },
     }
     return (
-        <form action="" className='m-auto w-[80vw] min-w-[320px] max-w-[]' >
+        <form action="" >
             { Object.entries( inputs ).map( ( [ key, value ] ) => (
-                <div key={ key } className="my-2">
-                    <label htmlFor={ key }>
-                        <p className='capitalize'>{ key }</p>
-                        { value.type == 'textarea' ? (
-                            <textarea name="key" cols="30" rows="10" placeholder={ value.placeholder } className="form-textarea rounded-md" ></textarea>
-                        ) : (
-                            <input name={ key } type={ value.type } placeholder={ value.placeholder } className="form rounded-md" />
-                        ) }
+                <div key={ key } className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
+                    <label className='capitalize block pt-3 w-100' htmlFor={ key }>
+                        { key }
                     </label>
-                </div>
-            ) ) }
+                    {
+                        value.type == 'textarea' ? (
+                            <textarea name="key" cols={ 30 } rows={ 10 } placeholder={ value.placeholder } className="form-textarea rounded-md w-100" ></textarea>
+                        ) : (
+                            <input name={ key } type={ value.type } placeholder={ value.placeholder } className="form rounded-md w-100" />
+                        )
+                    }
+                </div >
+            ) )
+            }
             <button type="submit">Enviar</button>
 
-        </form>
+        </form >
     )
 }
 

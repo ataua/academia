@@ -13,7 +13,7 @@ const RootLayout = ( { children }: { children: React.ReactNode } ) => {
     console.log('Root')
     return (
         <html lang="en">
-            <body className={ `${inter.className} h-100vh` }>
+            <body className={ `font-mooli h-100vh` }>
                 { children }
             </body>
         </html>

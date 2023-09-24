@@ -8,10 +8,15 @@ const config: Config = {
     ],
     theme: {
         extend: {
+            fontFamily: {
+                mooli: [ 'Mooli', 'sans-serif' ],
+            },
         },
     },
     plugins: [
-        require('@tailwindcss/forms'),
+        require( '@tailwindcss/forms' )( {
+            // strategy: 'base'
+        } ),
     ],
 }
 
