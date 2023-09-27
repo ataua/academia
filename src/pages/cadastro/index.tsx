@@ -1,8 +1,21 @@
+import { useSession } from "next-auth/react"
+import Router from 'next/router'
+
 const Cadastro = () => {
+    const { data: session } = useSession()
+
+    const handleSubmit = ( e: React.FormEvent<HTMLFormElement> ) => {
+        e.preventDefault()
+        const formData = new FormData( e.target as HTMLFormElement )
+        const data = Object.fromEntries( formData )
+        console.log( data )
+    }
+
     const inputs = {
         nome: {
             type: 'text',
-            placeholder: 'Nome'
+            placeholder: 'Nome',
+            ...(session?.user && {value: session?.user?.name})
         },
         sobrenome: {
             type: 'text',
@@ -29,24 +42,31 @@ const Cadastro = () => {
             placeholder: 'Sobre mim'
         },
     }
+
     return (
-        <form action="" >
+        <form
+            onSubmit={ ( e ) => handleSubmit( e ) }
+            className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
+        >
             { Object.entries( inputs ).map( ( [ key, value ] ) => (
-                <div key={ key } className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
-                    <label className='capitalize block pt-3 w-100' htmlFor={ key }>
+                <div key={ key } className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
+                    <label className='capitalize block pt-2 w-100' htmlFor={ key }>
                         { key }
                     </label>
                     {
                         value.type == 'textarea' ? (
                             <textarea name="key" cols={ 30 } rows={ 10 } placeholder={ value.placeholder } className="form-textarea rounded-md w-100" ></textarea>
                         ) : (
-                            <input name={ key } type={ value.type } placeholder={ value.placeholder } className="form rounded-md w-100" />
+                            <input name={ key } type={ value.type } autoComplete={ key } placeholder={ value.placeholder } className="form rounded-md w-100" />
                         )
                     }
                 </div >
             ) )
             }
-            <button type="submit">Enviar</button>
+            <div>
+                <button type="submit" className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-green-400 hover:text-white m-2">Enviar</button>
+                <button type="reset" className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2">Limpar</button>
+            </div>
 
         </form >
     )
