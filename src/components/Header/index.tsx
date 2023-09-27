@@ -23,16 +23,16 @@ const Header = () => {
     return (
         <>
             { session && (
-                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-purple-600 via-pink-600 to-pink-600 transition-all ease-in-out duration-[280ms] -z-10
+                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-purple-600 via-pink-600 to-pink-600 transition-all ease-in-out duration-[280ms] z-10
             ${ show ? 'top-[96px]' : '-top-[100%]' }` }
                 >
-                    <li className='w-100 text-center'>
+                    <li className='w-100 text-center hover:text-white'>
                         <Link href='/cadastro' className='w-100 text-center'>Cadastro</Link>
                     </li>
                 </ul>
             ) }
-            <header className='p-2 bg-gradient-to-r from-indigo-800 via-purple-600 to-pink-600'>
-                <ul className=" w-100 flex flex-row gap-8 align-middle text-center list-none uppercase font-bold z-50">
+            <header className='p-2 bg-gradient-to-r from-indigo-800 via-purple-600 to-pink-600 sticky top-0 z-50'>
+                <ul className=" w-100 flex flex-row gap-8 align-middle text-center list-none uppercase font-bold">
                     <li className="mr-auto">
                         <Link href="/">
                             <Image
