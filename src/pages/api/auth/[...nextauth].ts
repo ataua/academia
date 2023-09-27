@@ -3,6 +3,7 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
 import { getUserByEmailAndPassword } from '@/repositories/UserRepository'
+import { hashPassword } from '../../../lib/hash';
 
 export const authOptions = {
     // Configure one or more authentication providers
@@ -23,13 +24,11 @@ export const authOptions = {
             },
             authorize: async ( credentials, req ) => {
                 try {
-                    const user = await getUserByEmailAndPassword( credentials!.email, credentials!.password );
-
-                    if ( user ) {
-                        return user;
-                    } else {
-                        return null;
-                    }
+                    const user = await getUserByEmailAndPassword(
+                        credentials!.email, credentials!.password
+                    );
+                    console.log( user )
+                    return user;
                 } catch ( error ) {
                     throw new error;
                 }
@@ -46,7 +45,6 @@ export const authOptions = {
                 }
             }
         } ),
-        // ...add more providers here
     ],
     callbacks: {
         jwt: async ( { token, user } ) => {
