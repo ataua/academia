@@ -1,17 +1,15 @@
 
 export interface IUserModel {
-    id: string;
+    id?: string;
     username: string;
     name: string;
     lastName: string;
     email: string;
-    whatsapp: string;
-    password: string;
-    isAdmin: boolean;
-    isInstructor: boolean;
-    description: string;
+    whatsapp?: string;
+    password?: string;
+    isAdmin?: boolean;
+    isInstructor?: boolean;
+    description?: string;
+    createdAt?: Date;
+    updatedAt?: Date;
 }
-
-export interface IUserAttributes extends Omit<IUserModel, ["id", "createdAt", "updatedAt"]> {}
-
-export interface IUserAttributesOptional extends Partial<IUserModel> {}

@@ -1,11 +1,11 @@
 
 import { DataTypes, Model } from "sequelize";
 import db from '../db/db'
-import { IUserAttributes, IUserModel } from "../types/models";
+import { IUserModel } from "../types/models";
 
 const { UUID, UUIDV4, STRING, TEXT, BOOLEAN } = DataTypes
 
-export const UserModel = db.define<Model<IUserModel, IUserAttributes>>( 'users',
+export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
     {
         id: {
             type: UUID,
@@ -54,5 +54,3 @@ export const UserModel = db.define<Model<IUserModel, IUserAttributes>>( 'users',
         timestamps: true
     }
 )
-
-

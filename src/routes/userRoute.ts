@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { IUserAttributes } from '../types/models';
+import { IUserModel } from '../types/models';
 import {
     createUserService,
     getUsersService,
@@ -13,7 +13,7 @@ import {
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const userData: IUserAttributes = req.body
+        const userData: IUserModel = req.body
         const user = await createUserService( userData )
         if ( user ) {
             return res.status( 201 ).json( { user } )
@@ -55,16 +55,13 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
 }
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    let { id } = req.query
-    if ( typeof id === 'object' ) {
-        id = id[ 0 ]
-    }
-    if ( id ) {
-        const userData: IUserAttributes = req.body
-        const result = await updateUserService( userData, id )
+    try {
+        const userData = {...req.body, id: req.query.id}
+        const result = await updateUserService( req.body )
         return res.status( 200 ).json( { result } )
+    } catch ( error ) {
+        throw error
     }
-    return res.status( 404 ).json( { message: 'Not Found' } )
 }
 
 export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
