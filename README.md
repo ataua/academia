@@ -85,5 +85,5 @@ npx dotenv-vault@latest push production
 :house_with_garden: Rua Estanislau Marks, 175 - Mossugue - Curitiba / PR
 
 <figure style="text-align:center">
-<img src='./namaste.jpg' style="width: clamp(320px, 80%, 900px)"/>
+<img src='./public/assets/images/namaste.jpg' style="width: clamp(320px, 80%, 900px)"/>
 </figure>
