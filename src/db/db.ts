@@ -16,7 +16,8 @@ const db = new Sequelize(
     DB_PASSWORD,
     {
         host: DB_HOST,
-        dialect
+        dialect,
+        pool: {}
     }
 );
 
