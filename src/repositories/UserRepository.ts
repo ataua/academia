@@ -17,14 +17,18 @@ export const createUser = async ( userData: IUserModel ): Promise<Model<IUserMod
     }
 }
 
-export const updateUser = async ( userData: IUserModel ): Promise<Model<IUserModel, IUserModel>> => {
+export const updateUser = async ( userData: IUserModel, id: string ): Promise<IUserModel> => {
     try {
-        const [ _, updated ] = await UserModel.update( userData, {
-            where: { id: userData.id },
-            returning: true,
-            attributes: { exclude: 'password' }
-        } );
-        return updated[ 0 ]
+        const user = await UserModel.findByPk( id, {
+            attributes: { exclude: [ 'password' ] },
+        } )
+        if ( user ) {
+            await user.update( userData )
+            await user.save()
+            const res = user.get( { plain: true } )
+            return res
+        }
+        throw new Error( 'User not found' )
     } catch ( error ) {
         throw error;
     }
@@ -66,34 +70,36 @@ export const getUsers = async (): Promise<Model<IUserModel, IUserModel>[] | null
     }
 }
 
-export const getUserByEmailAndPassword = async ( email: string, password: string ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUserByEmailAndPassword = async ( email: string, password: string ): Promise<IUserModel | null> => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            toJSON: true
         } );
-        let compareIsOK
+        let passwordIsCorrect = false
         if ( user ) {
-            compareIsOK = await comparePassword( password, user.password )
+            const pwd: string = user.get( 'password' ) as string
+            passwordIsCorrect = await comparePassword( password, pwd )
         }
-        if ( compareIsOK ) {
-            console.log( user )
-            delete user.password
-            return user;
+        if ( !user || !passwordIsCorrect ) {
+            throw new Error( 'Invalid credentials' )
         }
-        return null;
+        const { id } = user as unknown as IUserModel
+        const found = await UserModel.findByPk( id, {
+            attributes: { exclude: [ 'password' ] }
+        } );
+        return found as unknown as IUserModel;
     } catch ( error ) {
         throw error;
     }
 }
 
-export const getUserByEmail = async ( email: string ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUserByEmail = async ( email: string ): Promise<IUserModel | null> => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
             attributes: { exclude: [ 'password' ] },
         } );
-        return user;
+        return user as unknown as IUserModel;
     } catch ( error ) {
         throw error;
     }

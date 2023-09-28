@@ -3,13 +3,14 @@ import { DataTypes, Model } from "sequelize";
 import db from '../db/db'
 import { IUserModel } from "../types/models";
 
-const { UUID, UUIDV4, STRING, TEXT, BOOLEAN } = DataTypes
+const { UUIDV4, STRING, TEXT, BOOLEAN } = DataTypes
 
 export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
     {
         id: {
-            type: UUID,
+            type: UUIDV4,
             primaryKey: true,
+            allowNull: false,
             defaultValue: UUIDV4,
         },
         username: {
@@ -23,7 +24,7 @@ export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
         },
         lastName: {
             type: STRING,
-            allowNull: false,
+            allowNull: true,
         },
         email: {
             type: STRING,
@@ -32,7 +33,7 @@ export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
         },
         whatsapp: {
             type: STRING,
-            allowNull: false,
+            allowNull: true,
         },
         password: {
             type: STRING,
@@ -47,10 +48,11 @@ export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
             defaultValue: false,
         },
         description: {
-            type: TEXT
+            type: TEXT,
+            allowNull: true,
         }
     },
     {
-        timestamps: true
+        timestamps: true,
     }
 )
