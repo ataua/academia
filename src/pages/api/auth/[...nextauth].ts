@@ -43,18 +43,5 @@ export const authOptions: NextAuthOptions = {
             }
         } ),
     ],
-    callbacks: {
-        jwt: async ( { token, user } ) => {
-            if ( user ) {
-                token.id = user.id;
-            }
-
-            return token;
-        },
-    },
-    secret: "jwttoken",
-    jwt: {
-        secret: "jwttoken",
-    }
 }
 export default NextAuth( authOptions )

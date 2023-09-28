@@ -12,9 +12,6 @@
 # testando123@teste.com
 
 ###
-GET {{URL}}
-
-###
 POST {{URL}}
 Content-Type: application/json
 
@@ -47,15 +44,20 @@ Content-Type: application/json
 }
 
 ###
+GET {{URL}}
+
+###
 GET {{URL}}/21307405-62f4-45f0-8d63-c1bbf2235986
 
 ###
 DELETE {{URL}}/
 
 ###
-PATCH {{URL}}/21307405-62f4-45f0-8d63-c1bbf2235986
+PATCH {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
 
 {
-    "lastName": "Dois"
+    "lastName": "tres"
 }
+
+
 

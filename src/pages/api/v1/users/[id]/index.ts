@@ -14,7 +14,6 @@ const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return res.status( 400 ).json( { error } )
             }
 
-        case 'PUT':
         case 'PATCH':
             try {
                 return await updateUserRoute( req, res )
