@@ -1,9 +1,9 @@
 
 export interface IUserModel {
     id?: string;
-    username: string;
+    username?: string;
     name: string;
-    lastName: string;
+    lastName?: string;
     email: string;
     whatsapp?: string;
     password?: string;

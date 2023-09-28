@@ -45,7 +45,7 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
     try {
         const users = await getUsersService()
         if ( users?.length ) {
-            return res.status( 200 ).json( { users } )
+            return res.status( 200 ).json( { data: [ users ] } )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     }
@@ -56,9 +56,15 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const userData = {...req.body, id: req.query.id}
-        const result = await updateUserService( req.body )
-        return res.status( 200 ).json( { result } )
+        const { id } = req.query
+        if ( id ) {
+            const user = await updateUserService( JSON.parse( req.body ), id[0] )
+            if ( user ) {
+                return res.status( 200 ).json( { data: [ user ] } )
+            }
+            return res.status( 404 ).json( { message: 'Not Found' } )
+        }
+        return res.status( 400 ).json( { message: 'Id is necessary' } )
     } catch ( error ) {
         throw error
     }
