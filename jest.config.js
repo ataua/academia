@@ -1,12 +1,17 @@
-/**
- * For a detailed explanation regarding each configuration property, visit:
- * https://jestjs.io/docs/configuration
- */
+/** @type {import('ts-jest').JestConfigWithTsJest} */
+const { defaults } = require('jest');
 
-import type {Config} from 'jest';
+module.exports = {
+    ...defaults,
+    preset: 'ts-jest',
+    testEnvironment: 'node',
+    // transforma todos os arquivos TypeScript
+    // setupFiles: ['dotenv.config({ path: ".env.ci" })'],
+    transform: {
+        '^.{0,}\.(ts|tsx)$': 'ts-jest',
+    },
 
-const config: Config = {
-  // All imported modules in your tests should be mocked automatically
+    // All imported modules in your tests should be mocked automatically
   // automock: false,
 
   // Stop running tests after `n` failures
@@ -187,13 +192,11 @@ const config: Config = {
   // unmockedModulePathPatterns: undefined,
 
   // Indicates whether each individual test should be reported during the run
-  // verbose: undefined,
+  verbose: true,
 
   // An array of regexp patterns that are matched against all source file paths before re-running tests in watch mode
   // watchPathIgnorePatterns: [],
 
   // Whether to use watchman for file crawling
-  // watchman: true,
+  watchman: true,
 };
-
-export default config;
