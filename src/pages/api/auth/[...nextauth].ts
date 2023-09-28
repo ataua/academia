@@ -1,11 +1,10 @@
-import NextAuth from "next-auth"
+import NextAuth, {NextAuthOptions, User} from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
 import { getUserByEmailAndPassword } from '@/repositories/UserRepository'
-import { hashPassword } from '../../../lib/hash';
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
     // Configure one or more authentication providers
     providers: [
         CredentialsProvider( {
@@ -24,12 +23,10 @@ export const authOptions = {
             },
             authorize: async ( credentials, req ) => {
                 try {
-                    const user = await getUserByEmailAndPassword(
-                        credentials!.email, credentials!.password
-                    );
+                    const user = await getUserByEmailAndPassword(credentials!.email, credentials!.password);
                     console.log( user )
-                    return user;
-                } catch ( error ) {
+                    return user as unknown as User
+                } catch ( error: any ) {
                     throw new error;
                 }
             },
@@ -53,12 +50,6 @@ export const authOptions = {
             }
 
             return token;
-        },
-        session: ( { session, token } ) => {
-            if ( token ) {
-                session.id = token.id;
-            }
-            return session;
         },
     },
     secret: "jwttoken",
