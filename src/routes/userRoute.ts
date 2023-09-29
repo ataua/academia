@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { IUserModel } from '../types/models';
+import { IUser } from '../types/models';
 import {
     createUserService,
     getUsersService,
@@ -13,7 +13,7 @@ import {
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const userData: IUserModel = req.body
+        const userData: IUser = req.body
         const user = await createUserService( userData )
         if ( user ) {
             return res.status( 201 ).json( { user } )

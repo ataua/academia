@@ -1,11 +1,9 @@
 import { Model } from "sequelize";
 import { UserModel } from "../models/UserModel";
-import { IUserModel } from '../types/models.d';
+import { IUser } from '../types/models.d';
 import { comparePassword, hashPassword } from "@/lib/hash";
 
-await UserModel.sync()
-
-export const createUser = async ( userData: IUserModel ): Promise<Model<IUserModel, IUserModel>> => {
+export const createUser = async ( userData: IUser ): Promise<Model<IUser, IUser>> => {
     try {
         const user = await UserModel.create( userData, {
             returning: true,
@@ -17,7 +15,7 @@ export const createUser = async ( userData: IUserModel ): Promise<Model<IUserMod
     }
 }
 
-export const updateUser = async ( userData: IUserModel, id: string ): Promise<IUserModel> => {
+export const updateUser = async ( userData: IUser, id: string ): Promise<IUser> => {
     try {
         const user = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] },
@@ -35,7 +33,7 @@ export const updateUser = async ( userData: IUserModel, id: string ): Promise<IU
 }
 
 
-export const getUserWithPassword = async ( id: string | null ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUserWithPassword = async ( id: string | null ): Promise<Model<IUser, IUser> | null> => {
     try {
         if ( !id ) {
             return null
@@ -47,7 +45,7 @@ export const getUserWithPassword = async ( id: string | null ): Promise<Model<IU
     }
 }
 
-export const getUser = async ( id: string ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUser = async ( id: string ): Promise<Model<IUser, IUser> | null> => {
     try {
         const user = await UserModel.findByPk(
             id,
@@ -59,7 +57,7 @@ export const getUser = async ( id: string ): Promise<Model<IUserModel, IUserMode
     }
 }
 
-export const getUsers = async (): Promise<Model<IUserModel, IUserModel>[] | null> => {
+export const getUsers = async (): Promise<Model<IUser, IUser>[] | null> => {
     try {
         const users = await UserModel.findAll( {
             attributes: { exclude: [ 'password' ] }
@@ -70,7 +68,7 @@ export const getUsers = async (): Promise<Model<IUserModel, IUserModel>[] | null
     }
 }
 
-export const getUserByEmailAndPassword = async ( email: string, password: string ): Promise<IUserModel | null> => {
+export const getUserByEmailAndPassword = async ( email: string, password: string ): Promise<IUser | null> => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
@@ -83,23 +81,23 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
         if ( !user || !passwordIsCorrect ) {
             throw new Error( 'Invalid credentials' )
         }
-        const { id } = user as unknown as IUserModel
+        const { id } = user as unknown as IUser
         const found = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] }
         } );
-        return found as unknown as IUserModel;
+        return found as unknown as IUser;
     } catch ( error ) {
         throw error;
     }
 }
 
-export const getUserByEmail = async ( email: string ): Promise<IUserModel | null> => {
+export const getUserByEmail = async ( email: string ): Promise<IUser | null> => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
             attributes: { exclude: [ 'password' ] },
         } );
-        return user as unknown as IUserModel;
+        return user as unknown as IUser;
     } catch ( error ) {
         throw error;
     }

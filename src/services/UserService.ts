@@ -9,11 +9,11 @@ import {
     updateUser,
     getUserWithPassword
 } from "../repositories/UserRepository";
-import { IUserModel } from "../types/models";
+import { IUser } from "../types/models";
 import { hashPassword } from "@/lib/hash";
 
 
-export const createUserService = async ( userData: IUserModel ): Promise<Model<IUserModel, IUserModel>> => {
+export const createUserService = async ( userData: IUser ): Promise<Model<IUser, IUser>> => {
     try {
         if ( userData.password ) {
             userData.password = await hashPassword( userData.password )
@@ -25,7 +25,7 @@ export const createUserService = async ( userData: IUserModel ): Promise<Model<I
     }
 }
 
-export const getUsersService = async (): Promise<Model<IUserModel, IUserModel>[] | null> => {
+export const getUsersService = async (): Promise<Model<IUser, IUser>[] | null> => {
     try {
         return await getUsers()
     } catch ( error ) {
@@ -33,19 +33,19 @@ export const getUsersService = async (): Promise<Model<IUserModel, IUserModel>[]
     }
 }
 
-export const updateUserService = async ( userData: IUserModel, id: string ): Promise<IUserModel | null> => {
+export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser | null> => {
     try {
         if(userData.password){
             userData.password = await hashPassword(userData.password)
         }
         const updatedUser = await updateUser( userData, id )
-        return updatedUser as unknown as IUserModel
+        return updatedUser as unknown as IUser
     } catch ( error ) {
         throw error
     }
 }
 
-export const getUserService = async ( id: string ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUserService = async ( id: string ): Promise<Model<IUser, IUser> | null> => {
     try {
         return await getUser( id )
     } catch ( error ) {
@@ -53,7 +53,7 @@ export const getUserService = async ( id: string ): Promise<Model<IUserModel, IU
     }
 }
 
-export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUserModel | null> => {
+export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUser | null> => {
     try {
         return await getUserByEmailAndPassword( email, password )
     } catch ( error ) {
@@ -61,7 +61,7 @@ export const getUserByEmailAndPasswordService = async ( email: string, password:
     }
 }
 
-export const getUserByEmailService = async ( email: string ): Promise<IUserModel | null> => {
+export const getUserByEmailService = async ( email: string ): Promise<IUser | null> => {
     try {
         return await getUserByEmail( email )
     } catch ( error ) {
