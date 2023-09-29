@@ -6,7 +6,7 @@ import {
 } from '../../../../../routes/userRoute'
 
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-        switch ( req.method ) {
+    switch ( req.method ) {
         case 'GET':
             try {
                 return await getUserRoute( req, res )

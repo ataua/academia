@@ -50,7 +50,7 @@ export const UserModel = db.define<Model<IUser>>( 'users',
         description: {
             type: TEXT,
             allowNull: true,
-        }
+        },
     },
     {
         timestamps: true,

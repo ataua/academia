@@ -6,9 +6,9 @@ import { useRouter } from "next/router"
 const Home = () => {
     const { data: session } = useSession()
     const router = useRouter()
-    if ( !session ) {
-        router.push( '/login' )
-    }
+    // if ( !session ) {
+    //     router.push( '/login' )
+    // }
     return (
         <main>
             <h1>Bem-vindo (a).</h1>
