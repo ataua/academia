@@ -69,7 +69,9 @@ npx dotenv-vault@latest push production
 # Contato
 
 ## Atauã Pinali Doederlein (desenvolvedor)
-[![LinkedIn](https://img.shields.io/badge/linkedin-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ataua-doederlein/)<span style="display: inline-block; width: 22px;"></span>[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ataua.doederlein@gmail.com)<span style="display: inline-block; width: 22px;"></span>[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/+55419  88652148")
+[![LinkedIn](https://img.shields.io/badge/linkedin-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ataua-doederlein/)
+[![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:ataua.doederlein@gmail.com)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/+55419%20&88652148")
 
 
 
@@ -77,10 +79,11 @@ npx dotenv-vault@latest push production
 
 
 ## Eloir Rocha (proprietário da Casa de Elo Espaço de Yoga)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/5541996253935")
 
 :envelope_with_arrow: ...
 
-:telephone_receiver: +55 41 9.9625-3935
+:telephone_receiver: +55 41 99625-3935
 
 :house_with_garden: Rua Estanislau Marks, 175 - Mossugue - Curitiba / PR
 
