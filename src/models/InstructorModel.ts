@@ -3,11 +3,11 @@ import { DataTypes, Model } from "sequelize";
 import { IInstructor } from "../types/models";
 import { UserModel } from './UserModel';
 
-const { INTEGER, UUIDV4, BOOLEAN } = DataTypes
+const { INTEGER, UUID, BOOLEAN } = DataTypes
 
 export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
     id: {
-        type: UUIDV4,
+        type: UUID,
         primaryKey: true,
         allowNull: false,
     },

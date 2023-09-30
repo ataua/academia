@@ -3,7 +3,7 @@ import { DataTypes, Model } from "sequelize";
 import { IStudio } from "../types/models";
 import { UserModel } from "./UserModel";
 
-const { INTEGER, UUIDV4, STRING, TEXT, DATE } = DataTypes
+const { INTEGER, UUID, STRING, TEXT, DATE } = DataTypes
 
 export const StudioModel = db.define<Model<IStudio>>( 'studios', {
     id: {
@@ -38,7 +38,7 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         allowNull: true,
     },
     responsible_id: {
-        type: UUIDV4,
+        type: UUID,
         allowNull: false,
     }
 }, {

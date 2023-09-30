@@ -19,6 +19,8 @@ export const createUserService = async ( userData: IUser ): Promise<Model<IUser,
             userData.password = await hashPassword( userData.password )
             return await createUser( userData )
         }
+        userData.isAdmin = false
+        userData.isInstructor = false
         throw new Error( 'Password is required' )
     } catch ( error ) {
         throw error

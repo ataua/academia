@@ -4,7 +4,7 @@ import { EventModel } from './EventModel';
 import { UserModel } from './UserModel';
 import { IAttendee } from '@/types/models';
 
-const { INTEGER, UUIDV4 } = DataTypes
+const { INTEGER, UUID } = DataTypes
 
 export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
     id: {
@@ -13,7 +13,7 @@ export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
         autoIncrement: true,
     },
     user_id: {
-        type: UUIDV4,
+        type: UUID,
         references: {
             model: UserModel,
             key: 'id',

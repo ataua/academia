@@ -25,7 +25,7 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
         allowNull: false,
     }
 },{
-    timestamps: false,
+    timestamps: true,
 })
 StudioModel.hasMany( RoomModel, { foreignKey: 'studio_id', } )
 RoomModel.belongsTo( StudioModel )
