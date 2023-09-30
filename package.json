@@ -10,7 +10,7 @@
     "build": "node -r dotenv/config ./node_modules/.bin/next build",
     "start": "node -r dotenv/config ./node_modules/.bin/next start",
     "lint": "next lint",
-    "test": "NODE_ENV=test concurrently --kill-others 'node -r dotenv/config ./node_modules/.bin/next dev' 'jest'"
+    "test": "NODE_ENV=test concurrently --kill-others 'NODE_ENV=test node -r dotenv/config ./node_modules/.bin/next dev' 'NODE_ENV=test jest'"
   },
   "dependencies": {
     "autoprefixer": "10.4.15",

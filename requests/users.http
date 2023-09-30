@@ -16,7 +16,6 @@ POST {{URL}}
 Content-Type: application/json
 
 {
-    "username": "teste",
     "name": "Teste",
     "lastName": "Um",
     "email": "teste@teste.com",
@@ -28,29 +27,28 @@ Content-Type: application/json
 }
 
 ###
-POST {{STAGING}}
-Content-Type: application/json
+# POST {{STAGING}}
+# Content-Type: application/json
 
-{
-    "username": "teste1",
-    "name": "Teste",
-    "lastName": "Um",
-    "email": "teste1@elo.com",
-    "whatsapp": "5541987654321",
-    "password": "password123",
-    "isAdmin": "true",
-    "isInstructor": "true",
-    "description": "This is really me."
-}
+# {
+#     "name": "Teste",
+#     "lastName": "Um",
+#     "email": "teste@elo.com",
+#     "whatsapp": "5541987654321",
+#     "password": "password123",
+#     "isAdmin": "true",
+#     "isInstructor": "true",
+#     "description": "This is really me."
+# }
 
 ###
 GET {{URL}}
 
 ###
-GET {{URL}}/21307405-62f4-45f0-8d63-c1bbf2235986
+GET {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
 
 ###
-DELETE {{URL}}/
+DELETE {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
 
 ###
 PATCH {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
@@ -63,7 +61,7 @@ PATCH {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
 POST {{URL}}/email
 
 {
-    "email": "teste@teste.com"
+    "email": "teste1@teste1.com"
 }
 
 
