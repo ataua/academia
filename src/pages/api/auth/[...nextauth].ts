@@ -1,8 +1,11 @@
-import NextAuth, {NextAuthOptions, User} from "next-auth"
+import NextAuth, { NextAuthOptions, User } from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
-import { getUserByEmailAndPassword } from '@/repositories/UserRepository'
+import { createUser, getUserByEmailAndPassword } from '@/repositories/UserRepository'
+import { useUser } from '../../../context/UserContext';
+import { useRouter } from "next/navigation";
+import api from "@/lib/axios";
 
 export const authOptions: NextAuthOptions = {
     // Configure one or more authentication providers
@@ -21,11 +24,27 @@ export const authOptions: NextAuthOptions = {
                     placeholder: "******"
                 },
             },
-            authorize: async ( credentials, req ) => {
+            authorize: async ( credentials: { email: string, password: string }, req ) => {
                 try {
-                    const user = await getUserByEmailAndPassword(credentials!.email, credentials!.password);
-                    console.log( user )
-                    return user as unknown as User
+                    const user = await api.post( '/users/emailandpassword',{
+                        email: credentials.email,
+                        password: credentials.password
+                    } );
+                    if ( user ) {
+                        console.log( user )
+                        return user as unknown as User
+                    } else {
+                        // redirect to '/logon'
+                        window.location.href = "/logon";
+                        // const user = await createUser( {
+                        //     name: 'Novo Usuário',
+                        //     email: credentials.email,
+                        //     password: credentials.password
+                        // } );
+                        // console.log( user )
+                        // return user as unknown as User
+                    }
+
                 } catch ( error: any ) {
                     throw new error;
                 }
@@ -48,7 +67,7 @@ export const authOptions: NextAuthOptions = {
         strategy: "jwt"
     },
     jwt: {
-        
+
     }
 }
 export default NextAuth( authOptions )

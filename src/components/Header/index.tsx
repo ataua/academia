@@ -2,11 +2,25 @@ import { useSession, signIn, signOut } from 'next-auth/react'
 import Image from 'next/image'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useUser } from '@/context/UserContext';
+import api from '@/lib/axios';
+import useSWR from 'swr';
 
 const Header = () => {
     const { data: session } = useSession();
+    const { user, setUser } = useUser()
     const [ show, setShow ] = useState( false );
+    const { data, error, isLoading } = useSWR( '/users/email', async ( userRoute ) => {
+        if ( !session?.user ) { return null }
+        const { data: fetchUser } = await api.post( userRoute, {
+            // email: session?.user?.email
+            email: 'teste@teste.com'
+        } )
+        console.log( fetchUser )
+        setUser( fetchUser )
+        return fetchUser
+    } )
 
     const handleShow = () => {
         setShow( !show )

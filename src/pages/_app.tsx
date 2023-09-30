@@ -4,6 +4,7 @@ import Head from 'next/head';
 import { SessionProvider } from "next-auth/react";
 import { AppProps } from "next/app";
 import Header from "../components/Header";
+import UserContext from '../context/UserContext';
 
 function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps ) {
     return (
@@ -16,8 +17,10 @@ function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps )
                 <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scale=no' />
             </Head>
             <SessionProvider session={ session }>
-                <Header />
-                <Component { ...pageProps } />
+                <UserContext>
+                    <Header />
+                    <Component { ...pageProps } />
+                </UserContext>
             </SessionProvider>
         </>
     );
