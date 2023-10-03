@@ -37,13 +37,12 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         type: TEXT,
         allowNull: true,
     },
-    responsible_id: {
+    adminId: {
         type: UUID,
         allowNull: false,
     }
 }, {
     timestamps: true,
 } )
-StudioModel.belongsTo( UserModel, { foreignKey: 'responsible_id', } )
+StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', } )
 
-await StudioModel.sync()

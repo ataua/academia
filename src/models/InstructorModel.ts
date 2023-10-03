@@ -11,10 +11,9 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
         primaryKey: true,
         allowNull: false,
     },
-    studio_id: {
+    studioId: {
         type: INTEGER,
         allowNull: false,
-
     },
     can_create: {
         type: BOOLEAN,
@@ -24,5 +23,3 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
     timestamps: false
 } )
 InstructorModel.belongsTo( UserModel, { foreignKey: 'id', } )
-
-await InstructorModel.sync()

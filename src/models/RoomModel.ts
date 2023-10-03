@@ -16,7 +16,7 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
         type: STRING,
         allowNull: false,
     },
-    studio_id: {
+    studioId: {
         type: INTEGER,
         allowNull: false,
     },
@@ -27,8 +27,6 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
 },{
     timestamps: true,
 })
-StudioModel.hasMany( RoomModel, { foreignKey: 'studio_id', } )
-RoomModel.belongsTo( StudioModel )
+StudioModel.hasMany( RoomModel, { foreignKey: 'studioId', } )
+RoomModel.belongsTo( StudioModel, { foreignKey: 'studioId', } )
 
-await StudioModel.sync()
-await RoomModel.sync()

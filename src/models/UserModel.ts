@@ -51,5 +51,3 @@ export const UserModel = db.define<Model<IUser>>( 'users',
         timestamps: true,
     }
 )
-
-await UserModel.sync()

@@ -7,19 +7,14 @@ import { IAttendee } from '@/types/models';
 const { INTEGER, UUID } = DataTypes
 
 export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
-    id: {
-        type: INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-    },
-    user_id: {
+    userId: {
         type: UUID,
         references: {
             model: UserModel,
             key: 'id',
         }
     },
-    event_id: {
+    eventId: {
         type: INTEGER,
         references: {
             model: EventModel,
@@ -29,7 +24,5 @@ export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
 }, {
     timestamps: true,
 } )
-UserModel.belongsToMany( EventModel, { through: AttendeeModel } )
-EventModel.belongsToMany( UserModel, { through: AttendeeModel } )
-
-await AttendeeModel.sync()
+UserModel.belongsToMany( EventModel, { through: AttendeeModel, foreignKey: 'eventId'  } )
+EventModel.belongsToMany( UserModel, { through: AttendeeModel, foreignKey: 'userId' } )

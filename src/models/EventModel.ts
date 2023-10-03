@@ -24,7 +24,7 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         type: TEXT,
         allowNull: true,
     },
-    instructor_id: {
+    instructorId: {
         type: INTEGER,
         allowNull: false,
     },
@@ -32,7 +32,7 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         type: INTEGER,
         defaultValue: 0,
     },
-    room_id: {
+    roomId: {
         type: INTEGER,
         allowNull: false,
     },
@@ -48,6 +48,4 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
     timestamps: true,
 } )
 
-EventModel.belongsTo( RoomModel, { foreignKey: 'room_id', } )
-
-await EventModel.sync()
+EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )
