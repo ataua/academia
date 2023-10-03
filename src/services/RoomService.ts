@@ -17,7 +17,7 @@ export const getRoomsService = async () => {
     }
 }
 
-export const getRoomService = async (id: number) => {
+export const getRoomByIdService = async (id: number) => {
     try {
         return await getRoomById(id)
     } catch (error) {

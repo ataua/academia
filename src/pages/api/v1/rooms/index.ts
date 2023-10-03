@@ -1,13 +1,16 @@
-import { createRoomService, getRoomsService } from '@/services/RoomService';
+import { createRoomRoute, getRoomsRoute } from '@/routes/RoomRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const RoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
+
             case 'GET':
-                return res.status( 200 ).json( await getRoomsService() );
+                return await getRoomsRoute( req, res )
+
             case 'POST':
-                return res.status( 200 ).json( await createRoomService( req.body ) );
+                return await createRoomRoute( req, res )
+
             default:
                 return res.status( 405 ).json( { message: 'Method not allowed' } );
         }
