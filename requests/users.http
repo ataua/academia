@@ -1,7 +1,7 @@
 @URL = http://localhost:3000/api/v1/users
 @STAGING = https://agendamento-delta.vercel.app/api/v1/users
 
-# usuários de teste
+### usuários de teste autorizados no OAuth do google
 # ataua.doederlein@gmail.com
 # teste@teste.com
 # teste1@teste.com
@@ -11,58 +11,52 @@
 # teste5@teste.com
 # testando123@teste.com
 
-###
+### criar user
+# POST {{STAGING}}
 POST {{URL}}
 Content-Type: application/json
 
 {
-    "name": "Teste",
+    "name": "Teste2",
     "lastName": "Um",
-    "email": "teste@teste.com",
+    "email": "teste2@teste.com",
     "whatsapp": "5541987654321",
     "password": "teste",
     "isAdmin": true,
-    "isInstructor": false,
+    "isInstructor": true,
     "description": "This is really me."
 }
 
-###
-# POST {{STAGING}}
-# Content-Type: application/json
-
-# {
-#     "name": "Teste",
-#     "lastName": "Um",
-#     "email": "teste@elo.com",
-#     "whatsapp": "5541987654321",
-#     "password": "password123",
-#     "isAdmin": "true",
-#     "isInstructor": "true",
-#     "description": "This is really me."
-# }
-
-###
+### recuperar users
 GET {{URL}}
 
-###
-GET {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
+### recuperar user pelo id
+GET {{URL}}/0c869e11-9990-438c-b8db-5e6b49143699
 
-###
-DELETE {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
+### recuperar user pelo email
+POST {{URL}}/email
+Content-Type: application/json
 
-###
-PATCH {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
+{
+    "email": "teste2@teste.com"
+}
+
+### recuperar user por email e password
+POST {{URL}}/emailandpassword
+Content-Type: application/json
+
+{
+    "email": "teste2@teste.com",
+    "password": "teste"
+}
+
+### alterar user
+PATCH {{URL}}/0c869e11-9990-438c-b8db-5e6b49143699
+Content-Type: application/json
 
 {
     "lastName": "tres"
 }
 
-###
-POST {{URL}}/email
-
-{
-    "email": "teste1@teste1.com"
-}
-
-
-
+### deletar user
+DELETE {{URL}}/5629f49b-bbbd-4fe6-a445-ec5bb7c26746
