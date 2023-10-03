@@ -5,7 +5,7 @@ import {
     updateUserRoute
 } from '../../../../../routes/userRoute'
 
-const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     switch ( req.method ) {
         case 'GET':
             try {
@@ -33,4 +33,4 @@ const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     }
 }
 
-export default UsersRoute
+export default UsersIdRoute

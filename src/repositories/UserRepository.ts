@@ -3,7 +3,7 @@ import { UserModel } from "../models/UserModel";
 import { IUser } from '../types/models.d';
 import { comparePassword, hashPassword } from "@/lib/hash";
 
-export const createUser = async ( userData: IUser ): Promise<Model<IUser, IUser>> => {
+export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
         const user = await UserModel.create( userData, {
             returning: true,
@@ -23,7 +23,9 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser> 
         if ( user ) {
             await user.update( userData )
             await user.save()
-            const res = user.get( { plain: true } )
+            const res = user.get( {
+                plain: true,
+            } )
             return res
         }
         throw new Error( 'User not found' )
@@ -33,7 +35,7 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser> 
 }
 
 
-export const getUserWithPassword = async ( id: string | null ): Promise<Model<IUser, IUser> | null> => {
+export const getUserWithPassword = async ( id: string | null ): Promise<Model<IUser> | null> => {
     try {
         if ( !id ) {
             return null
@@ -45,7 +47,7 @@ export const getUserWithPassword = async ( id: string | null ): Promise<Model<IU
     }
 }
 
-export const getUser = async ( id: string ): Promise<Model<IUser, IUser> | null> => {
+export const getUserById = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
         const user = await UserModel.findByPk(
             id,
@@ -57,7 +59,7 @@ export const getUser = async ( id: string ): Promise<Model<IUser, IUser> | null>
     }
 }
 
-export const getUsers = async (): Promise<Model<IUser, IUser>[] | null> => {
+export const getUsers = async (): Promise<Model<IUser>[] | null> => {
     try {
         const users = await UserModel.findAll( {
             attributes: { exclude: [ 'password' ] }

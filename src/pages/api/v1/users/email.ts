@@ -1,7 +1,7 @@
 import { getUserByEmail } from '@/repositories/UserRepository';
 import { NextApiRequest, NextApiResponse } from 'next';
 
-const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     if ( req.method === 'POST' ) {
         // TODO: authorization
         try {
@@ -20,4 +20,4 @@ const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
     }
     res.status( 400 ).json( { message: 'Method not allowed' } )
 }
-export default getUserByEmailRoute;
+export default GetUserByEmailRoute;

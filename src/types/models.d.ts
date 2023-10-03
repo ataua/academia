@@ -20,7 +20,7 @@ export interface IStudio {
     email: string;
     website?: string;
     description?: string;
-    responsible_id?: string;
+    adminId: string;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -28,27 +28,35 @@ export interface IStudio {
 export interface IRoom {
     id?: number;
     name: string;
-    studio_id: number;
+    studioId: number;
     capacity: number;
     createdAt?: Date;
     updatedAt?: Date;
 }
 
 export interface IInstructor {
-    id: string;
-    studio_id: number;
+    id?: string;
+    studioId: number;
     can_create: boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }
 
 export interface IScheduleModel {
-    id: number
+    id?: number
     date: Date;
     start_time: Time;
     end_time: Time;
-    room_id: number;
-    event_id: number;
+    roomId: number;
+    eventId: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IInstructorRoom {
+    id?: number;
+    instructorId: number;
+    roomId: number;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -57,10 +65,10 @@ export interface IEvent {
     id?: number;
     name: string;
     type: 'class' | 'meeting';
-    description?: string;
-    instructor_id: number;
+    description: string;
+    instructorId: number;
     price?: number;
-    room_id: number;
+    roomId: number;
     available_spots: number;
     is_authorized: boolean;
     createdAt?: Date;
@@ -68,9 +76,9 @@ export interface IEvent {
 }
 
 export interface IAttendee {
-    id: number;
-    user_id: string;
-    event_id: number;
+    id?: number;
+    userId: string;
+    eventId: number;
     createdAt?: Date;
     updatedAt?: Date;
 }

@@ -45,7 +45,7 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
     try {
         const users = await getUsersService()
         if ( users?.length ) {
-            return res.status( 200 ).json( { data: [ users ] } )
+            return res.status( 200 ).json( users )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     }
@@ -56,11 +56,14 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const { id } = req.query
+        let { id } = req.query
+        if ( typeof id === 'object' ) {
+            id = id[ 0 ]
+        }
         if ( id ) {
-            const user = await updateUserService( JSON.parse( req.body ), id[0] )
+            const user = await updateUserService( req.body, id )
             if ( user ) {
-                return res.status( 200 ).json( { data: [ user ] } )
+                return res.status( 200 ).json( user )
             }
             return res.status( 404 ).json( { message: 'Not Found' } )
         }
@@ -102,8 +105,11 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
-        await deleteUserService( id )
-        return res.status( 204 ).json( { message: 'No Content' } )
+        const deleted = await deleteUserService( id )
+        if ( deleted != 0 ) {
+            return res.status( 204 ).json( { message: 'No Content' } )
+        }
+        return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error ) {
         throw error
     }

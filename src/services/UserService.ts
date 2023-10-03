@@ -1,7 +1,7 @@
 import { Model } from "sequelize";
 import {
     createUser,
-    getUser,
+    getUserById,
     getUsers,
     getUserByEmail,
     getUserByEmailAndPassword,
@@ -13,7 +13,7 @@ import { IUser } from "../types/models";
 import { hashPassword } from "@/lib/hash";
 
 
-export const createUserService = async ( userData: IUser ): Promise<Model<IUser, IUser>> => {
+export const createUserService = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
         if ( userData.password ) {
             userData.password = await hashPassword( userData.password )
@@ -27,7 +27,7 @@ export const createUserService = async ( userData: IUser ): Promise<Model<IUser,
     }
 }
 
-export const getUsersService = async (): Promise<Model<IUser, IUser>[] | null> => {
+export const getUsersService = async (): Promise<Model<IUser>[] | null> => {
     try {
         return await getUsers()
     } catch ( error ) {
@@ -35,21 +35,31 @@ export const getUsersService = async (): Promise<Model<IUser, IUser>[] | null> =
     }
 }
 
-export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser | null> => {
+export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser> => {
     try {
-        if(userData.password){
-            userData.password = await hashPassword(userData.password)
+        const user = await getUserWithPassword( id )
+        if ( !user ) {
+            throw new Error( 'User not found' )
+        }
+        if ( userData.email ) {
+            const userByEmail = await getUserByEmail( userData.email )
+            if ( userByEmail && userByEmail.id !== id ) {
+                throw new Error( 'Email already in use' )
+            }
+        }
+        if ( userData.password ) {
+            userData.password = await hashPassword( userData.password )
         }
         const updatedUser = await updateUser( userData, id )
-        return updatedUser as unknown as IUser
+        return updatedUser
     } catch ( error ) {
         throw error
     }
 }
 
-export const getUserService = async ( id: string ): Promise<Model<IUser, IUser> | null> => {
+export const getUserService = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
-        return await getUser( id )
+        return await getUserById( id )
     } catch ( error ) {
         throw error
     }
@@ -71,9 +81,9 @@ export const getUserByEmailService = async ( email: string ): Promise<IUser | nu
     }
 }
 
-export const deleteUserService = async ( id: string ): Promise<void> => {
+export const deleteUserService = async ( id: string ): Promise<number> => {
     try {
-        await deleteUser( id )
+        return await deleteUser( id )
     } catch ( error ) {
         throw error
     }
