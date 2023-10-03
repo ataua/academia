@@ -18,11 +18,11 @@ export const ScheduleModel = db.define<Model<IScheduleModel>>(
             type: DATE,
             allowNull: false,
         },
-        start_time: {
+        startTime: {
             type: TIME,
             allowNull: false,
         },
-        end_time: {
+        endTime: {
             type: TIME,
             allowNull: false,
         },

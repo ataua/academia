@@ -36,11 +36,11 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         type: INTEGER,
         allowNull: false,
     },
-    available_spots: {
+    availableSpots: {
         type: INTEGER,
         defaultValue: 0,
     },
-    is_authorized: {
+    isAuthorized: {
         type: BOOLEAN,
         defaultValue: false,
     }

@@ -15,7 +15,7 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
         type: INTEGER,
         allowNull: false,
     },
-    can_create: {
+    canCreate: {
         type: BOOLEAN,
         defaultValue: false,
     }
