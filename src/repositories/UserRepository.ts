@@ -15,7 +15,7 @@ export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     }
 }
 
-export const updateUser = async ( userData: IUser, id: string ): Promise<IUser> => {
+export const updateUser = async ( userData: IUser, id: string ): Promise<IUser | null> => {
     try {
         const user = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] },
@@ -28,7 +28,7 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser> 
             } )
             return res
         }
-        throw new Error( 'User not found' )
+        return null
     } catch ( error ) {
         throw error;
     }

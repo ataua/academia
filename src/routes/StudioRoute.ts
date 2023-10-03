@@ -1,4 +1,4 @@
-import { createStudioService, deleteStudioService, getStudioByIdService, getStudiosService, updateStudioService } from '@/services/StudioServices';
+import { createStudioService, deleteStudioService, getStudioByIdService, getStudiosService, updateStudioService } from '@/services/StudioService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 export const createStudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -7,7 +7,7 @@ export const createStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
         if ( studio ) {
             return res.status( 200 ).json( studio )
         }
-        return res.status( 400 ).json( { message: 'Error creating new studio.' } )
+        return res.status( 500 ).json( { message: 'Error creating new studio.' } )
     } catch ( error ) {
         throw error
     }
@@ -22,12 +22,9 @@ export const getStudiosRoute = async ( req: NextApiRequest, res: NextApiResponse
     }
 }
 
-export const getStudioById = async ( req: NextApiRequest, res: NextApiResponse ) => {
+export const getStudioByIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id } = req.query
-        if ( !id ) {
-            return res.status( 400 ).json( { message: 'Id is necessary' } )
-        }
+        let { id = '0' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
@@ -35,7 +32,7 @@ export const getStudioById = async ( req: NextApiRequest, res: NextApiResponse )
         if ( studio ) {
             return res.status( 200 ).json( studio )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        return res.status( 404 ).json( { message: 'Studio not Found' } )
     } catch ( error ) {
         throw error
     }
@@ -43,10 +40,7 @@ export const getStudioById = async ( req: NextApiRequest, res: NextApiResponse )
 
 export const updateStudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id } = req.query
-        if ( !id ) {
-            return res.status( 400 ).json( { message: 'Id is necessary' } )
-        }
+        let { id = '0' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
@@ -55,7 +49,7 @@ export const updateStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
         if ( updated ) {
             return res.status( 200 ).json( updated )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        return res.status( 404 ).json( { message: 'Studio not Found' } )
     } catch ( error ) {
         throw error
     }
@@ -63,10 +57,7 @@ export const updateStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
 
 export const deleteStudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id } = req.query
-        if ( !id ) {
-            return res.status( 400 ).json( { message: 'Id is necessary' } )
-        }
+        let { id = '0' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
@@ -74,7 +65,7 @@ export const deleteStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
         if ( deleted != 0 ) {
             return res.status( 204 ).json( { message: 'No Content' } )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        return res.status( 404 ).json( { message: 'Studio not Found' } )
     }
     catch ( error ) {
         throw error

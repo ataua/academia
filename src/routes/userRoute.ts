@@ -16,9 +16,9 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         const userData: IUser = req.body
         const user = await createUserService( userData )
         if ( user ) {
-            return res.status( 201 ).json( { user } )
+            return res.status( 201 ).json( user )
         }
-        return res.status( 400 ).json( { message: 'Bad Request' } )
+        return res.status( 500 ).json( { message: 'Could not create user' } )
     }
     catch ( error ) {
         throw error
@@ -27,15 +27,15 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
 
 export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '' } = req.query
+        let { id = 'none' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
         const user = await getUserService( id )
         if ( user ) {
-            return res.status( 200 ).json( { user } )
+            return res.status( 200 ).json( user )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error ) {
         throw error
     }
@@ -44,10 +44,7 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         const users = await getUsersService()
-        if ( users?.length ) {
-            return res.status( 200 ).json( users )
-        }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        return res.status( 200 ).json( users )
     }
     catch ( error ) {
         throw error
@@ -56,18 +53,15 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id } = req.query
+        let { id = 'none' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }
-        if ( id ) {
-            const user = await updateUserService( req.body, id )
-            if ( user ) {
-                return res.status( 200 ).json( user )
-            }
-            return res.status( 404 ).json( { message: 'Not Found' } )
+        const user = await updateUserService( req.body, id )
+        if ( user ) {
+            return res.status( 200 ).json( user )
         }
-        return res.status( 400 ).json( { message: 'Id is necessary' } )
+        return res.status( 404 ).json( { message: 'User ot Found' } )
     } catch ( error ) {
         throw error
     }
@@ -101,7 +95,7 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
 
 export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '' } = req.query
+        let { id = 'none' } = req.query
         if ( typeof id === 'object' ) {
             id = id[ 0 ]
         }

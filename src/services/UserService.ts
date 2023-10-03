@@ -35,11 +35,11 @@ export const getUsersService = async (): Promise<Model<IUser>[] | null> => {
     }
 }
 
-export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser> => {
+export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser | null> => {
     try {
         const user = await getUserWithPassword( id )
         if ( !user ) {
-            throw new Error( 'User not found' )
+            return null
         }
         if ( userData.email ) {
             const userByEmail = await getUserByEmail( userData.email )

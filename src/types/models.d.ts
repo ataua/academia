@@ -37,7 +37,7 @@ export interface IRoom {
 export interface IInstructor {
     id?: string;
     studioId: number;
-    can_create: boolean;
+    canCreate: boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -45,8 +45,8 @@ export interface IInstructor {
 export interface IScheduleModel {
     id?: number
     date: Date;
-    start_time: Time;
-    end_time: Time;
+    startTime: Time;
+    endTime: Time;
     roomId: number;
     eventId: number;
     createdAt?: Date;
@@ -69,8 +69,8 @@ export interface IEvent {
     instructorId: number;
     price?: number;
     roomId: number;
-    available_spots: number;
-    is_authorized: boolean;
+    availableSpots: number;
+    isAuthorized: boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }
