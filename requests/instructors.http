@@ -5,24 +5,24 @@ POST {{URL}}
 Content-Type: application/json
 
 {
-    "id": "Casa de Elo Sala 1",
+    "id": "65732e29-87d7-4955-94ca-d1bf1e4ccce9",
     "studioId": 3,
-    "canCreate": 32
+    "canCreate": false
 }
 
 ### recuperar todos os instructors
 GET {{URL}}
 
 ### recuperar um instructor pelo id
-GET {{URL}}/1
+GET {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9
 
 ### alterar um instructor
-PATCH {{URL}}/1
+PATCH {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9
 Content-Type: application/json
 
 {
-  "capacity": 40
+  "canCreate": true
 }
 
 ### deletar um instructor
-DELETE {{URL}}/1
+DELETE {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9
