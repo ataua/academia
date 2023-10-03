@@ -1,18 +1,21 @@
-import { createStudioService, getStudiosService } from '@/services/StudioService';
+import { createStudioRoute, getStudiosRoute } from '@/routes/StudioRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    switch ( req.method ) {
-        case 'GET':
-            const studios = await getStudiosService()
-            return res.status( 200 ).json( studios )
-        case 'POST':
-            const studio = await createStudioService( req.body )
-            if ( studio ) {
-                return res.status( 201 ).json( studio )
-            }
-        default:
-            return res.status( 405 ).json( { message: 'Method not allowed' } );
+    try {
+        switch ( req.method ) {
+
+            case 'GET':
+                return await getStudiosRoute( req, res )
+
+            case 'POST':
+                return await createStudioRoute( req, res )
+
+            default:
+                return res.status( 405 ).json( { message: 'Method not allowed' } );
+        }
+    } catch ( error ) {
+        throw error
     }
 }
 
