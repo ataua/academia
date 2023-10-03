@@ -1,0 +1,28 @@
+@URL =http://localhost:3000/api/v1/instructors
+
+### criar instructor
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "id": "Casa de Elo Sala 1",
+    "studioId": 3,
+    "canCreate": 32
+}
+
+### recuperar todos os instructors
+GET {{URL}}
+
+### recuperar um instructor pelo id
+GET {{URL}}/1
+
+### alterar um instructor
+PATCH {{URL}}/1
+Content-Type: application/json
+
+{
+  "capacity": 40
+}
+
+### deletar um instructor
+DELETE {{URL}}/1
