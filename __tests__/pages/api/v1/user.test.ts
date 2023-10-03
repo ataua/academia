@@ -11,3 +11,11 @@ describe( "Teste Endpoints user", () => {
         expect( res.status ).toBe( 200 );
     } );
 } );
+
+// criar user
+// alterar user
+// recuperar users
+// recuperar user pelo id
+// recuperar user pelo email
+// recuperar user por email e password
+// deletar user
