@@ -1,6 +1,8 @@
-import { Model } from "sequelize";
+import { Association, Model } from "sequelize";
 import { StudioModel } from "../models/StudioModel";
 import { IStudio } from '../types/models.d';
+import { RoomModel } from "@/models/RoomModel";
+import { InstructorModel } from "@/models/InstructorModel";
 
 export const createStudio = async ( StudioData: IStudio ): Promise<Model<IStudio>> => {
     try {
@@ -16,16 +18,29 @@ export const createStudio = async ( StudioData: IStudio ): Promise<Model<IStudio
 
 export const getStudioById = async ( id: number ): Promise<Model<IStudio> | null> => {
     try {
-        const studio = await StudioModel.findByPk( id );
+        const studio = await StudioModel.findByPk(
+            id,
+            {
+                include: {
+                    model: RoomModel,
+                },
+            }
+        );
         return studio;
     } catch ( error ) {
         throw error;
     }
 }
 
-export const getStudios = async (): Promise<Model<IStudio>[] > => {
+export const getStudios = async (): Promise<Model<IStudio>[]> => {
     try {
-        const studios = await StudioModel.findAll();
+        const studios = await StudioModel.findAll( {
+            include: [ {
+                model: RoomModel,
+            }, {
+                model: InstructorModel,
+            } ],
+        } );
         return studios;
     } catch ( error ) {
         throw error;
