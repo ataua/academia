@@ -6,7 +6,7 @@ Content-Type: application/json
 
 {
     "name": "Casa de Elo Sala 1",
-    "studioId": 3,
+    "studioId": 2,
     "capacity": 32
 }
 

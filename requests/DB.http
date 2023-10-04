@@ -1,0 +1,5 @@
+### Update DB
+GET http://localhost:3000/api/v1/updateDb
+
+### DROP and RECREATE DB
+GET http://localhost:3000/api/v1/createDb

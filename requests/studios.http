@@ -9,14 +9,14 @@ Content-Type: application/json
     "address": "R etc 123",
     "phone": "41-123456789",
     "email": "casadeelo@casadeelo.com",
-    "adminId": "f9272948-753c-41d7-a5b5-281e08783931"
+    "adminId": "416e5330-631b-48f4-bb75-b2691d66af2d"
 }
 
 ### recuperar todos os studios
 GET {{URL}}
 
 ### recuperar um studio pelo id
-GET {{URL}}/1
+GET {{URL}}/2
 
 ### alterar um studio
 PATCH {{URL}}/1
