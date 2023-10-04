@@ -4,7 +4,7 @@ import { IInstructorRoom } from "../types/models";
 import { RoomModel } from './RoomModel';
 import { InstructorModel } from './InstructorModel';
 
-const { INTEGER, UUID, BOOLEAN } = DataTypes
+const { INTEGER, UUID } = DataTypes
 
 export const InstructorRoomModel = db.define<Model<IInstructorRoom>>( 'instructors_rooms',
     {

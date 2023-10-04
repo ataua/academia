@@ -28,11 +28,11 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         await AttendeeModel.sync( { alter: true } )
         await ScheduleModel.sync( { alter: true } )
 
-        return res.status( 200 ).json( { message: "Database updated" } )
+        return res.status( 200 ).json( { message: "Database (re)created" } )
 
     } catch ( error ) {
         throw error
     }
-
 }
+
 export default UpdateDbRoute
