@@ -16,45 +16,44 @@ const Logon = () => {
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
         delete data.repeat_password
-        console.log(data)
-        const fetchUser = await api.post( '/users', data )
+        const fetchUser = await api.post( '/users', data, { headers: { "Content-Type": "application/json; charset=UTF-8" } } )
         console.log( fetchUser )
     }
 
     const inputs = {
         name: {
-            title:'nome',
+            title: 'nome',
             type: 'text',
             placeholder: 'Nome',
         },
         lastName: {
-            title:'sobrenome',
+            title: 'sobrenome',
             type: 'text',
             placeholder: 'Sobrenome'
         },
         email: {
-            title:'e-mail',
+            title: 'e-mail',
             type: 'text',
             placeholder: 'meu.email@exemplo.com'
         },
         whatsapp: {
-            title:'fone / whatsapp',
+            title: 'fone / whatsapp',
             type: 'text',
             placeholder: 'Fone / WhatsApp'
             // TODO: máscara
         },
         password: {
-            title:'senha',
+            title: 'senha',
             type: 'password',
             placeholder: '123456'
         },
         'repeat_password': {
-            title:'repita a senha',
+            title: 'repita a senha',
             type: 'password',
             placeholder: '******'
         },
         description: {
-            title:'descrição',
+            title: 'descrição',
             type: 'textarea',
             placeholder: 'Sobre mim'
         },

@@ -5,7 +5,7 @@ export const createStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
     try {
         const studio = await createStudioService( req.body )
         if ( studio ) {
-            return res.status( 200 ).json( studio )
+            return res.status( 201 ).json( studio )
         }
         return res.status( 500 ).json( { message: 'Error creating new studio.' } )
     } catch ( error ) {

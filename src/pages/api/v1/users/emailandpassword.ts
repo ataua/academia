@@ -8,11 +8,10 @@ const GetUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: NextApi
         try {
             const { email, password } = req.body;
             const user = await getUserByEmailAndPassword( email, password );
-            if ( !!user ) {
-                res.status( 200 ).json( user );
-            } else {
-                res.status( 404 ).json( { message: 'User not found' } );
+            if ( user ) {
+                return res.status( 200 ).json( user );
             }
+            return res.status( 404 ).json( user )
         }
         catch ( error ) {
             throw error
