@@ -2,6 +2,7 @@
 import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IUser } from "../types/models";
+import { ImageModel } from './ImageModel';
 
 const { UUID, UUIDV4, STRING, TEXT, BOOLEAN } = DataTypes
 
@@ -34,6 +35,10 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: STRING,
             allowNull: false,
         },
+        imageId: {
+            type: STRING,
+            allowNull: true,
+        },
         isAdmin: {
             type: BOOLEAN,
             defaultValue: false,
@@ -51,3 +56,6 @@ export const UserModel = db.define<Model<IUser>>( 'users',
         timestamps: true,
     }
 )
+
+UserModel.hasOne(ImageModel, {foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE'})
+ImageModel.belongsTo(UserModel, {foreignKey: 'imageId'})

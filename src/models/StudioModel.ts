@@ -2,6 +2,7 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IStudio } from "../types/models";
 import { UserModel } from "./UserModel";
+import { ImageModel } from './ImageModel';
 
 const { INTEGER, UUID, STRING, TEXT, DATE } = DataTypes
 
@@ -16,6 +17,10 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         type: STRING,
         allowNull: false,
         unique: true,
+    },
+    imageId: {
+        type: STRING,
+        allowNull: true,
     },
     address: {
         type: STRING,
@@ -45,4 +50,9 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
     timestamps: true,
 } )
 StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', } )
+UserModel.hasMany( StudioModel, { foreignKey: 'adminId', } )
+
+StudioModel.hasOne( ImageModel, { foreignKey: 'ImageId', } )
+ImageModel.belongsTo( StudioModel )
+
 

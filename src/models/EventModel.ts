@@ -2,8 +2,10 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IEvent } from "../types/models";
 import { RoomModel } from './RoomModel';
+import { InstructorModel } from './InstructorModel';
+import { ImageModel } from './ImageModel';
 
-const { INTEGER, STRING, ENUM, TEXT, BOOLEAN } = DataTypes
+const { UUID, INTEGER, STRING, ENUM, TEXT, BOOLEAN } = DataTypes
 
 export const EventModel = db.define<Model<IEvent>>( 'events', {
     id: {
@@ -24,13 +26,22 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         type: TEXT,
         allowNull: true,
     },
-    instructorId: {
-        type: INTEGER,
-        allowNull: false,
-    },
     price: {
         type: INTEGER,
         defaultValue: 0,
+    },
+    priceType: {
+        type: ENUM,
+        values: [ 'monthly', 'once' ],
+        allowNull: false,
+    },
+    imageId: {
+        type: INTEGER,
+        allowNull: true,
+    },
+    instructorId: {
+        type: UUID,
+        allowNull: false,
     },
     roomId: {
         type: INTEGER,
@@ -48,4 +59,11 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
     timestamps: true,
 } )
 
+EventModel.hasOne( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+ImageModel.belongsTo( EventModel, { foreignKey: 'imageId' } )
+
+RoomModel.hasMany( EventModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE', } )
 EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )
+
+InstructorModel.hasMany( EventModel, { foreignKey: 'instructorId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+EventModel.belongsTo( InstructorModel, { foreignKey: 'instructorId' } )

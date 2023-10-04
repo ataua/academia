@@ -1,6 +1,13 @@
+
+interface IImage {
+    id?: number;
+    alt: string;
+    url: string;
+}
 export interface IUser {
     id?: string;
     name: string;
+    imageId?: number;
     lastName?: string;
     email: string;
     whatsapp?: string;
@@ -15,6 +22,7 @@ export interface IUser {
 export interface IStudio {
     id?: number;
     name: string;
+    imageId?: string;
     address: string;
     phone: string;
     email: string;
@@ -28,6 +36,7 @@ export interface IStudio {
 export interface IRoom {
     id?: number;
     name: string;
+    imageId?: number;
     studioId: number;
     capacity: number;
     createdAt?: Date;
@@ -38,6 +47,29 @@ export interface IInstructor {
     id?: string;
     studioId: number;
     canCreate: boolean;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IInstructorRoom {
+    instructorId: string;
+    roomId: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IEvent {
+    id?: number;
+    name: string;
+    type: 'class' | 'meeting';
+    description?: string;
+    price?: number;
+    priceType: 'monthly' | 'once';
+    imageId?: number;
+    instructorId: string;
+    roomId: number;
+    availableSpots: number;
+    isAuthorized: boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -53,30 +85,7 @@ export interface IScheduleModel {
     updatedAt?: Date;
 }
 
-export interface IInstructorRoom {
-    id?: number;
-    instructorId: number;
-    roomId: number;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-export interface IEvent {
-    id?: number;
-    name: string;
-    type: 'class' | 'meeting';
-    description: string;
-    instructorId: number;
-    price?: number;
-    roomId: number;
-    availableSpots: number;
-    isAuthorized: boolean;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
 export interface IAttendee {
-    id?: number;
     userId: string;
     eventId: number;
     createdAt?: Date;

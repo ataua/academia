@@ -2,6 +2,7 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IInstructor } from "../types/models";
 import { UserModel } from './UserModel';
+import { StudioModel } from './StudioModel';
 
 const { INTEGER, UUID, BOOLEAN } = DataTypes
 
@@ -20,6 +21,11 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
         defaultValue: false,
     }
 }, {
-    timestamps: false
+    timestamps: true
 } )
-InstructorModel.belongsTo( UserModel, { foreignKey: 'id', } )
+
+InstructorModel.belongsTo( UserModel, { foreignKey: 'id' } )
+UserModel.hasMany( InstructorModel, { foreignKey: 'id' } )
+
+InstructorModel.belongsTo( StudioModel, { foreignKey: 'studioId' } )
+StudioModel.hasMany( InstructorModel, { foreignKey: 'studioId' } )

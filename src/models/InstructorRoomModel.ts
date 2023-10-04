@@ -8,12 +8,6 @@ const { INTEGER, UUID, BOOLEAN } = DataTypes
 
 export const InstructorRoomModel = db.define<Model<IInstructorRoom>>( 'instructors_rooms',
     {
-        id: {
-            type: INTEGER,
-            allowNull: false,
-            primaryKey: true,
-            autoIncrement: true,
-        },
         instructorId: {
             type: UUID,
             allowNull: false,
@@ -24,7 +18,7 @@ export const InstructorRoomModel = db.define<Model<IInstructorRoom>>( 'instructo
         }
     },
     {
-        timestamps: false
+        timestamps: true
     }
 )
 InstructorModel.belongsToMany( RoomModel, { through: InstructorRoomModel, foreignKey: 'instructorId', } )
