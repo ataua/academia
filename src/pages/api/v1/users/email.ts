@@ -1,22 +1,31 @@
-import { getUserByEmail } from '@/repositories/UserRepository';
+import Err from '@/lib/err';
+import { getUserByEmail, getUserByEmailAndPassword } from '@/repositories/UserRepository';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    if ( req.method === 'POST' ) {
-        // TODO: authorization
-        try {
-            const { email } = req.body;
-            const user = await getUserByEmail( email );
-            if ( !!user ) {
-                res.status( 200 ).json( user );
+    try {
+        if ( req.method === 'POST' ) {
+            // TODO: authorization
+            const { email, password } = req.body;
+            let user
+            if ( password ) {
+                user = await getUserByEmailAndPassword( email, password );
             } else {
-                res.status( 404 ).json( { message: 'User not found' } );
+                user = await getUserByEmail( email );
             }
+            if ( !!user ) {
+                return res.status( 200 ).json( user );
+            } else {
+                throw new Err( 404, 'User not found' );
+            }
+        } else {
+            throw new Err( 405, 'Method not allowed' )
         }
-        catch ( error ) {
-            throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
         }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
-    res.status( 400 ).json( { message: 'Method not allowed' } )
 }
 export default GetUserByEmailRoute;
