@@ -24,7 +24,7 @@ export const authOptions: NextAuthOptions = {
             },
             authorize: async ( credentials: { email: string, password: string }, req ) => {
                 try {
-                    const user = await api.post( '/users/emailandpassword', {
+                    const user = await api.post( '/users/email', {
                         email: credentials.email,
                         password: credentials.password
                     } );
