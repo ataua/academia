@@ -1,5 +1,13 @@
 ### Update DB
 GET http://localhost:3000/api/v1/updateDb
 
+
+
+
+## ! ! ! ! ! ! ! ##
+##  D A N G E R  ##
+## ! ! ! ! ! ! ! ##
+
 ### DROP and RECREATE DB
+
 GET http://localhost:3000/api/v1/createDb

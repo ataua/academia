@@ -1,6 +1,7 @@
 import { Model } from "sequelize";
 import { RoomModel } from "../models/RoomModel";
 import { IRoom } from '../types/models.d';
+import Err from "@/lib/err";
 
 export const createRoom = async ( RoomData: IRoom ): Promise<Model<IRoom>> => {
     try {
@@ -8,8 +9,8 @@ export const createRoom = async ( RoomData: IRoom ): Promise<Model<IRoom>> => {
             returning: true,
         } );
         return room
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
@@ -17,17 +18,17 @@ export const getRoomById = async ( id: number ): Promise<Model<IRoom> | null> =>
     try {
         const room = await RoomModel.findByPk( id );
         return room;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
-export const getRooms = async (): Promise<Model<IRoom>[] > => {
+export const getRooms = async (): Promise<Model<IRoom>[]> => {
     try {
         const rooms = await RoomModel.findAll();
         return rooms;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
@@ -41,16 +42,16 @@ export const updateRoom = async ( id: number, RoomData: IRoom ): Promise<IRoom |
             return res as IRoom;
         }
         return null;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
 export const deleteRoom = async ( id: number ): Promise<number> => {
     try {
         return await RoomModel.destroy( { where: { id }, truncate: false } );
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 

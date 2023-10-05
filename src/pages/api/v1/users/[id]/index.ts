@@ -3,33 +3,29 @@ import {
     getUserRoute,
     deleteUserRoute,
     updateUserRoute
-} from '../../../../../routes/userRoute'
+} from '@/routes/userRoute'
+import Err from '@/lib/err'
 
 const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    switch ( req.method ) {
-        case 'GET':
-            try {
+    try {
+        switch ( req.method ) {
+            case 'GET':
                 return await getUserRoute( req, res )
-            } catch ( error ) {
-                return res.status( 400 ).json( { error } )
-            }
 
-        case 'PATCH':
-            try {
+            case 'PATCH':
                 return await updateUserRoute( req, res )
-            } catch ( error ) {
-                return res.status( 400 ).json( { error } )
-            }
 
-        case 'DELETE':
-            try {
+            case 'DELETE':
                 return await deleteUserRoute( req, res )
-            } catch ( error ) {
-                return res.status( 400 ).json( { error } )
-            }
 
-        default:
-            return res.status( 405 ).json( { message: 'Method not allowed' } )
+            default:
+                throw new Err( 405, 'Method not allowed' )
+        }
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 

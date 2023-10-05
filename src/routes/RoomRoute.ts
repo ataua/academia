@@ -18,8 +18,12 @@ export const getRoomByIdRoute = async ( req: NextApiRequest, res: NextApiRespons
             return res.status( 200 ).json( room );
         }
         return res.status( 404 ).json( { message: 'Room not found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        } else {
+            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+        }
     }
 }
 
@@ -31,16 +35,24 @@ export const createRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         }
         return res.status( 500 ).json( { message: 'Room could not be created' } )
     }
-    catch ( error ) {
-        throw error
+    catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        } else {
+            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+        }
     }
 }
 
 export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         return await getRoomsService()
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        } else {
+            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+        }
     }
 }
 export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -50,8 +62,12 @@ export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
             id = id[ 0 ]
         }
         return await updateRoomService( parseInt( id  ), req.body )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        } else {
+            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+        }
     }
 }
 export const deleteRoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -65,8 +81,12 @@ export const deleteRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
             return res.status( 204 ).json( { message: 'No Content' } )
         }
         return res.status( 404 ).json( { message: 'Room not found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        } else {
+            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+        }
     }
 }
 

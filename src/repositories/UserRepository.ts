@@ -2,6 +2,7 @@ import { Model } from "sequelize";
 import { UserModel } from "../models/UserModel";
 import { IUser } from '../types/models.d';
 import { comparePassword, hashPassword } from "@/lib/hash";
+import Err from "@/lib/err";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -10,8 +11,8 @@ export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
             attributes: { exclude: [ 'password' ] },
         } );
         return user
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -29,8 +30,8 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
             return res
         }
         return null
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -42,8 +43,8 @@ export const getUserWithPassword = async ( id: string | null ): Promise<Model<IU
         }
         const user = await UserModel.findByPk( id );
         return user;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -54,8 +55,8 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
             { attributes: { exclude: [ 'password' ] } }
         );
         return user;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -65,8 +66,8 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
             attributes: { exclude: [ 'password' ] }
         } );
         return users;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -81,15 +82,15 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
             passwordIsCorrect = await comparePassword( password, pwd )
         }
         if ( !user || !passwordIsCorrect ) {
-            throw new Error( 'Invalid credentials' )
+            throw new Err( 400, 'Invalid credentials' )
         }
         const { id } = user as unknown as IUser
         const found = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] }
         } );
         return found as unknown as IUser;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
@@ -100,15 +101,15 @@ export const getUserByEmail = async ( email: string ): Promise<IUser | null> => 
             attributes: { exclude: [ 'password' ] },
         } );
         return user as unknown as IUser;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }
 
 export const deleteUser = async ( id: string ): Promise<number> => {
     try {
         return await UserModel.destroy( { where: { id }, truncate: false } );
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error.message );
     }
 }

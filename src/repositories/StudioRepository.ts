@@ -3,20 +3,20 @@ import { StudioModel } from "../models/StudioModel";
 import { IStudio } from '../types/models.d';
 import { RoomModel } from "@/models/RoomModel";
 import { InstructorModel } from "@/models/InstructorModel";
+import Err from "@/lib/err";
 
-export const createStudio = async ( StudioData: IStudio ): Promise<Model<IStudio>> => {
+export const createStudio = async ( StudioData: IStudio ) => {
     try {
         const studio = await StudioModel.create( StudioData, {
             returning: true,
         } );
         return studio
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
-
-export const getStudioById = async ( id: number ): Promise<Model<IStudio> | null> => {
+export const getStudioById = async ( id: number ) => {
     try {
         const studio = await StudioModel.findByPk(
             id,
@@ -27,12 +27,12 @@ export const getStudioById = async ( id: number ): Promise<Model<IStudio> | null
             }
         );
         return studio;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
-export const getStudios = async (): Promise<Model<IStudio>[]> => {
+export const getStudios = async () => {
     try {
         const studios = await StudioModel.findAll( {
             include: [ {
@@ -42,12 +42,12 @@ export const getStudios = async (): Promise<Model<IStudio>[]> => {
             } ],
         } );
         return studios;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
-export const updateStudio = async ( id: number, StudioData: IStudio ): Promise<IStudio | null> => {
+export const updateStudio = async ( id: number, StudioData: IStudio ) => {
     try {
         const studio = await StudioModel.findByPk( id );
         if ( studio ) {
@@ -57,16 +57,16 @@ export const updateStudio = async ( id: number, StudioData: IStudio ): Promise<I
             return res;
         }
         return null;
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 
-export const deleteStudio = async ( id: number ): Promise<number> => {
+export const deleteStudio = async ( id: number ) => {
     try {
         return await StudioModel.destroy( { where: { id }, truncate: false } );
-    } catch ( error ) {
-        throw error;
+    } catch ( error: any ) {
+        throw new Err( 500, error );
     }
 }
 

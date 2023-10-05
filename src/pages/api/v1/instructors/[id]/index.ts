@@ -16,8 +16,11 @@ const InstructorsIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) =
             default:
                 return res.status( 405 ).json( { message: 'Method not allowed' } );
         }
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 export default InstructorsIdRoute;

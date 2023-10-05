@@ -19,9 +19,11 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
             return res.status( 201 ).json( user )
         }
         return res.status( 500 ).json( { message: 'Could not create user' } )
-    }
-    catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -36,8 +38,11 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'User not Found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -45,9 +50,11 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
     try {
         const users = await getUsersService()
         return res.status( 200 ).json( users )
-    }
-    catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -62,8 +69,11 @@ export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'User ot Found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -74,8 +84,11 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
         if ( user ) {
             return res.status( 200 ).json( user )
         }
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -87,8 +100,11 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
 
@@ -104,7 +120,10 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
             return res.status( 204 ).json( { message: 'No Content' } )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( { message: error.message } )
+        }
+        return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }

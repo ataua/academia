@@ -1,43 +1,59 @@
 import { IStudio } from "@/types/models";
 import { Model } from "sequelize";
 import { createStudio, deleteStudio, getStudioById, getStudios, updateStudio } from '../repositories/StudioRepository';
+import Err from "@/lib/err";
 
-export const createStudioService = async ( studioData: IStudio ): Promise<Model<IStudio>> => {
+export const createStudioService = async ( studioData: IStudio ) => {
     try {
         return await createStudio( studioData )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            throw error
+        }
+        throw new Err( 500, error )
     }
 }
 
-export const getStudioByIdService = async ( id: number ): Promise<Model<IStudio> | null> => {
+export const getStudioByIdService = async ( id: number ) => {
     try {
         return await getStudioById( id )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            throw error
+        }
+        throw new Err( 500, error )
     }
 }
 
-export const getStudiosService = async (): Promise<Model<IStudio>[]> => {
+export const getStudiosService = async () => {
     try {
         return await getStudios()
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            throw error
+        }
+        throw new Err( 500, error )
     }
 }
 
-export const deleteStudioService = async ( id: number ): Promise<number> => {
+export const deleteStudioService = async ( id: number ) => {
     try {
         return await deleteStudio( id )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            throw error
+        }
+        throw new Err( 500, error )
     }
 }
 
-export const updateStudioService = async ( id: number, studioData: IStudio ): Promise<Model<IStudio> | null> => {
+export const updateStudioService = async ( id: number, studioData: IStudio ) => {
     try {
         return await updateStudio( id, studioData )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            throw error
+        }
+        throw new Err( 500, error )
     }
 }
