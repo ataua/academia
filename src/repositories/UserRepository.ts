@@ -1,7 +1,7 @@
 import { Model } from "sequelize";
 import { UserModel } from "../models/UserModel";
 import { IUser } from '../types/models.d';
-import { comparePassword, hashPassword } from "@/lib/hash";
+import { comparePassword } from "@/lib/hash";
 import Err from "@/lib/err";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {

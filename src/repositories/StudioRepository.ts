@@ -1,4 +1,3 @@
-import { Association, Model } from "sequelize";
 import { StudioModel } from "../models/StudioModel";
 import { IStudio } from '../types/models.d';
 import { RoomModel } from "@/models/RoomModel";

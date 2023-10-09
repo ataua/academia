@@ -1,7 +1,5 @@
-import { Model } from "sequelize";
 import { InstructorModel } from "../models/InstructorModel";
 import { IInstructor } from '../types/models';
-import { comparePassword, hashPassword } from "@/lib/hash";
 import Err from "@/lib/err";
 
 export const createInstructor = async ( InstructorData: IInstructor ) => {

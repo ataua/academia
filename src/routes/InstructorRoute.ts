@@ -1,4 +1,10 @@
-import { createInstructorService, deleteInstructorService, getInstructorByIdService, getInstructorsService, updateInstructorService } from "@/services/InstructorService"
+import {
+    createInstructorService,
+    deleteInstructorService,
+    getInstructorByIdService,
+    getInstructorsService,
+    updateInstructorService
+} from "@/services/InstructorService"
 import { NextApiRequest, NextApiResponse } from "next"
 
 export const createInstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
