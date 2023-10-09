@@ -1,0 +1,58 @@
+import Err from "@/lib/err";
+import { EventModel } from "@/models/EventModel";
+import { IEvent } from "@/types/models";
+
+export const createEvent = async ( eventData: IEvent ) => {
+    try {
+        const created = EventModel.create( eventData )
+        if ( !created ) throw new Err( 500, "Event creation failed" )
+        return created
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error )
+    }
+}
+
+export const getEvents = async () => {
+    try {
+        const events = EventModel.findAll()
+        return events
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error )
+    }
+}
+
+export const getEventById = async ( eventId: number ) => {
+    try {
+        const event = EventModel.findByPk( eventId )
+        if ( !event ) throw new Err( 404, 'Not Found' )
+        return event
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error )
+    }
+}
+
+export const updateEvent = async ( eventId: number, eventData: IEvent ) => {
+    try {
+        const event = await EventModel.findByPk( eventId )
+        if ( !event ) throw new Err( 404, 'Not Found' )
+        await event.update( eventData )
+        await event.save()
+        return event.get( { plain: true } )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error )
+    }
+}
+
+export const deleteEvent = async ( eventId: number ) => {
+    try {
+        return await EventModel.destroy( { where: { id: eventId } } )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error )
+    }
+}
+
