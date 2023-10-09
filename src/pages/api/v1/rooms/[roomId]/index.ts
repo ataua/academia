@@ -2,7 +2,7 @@ import { deleteRoomRoute, getRoomByIdRoute, updateRoomRoute } from '@/routes/Roo
 import { deleteRoomService, getRoomByIdService, updateRoomService } from '@/services/RoomService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
-const RoomsIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const RoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
             case 'GET':
@@ -19,9 +19,9 @@ const RoomsIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         }
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
-export default RoomsIdRoute;
+export default RoomRoute;
