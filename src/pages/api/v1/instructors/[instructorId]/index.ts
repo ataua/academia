@@ -1,7 +1,7 @@
 import { deleteInstructorRoute, getInstructorByIdRoute, updateInstructorRoute } from '@/routes/InstructorRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
-const InstructorsIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const InstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
             case 'GET':
@@ -18,9 +18,9 @@ const InstructorsIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) =
         }
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
 }
-export default InstructorsIdRoute;
+export default InstructorRoute;
