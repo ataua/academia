@@ -1,3 +1,4 @@
+import { createEventRoute, getEventsRoute } from "@/routes/EventRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -8,12 +9,12 @@ export const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) =
             case 'GET':
                 return getEventsRoute( req, res )
             default:
-                return res.status( 400 ).json( { message: 'Method not allowed' } )
+                return res.status( 405 ).json( { message: 'Method not allowed' } )
         }
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }

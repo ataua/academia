@@ -17,15 +17,12 @@ export const createInstructor = async ( InstructorData: IInstructor ) => {
 
 export const updateInstructor = async ( id: string, InstructorData: IInstructor ) => {
     try {
-        const Instructor = await InstructorModel.findByPk( id, {
+        const instructor = await InstructorModel.findByPk( id, {
         } )
-        if ( Instructor ) {
-            await Instructor.update( InstructorData )
-            await Instructor.save()
-            const res = Instructor.get( { plain: true } )
-            return res
-        }
-        return null
+        if ( !instructor ) throw new Err( 404, 'Not Found' )
+        await instructor.update( InstructorData )
+        await instructor.save()
+        return instructor.get( { plain: true } )
     } catch ( error: any ) {
         throw new Err( 500, error );
     }

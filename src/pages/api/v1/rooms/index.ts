@@ -16,7 +16,7 @@ const RoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         }
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }

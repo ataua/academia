@@ -9,18 +9,18 @@ import {
 
 export const getRoomByIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '0' } = req.query;
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { roomId = '0' } = req.query;
+        if ( typeof roomId === 'object' ) {
+            roomId = roomId[ 0 ]
         }
-        const room = await getRoomByIdService( parseInt( id ) )
+        const room = await getRoomByIdService( parseInt( roomId ) )
         if ( room ) {
             return res.status( 200 ).json( room );
         }
         return res.status( 404 ).json( { message: 'Room not found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error )
         } else {
             return res.status( 500 ).json( { message: 'Internal Server Error', error } )
         }
@@ -37,7 +37,7 @@ export const createRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
     }
     catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error )
         } else {
             return res.status( 500 ).json( { message: 'Internal Server Error', error } )
         }
@@ -49,7 +49,7 @@ export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse )
         return await getRoomsService()
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error )
         } else {
             return res.status( 500 ).json( { message: 'Internal Server Error', error } )
         }
@@ -57,14 +57,14 @@ export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse )
 }
 export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '0' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { roomId = '0' } = req.query
+        if ( typeof roomId === 'object' ) {
+            roomId = roomId[ 0 ]
         }
-        return await updateRoomService( parseInt( id  ), req.body )
+        return await updateRoomService( parseInt( roomId  ), req.body )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error )
         } else {
             return res.status( 500 ).json( { message: 'Internal Server Error', error } )
         }
@@ -72,18 +72,18 @@ export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
 }
 export const deleteRoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '0' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { roomId = '0' } = req.query
+        if ( typeof roomId === 'object' ) {
+            roomId = roomId[ 0 ]
         }
-        const deleted = await deleteRoomService( parseInt( id ) )
+        const deleted = await deleteRoomService( parseInt( roomId ) )
         if ( deleted !== 0 ) {
             return res.status( 204 ).json( { message: 'No Content' } )
         }
         return res.status( 404 ).json( { message: 'Room not found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error )
         } else {
             return res.status( 500 ).json( { message: 'Internal Server Error', error } )
         }

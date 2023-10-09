@@ -21,7 +21,7 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         return res.status( 500 ).json( { message: 'Could not create user' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -29,18 +29,18 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
 
 export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = 'none' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        const user = await getUserService( id )
+        const user = await getUserService( userId )
         if ( user ) {
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -52,7 +52,7 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
         return res.status( 200 ).json( users )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -60,18 +60,18 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = 'none' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        const user = await updateUserService( req.body, id )
+        const user = await updateUserService( req.body, userId )
         if ( user ) {
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'User ot Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -86,7 +86,7 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
         }
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -102,7 +102,7 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
         return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
@@ -111,18 +111,18 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
 
 export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = 'none' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        const deleted = await deleteUserService( id )
+        const deleted = await deleteUserService( userId )
         if ( deleted != 0 ) {
             return res.status( 204 ).json( { message: 'No Content' } )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( { message: error.message } )
+            return res.status( error.code ).json( error )
         }
         return res.status( 500 ).json( { message: 'Internal server error', error } )
     }
