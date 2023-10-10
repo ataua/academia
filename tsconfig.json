@@ -45,8 +45,9 @@
         "**/*.tsx",
         ".next/types/**/*.ts",
         "./tailwind.config.ts",
-        "./jest.config.ts"
-, "__tests__/**/*.ts"    ],
+        "./jest.config.ts",
+        "__tests__/**/*.ts"
+    ],
     "exclude": [
         "node_modules"
     ]
