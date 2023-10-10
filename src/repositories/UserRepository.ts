@@ -12,7 +12,8 @@ export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
         } );
         return user
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
@@ -31,20 +32,18 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
         }
         return null
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
 
-export const getUserWithPassword = async ( id: string | null ): Promise<Model<IUser> | null> => {
+export const getUserWithPassword = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
-        if ( !id ) {
-            return null
-        }
-        const user = await UserModel.findByPk( id );
-        return user;
+        return await UserModel.findByPk( id );
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
@@ -56,7 +55,8 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
         );
         return user;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
@@ -67,7 +67,8 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
         } );
         return users;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
@@ -90,11 +91,12 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
         } );
         return found as unknown as IUser;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
-export const getUserByEmail = async ( email: string ): Promise<IUser | null> => {
+export const getUserByEmail = async ( email: string ) => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
@@ -102,7 +104,8 @@ export const getUserByEmail = async ( email: string ): Promise<IUser | null> => 
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }
 
@@ -110,6 +113,7 @@ export const deleteUser = async ( id: string ): Promise<number> => {
     try {
         return await UserModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        if ( error.code ) throw error
+        throw new Err( 500, error )
     }
 }

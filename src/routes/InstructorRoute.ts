@@ -13,13 +13,13 @@ export const createInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         if ( instructor ) {
             return res.status( 201 ).json( instructor )
         }
-        return res.status( 500 ).json( { message: "Instructor could not be created" } )
+        return res.status( 500 ).json( { error: "Instructor could not be created" } )
     }
     catch ( error: any ) {
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -35,7 +35,7 @@ export const getInstructorsRoute = async ( req: NextApiRequest, res: NextApiResp
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -58,7 +58,7 @@ export const getInstructorByIdRoute = async ( req: NextApiRequest, res: NextApiR
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -81,7 +81,7 @@ export const updateInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -105,7 +105,7 @@ export const deleteInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }

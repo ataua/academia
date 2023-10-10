@@ -74,7 +74,7 @@ export interface IEvent {
     updatedAt?: Date;
 }
 
-export interface IScheduleModel {
+export interface ISchedule {
     id?: number
     date: Date;
     startTime: Time;

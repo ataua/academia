@@ -18,12 +18,12 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( user ) {
             return res.status( 201 ).json( user )
         }
-        return res.status( 500 ).json( { message: 'Could not create user' } )
+        return res.status( 500 ).json( { error: 'Could not create user' } )
     } catch ( error: any ) {
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -42,7 +42,7 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -54,7 +54,7 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -73,7 +73,7 @@ export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -88,7 +88,7 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -104,7 +104,7 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -124,6 +124,6 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }

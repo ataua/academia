@@ -25,7 +25,7 @@ const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
         if ( error.code ) {
             return res.status( error.code ).json( error )
         }
-        return res.status( 500 ).json( { message: 'Internal server error', error } )
+        return res.status( 500 ).json( error )
     }
 }
 export default GetUserByEmailRoute;

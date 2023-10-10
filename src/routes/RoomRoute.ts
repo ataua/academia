@@ -22,7 +22,7 @@ export const getRoomByIdRoute = async ( req: NextApiRequest, res: NextApiRespons
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -33,13 +33,13 @@ export const createRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( room ) {
             return res.status( 201 ).json( room )
         }
-        return res.status( 500 ).json( { message: 'Room could not be created' } )
+        return res.status( 500 ).json( { error: 'Room could not be created' } )
     }
     catch ( error: any ) {
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -51,7 +51,7 @@ export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse )
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -66,7 +66,7 @@ export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }
@@ -85,7 +85,7 @@ export const deleteRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( error.code ) {
             return res.status( error.code ).json( error )
         } else {
-            return res.status( 500 ).json( { message: 'Internal Server Error', error } )
+            return res.status( 500 ).json( error )
         }
     }
 }

@@ -6,10 +6,9 @@ import Err from "@/lib/err";
 
 export const createStudio = async ( StudioData: IStudio ) => {
     try {
-        const studio = await StudioModel.create( StudioData, {
+        return await StudioModel.create( StudioData, {
             returning: true,
         } );
-        return studio
     } catch ( error: any ) {
         throw new Err( 500, error );
     }
