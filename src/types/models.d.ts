@@ -2,7 +2,7 @@
 interface IImage {
     id?: number;
     alt: string;
-    url: string;
+    src: string;
 }
 export interface IUser {
     id?: string;
