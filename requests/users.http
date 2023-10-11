@@ -42,11 +42,11 @@ Content-Type: application/json
 }
 
 ### recuperar user por email e password
-POST {{URL}}/emailandpassword
+POST {{URL}}/email
 Content-Type: application/json
 
 {
-    "email": "teste2@teste.com",
+    "email": "teste@teste.com",
     "password": "teste"
 }
 
