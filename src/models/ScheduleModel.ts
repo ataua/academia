@@ -2,11 +2,11 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { EventModel } from './EventModel';
 import { RoomModel } from './RoomModel';
-import { IScheduleModel } from '../types/models';
+import { ISchedule } from '../types/models';
 
 const { INTEGER, DATE, TIME } = DataTypes;
 
-export const ScheduleModel = db.define<Model<IScheduleModel>>(
+export const ScheduleModel = db.define<Model<ISchedule>>(
     "schedules",
     {
         id: {
