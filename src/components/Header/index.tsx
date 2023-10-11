@@ -1,38 +1,35 @@
-import { useSession, signIn, signOut } from 'next-auth/react'
+import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react'
 import Image from 'next/image'
+import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { useUser } from '@/context/UserContext';
-import api from '@/lib/axios';
-import useSWR from 'swr';
+// import api from '@/lib/axios';
+// import useSWR from 'swr';
+// import { useUser } from '@/context/UserContext';
 
 const Header = () => {
     const { data: session } = useSession();
-    const { user, setUser } = useUser()
+    // const { user, setUser } = useUser()
     const [ show, setShow ] = useState( false );
-    const { data, error, isLoading } = useSWR( '/users/email', async ( userRoute ) => {
-        if ( !session?.user ) { return null }
-        const { data: fetchUser } = await api.post( userRoute, {
-            // email: session?.user?.email
-            email: 'teste@teste.com'
-        } )
-        console.log( fetchUser )
-        setUser( fetchUser )
-        return fetchUser
-    } )
+    // const { data } = useSWR( 'api/v1/users/email', async ( userRoute ) => {
+    //     if ( !user && session?.user ) {
+    //         const { data: fetchUser } = await api.post( userRoute, {
+    //             // email: session?.user?.email
+    //             email: 'teste@teste.com'
+    //         } )
+    //         console.log( fetchUser )
+    //         setUser( fetchUser )
+    //         return fetchUser
+    //     }
+    //     return null
+    // } )
 
     const handleShow = () => {
         setShow( !show )
     }
 
-    const handleSignin = () => {
-        signIn();
-    };
-
-    const handleSignout = () => {
-        signOut();
-    };
+    useEffect( () => { console.log( JSON.stringify( session, null, 2 ) ) }, [ session ] )
 
     return (
         <>
@@ -64,29 +61,17 @@ const Header = () => {
                         <Link className='my-auto text-slate-200 hover:text-orange-200' href="/">About</Link>
                     </li>
 
-                    <li className='flex'>
-                        <button
-                            onClick={
-                                session ? handleSignout : handleSignin }
-                            className="my-auto px-6 py-4 rounded-2xl bg-gradient-to-br from-indigo-300 to-indigo-400 hover:from-indigo-200 hover:to-indigo-400 text-gray-800 font-bold uppercase "
-                        >
-                            { session ? 'sair' : 'login' }
-                        </button>
-                    </li>
-
-                    { session?.user?.image && (
-                        <li className="flex">
-                            <Image
-                                src={ session.user.image }
-                                width={ 80 }
-                                height={ 80 }
-                                alt="logo"
-                                className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
-                                onClick={ handleShow }
-                                priority
-                            />
-                        </li>
-                    ) }
+                    {session?.user && <li className="flex">
+                        <Image
+                            src={ session?.user?.image ?? DefaultUserImage }
+                            width={ 80 }
+                            height={ 80 }
+                            alt="logo"
+                            className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
+                            onClick={ handleShow }
+                            priority
+                        />
+                    </li>}
                 </ul>
             </header>
         </>

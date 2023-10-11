@@ -3,6 +3,7 @@ import { UserModel } from "../models/UserModel";
 import { IUser } from '../types/models.d';
 import { comparePassword } from "@/lib/hash";
 import Err from "@/lib/err";
+import { ImageModel } from "@/models/ImageModel";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -51,7 +52,14 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
     try {
         const user = await UserModel.findByPk(
             id,
-            { attributes: { exclude: [ 'password' ] } }
+            {
+                attributes: {
+                    exclude: [ 'password' ],
+                },
+                include: [
+                    { model: ImageModel }
+                ]
+            }
         );
         return user;
     } catch ( error: any ) {
@@ -76,6 +84,7 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
     try {
         const user = await UserModel.findOne( {
             where: { email },
+            include: [ { model: ImageModel } ],
         } );
         let passwordIsCorrect = false
         if ( user ) {
