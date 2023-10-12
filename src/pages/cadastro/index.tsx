@@ -9,11 +9,6 @@ const Cadastro = () => {
     const { data: session } = useSession()
     const [ profileImage, setProfileImage ] = useState()
     const { user, setUser } = useUser()
-
-    // if ( !isLoading && !session?.user ) {
-    //     window.location.href = '/logon'
-    // }
-
     const handleChange = ( e: any ) => { setProfileImage( e.target.files[ 0 ] ) }
 
     const handleSubmit = ( e: React.FormEvent<HTMLFormElement> ) => {
@@ -81,28 +76,30 @@ const Cadastro = () => {
                 className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
             >
                 { Object.entries( inputs as Record<string, any> ).map( ( [ key, value ] ) => (
-                <div key={ key } className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
-                    <label className='capitalize block pt-2 w-100' htmlFor={ key }>
-                        { value.title } { value.subtitle && <span className='text-red-600 text-sm'>{ value.subtitle }</span> }
-                    </label>
-                    { value.type === 'textarea' ? (
-                        <textarea
-                            name={ key }
-                            cols={ 30 }
-                            rows={ 10 }
-                            defaultValue={ user[ key ] }
-                            placeholder={ value.placeholder }
-                            className="form-textarea rounded-md w-100"
-                        ></textarea>
-                    ) : (
-                        <input
-                            name={ key }
-                            type={ value.type }
-                            defaultValue={ user[ key ] }
-                            autoComplete={ key } placeholder={ value.placeholder } className="form rounded-md w-100"
-                        />
-                    ) }
-                </div >
+                    <div key={ key } className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
+                        <label className='capitalize block pt-2 w-100' htmlFor={ key }>
+                            { value.title } { value.subtitle && <span className='text-red-600 text-sm'>{ value.subtitle }</span> }
+                        </label>
+                        { value.type === 'textarea' ? (
+                            <textarea
+                                name={ key }
+                                cols={ 30 }
+                                rows={ 10 }
+                                // @ts-ignore
+                                defaultValue={ user[ key ] }
+                                placeholder={ value.placeholder }
+                                className="form-textarea rounded-md w-100"
+                            ></textarea>
+                        ) : (
+                            <input
+                                name={ key }
+                                type={ value.type }
+                                // @ts-ignore
+                                defaultValue={ user[ key ] }
+                                autoComplete={ key } placeholder={ value.placeholder } className="form rounded-md w-100"
+                            />
+                        ) }
+                    </div >
                 ) ) }
 
                 <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>

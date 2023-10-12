@@ -3,8 +3,6 @@ import {
     createScheduleService,
     deleteScheduleService,
     getScheduleByIdService,
-    getSchedulesByAttendeeService,
-    getSchedulesByInstructorService,
     getSchedulesService,
     updateScheduleService
 } from '@/services/ScheduleService';
@@ -48,40 +46,6 @@ export const getSchedulesRoute = async ( req: NextApiRequest, res: NextApiRespon
     try {
         const schedule = await getSchedulesService()
         return res.status( 200 ).json( schedule )
-    }
-    catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error )
-        }
-        return res.status( 500 ).json( error )
-    }
-}
-
-export const getSchedulesByInstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    try {
-        let { instructorId = '0' } = req.query
-        if ( typeof instructorId === 'object' ) {
-            instructorId = instructorId[ 0 ]
-        }
-        const schedules = await getSchedulesByInstructorService( instructorId )
-        return res.status( 200 ).json( schedules )
-    }
-    catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error )
-        }
-        return res.status( 500 ).json( error )
-    }
-}
-
-export const getSchedulesByAttendeeRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    try {
-        let { attendeeId = '0' } = req.query
-        if ( typeof attendeeId === 'object' ) {
-            attendeeId = attendeeId[ 0 ]
-        }
-        const schedules = await getSchedulesByAttendeeService( attendeeId )
-        return res.status( 200 ).json( schedules )
     }
     catch ( error: any ) {
         if ( error.code ) {

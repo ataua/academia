@@ -46,9 +46,15 @@
         ".next/types/**/*.ts",
         "./tailwind.config.ts",
         "./jest.config.ts",
-        "__tests__/**/*.ts"
+        "__tests__/**/*.ts",
+        "next.config.js"
     ],
     "exclude": [
-        "node_modules"
+        "node_modules",
+        ".next",
+        ".git",
+        ".vscode",
+        ".next",
+        "coverage"
     ]
 }
