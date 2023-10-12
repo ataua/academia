@@ -25,7 +25,7 @@ const nextConfig = {
                 hostname: 'agendamento-delta.vercel.app',
             },
         ],
-    },
+    }
 }
 
-export default nextConfig
+module.exports = nextConfig
