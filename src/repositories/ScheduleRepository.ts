@@ -32,24 +32,6 @@ export const getScheduleById = async ( scheduleId: number ) => {
     }
 }
 
-export const getScheduleByInstructor = async ( instructorId: string ) => {
-    try {
-        return await ScheduleModel.findAll( { where: { instructorId } } )
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error )
-    }
-}
-
-export const getScheduleByAttendee = async ( attendeeId: string ) => {
-    try {
-        return await ScheduleModel.findAll( { where: { attendeeId } } )
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error )
-    }
-}
-
 export const updateSchedule = async ( scheduleId: number, scheduleData: ISchedule ) => {
     try {
         const schedule = await ScheduleModel.findByPk( scheduleId )

@@ -25,5 +25,5 @@ export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
     timestamps: true,
 } )
 
-UserModel.belongsToMany( EventModel, { through: AttendeeModel, foreignKey: 'eventId'  } )
-EventModel.belongsToMany( UserModel, { through: AttendeeModel, foreignKey: 'userId' } )
+UserModel.belongsToMany( EventModel, { through: AttendeeModel, as: 'events', foreignKey: 'eventId' } )
+EventModel.belongsToMany( UserModel, { through: AttendeeModel, as: 'attendees', foreignKey: 'userId' } )

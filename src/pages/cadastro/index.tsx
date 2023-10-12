@@ -80,7 +80,7 @@ const Cadastro = () => {
                 onSubmit={ ( e ) => handleSubmit( e ) }
                 className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
             >
-                { Object.entries( inputs ).map( ( [ key, value ] ) => (
+                { Object.entries( inputs as Record<string, any> ).map( ( [ key, value ] ) => (
                 <div key={ key } className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
                     <label className='capitalize block pt-2 w-100' htmlFor={ key }>
                         { value.title } { value.subtitle && <span className='text-red-600 text-sm'>{ value.subtitle }</span> }
