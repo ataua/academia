@@ -21,7 +21,7 @@ export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiRespons
             userId = userId[ 0 ]
         }
         const user = await getUserService( userId )
-        const imageId: number = user?.imageId || null
+        const imageId = user?.get( 'imageId' ) as number | null
         if ( !user || !imageId ) {
             throw new Err( 404, 'Not found' )
         }
@@ -40,7 +40,7 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
             userId = userId[ 0 ]
         }
         const user = await getUserById( userId )
-        const imageId: number = user?.imageId || null
+        const imageId = user?.get( 'imageId' ) as number | null
         if ( !user || !imageId ) {
             throw new Err( 404, 'Not found' )
         }
