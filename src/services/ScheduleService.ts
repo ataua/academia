@@ -2,9 +2,7 @@ import Err from "@/lib/err"
 import {
     createSchedule,
     deleteSchedule,
-    getScheduleByAttendee,
     getScheduleById,
-    getScheduleByInstructor,
     getSchedules,
     updateSchedule
 } from "@/repositories/ScheduleRepository"
@@ -33,24 +31,6 @@ export const getScheduleByIdService = async ( scheduleId: string ) => {
         const schedule = await getScheduleById( parseInt( scheduleId ) )
         if ( !schedule ) throw new Err( 404, "Schedule not found" )
         return schedule
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error )
-    }
-}
-
-export const getSchedulesByInstructorService = async ( instructorId: string ) => {
-    try {
-        return await getScheduleByInstructor( instructorId )
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error )
-    }
-}
-
-export const getSchedulesByAttendeeService = async ( attendeeId: string ) => {
-    try {
-        return await getScheduleByAttendee( attendeeId )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, error )
