@@ -1,12 +1,13 @@
-import api from "../../../../src/lib/axios"
+import { env } from "process"
 
-const headers = { headers: { contentType: 'application/json' } }
+const headers = { contentType: 'application/json' }
 
 describe( 'Teste rota /studio', () => {
     test( 'Deve criar um novo estúdio', async () => {
-        const result = await api.post( '/', {
-            name: 'studio 1'
-        }, headers )
+        const result = await fetch( `${ env.API_URL }/studio`, {
+            headers,
+            body: JSON.stringify( { name: 'studio 1' } )
+        } )
         expect( result.status ).toBe( 201 )
         expect( result.data.studio.name ).toBe( 'studio 1' )
     } )

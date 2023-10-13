@@ -16,8 +16,13 @@ const Login = () => {
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
         delete data.repeat_password
-        const fetchUser = await api.post( '/users', data, { headers: { "Content-Type": "application/json; charset=UTF-8" } } )
-        console.log( fetchUser )
+        const fetchUser = await fetch( '/users', {
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            method: 'POST',
+            body: JSON.stringify( data )
+        } )
+        const user = await fetchUser.json()
+        console.log( user )
     }
 
     const inputs = {

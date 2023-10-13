@@ -1,6 +1,7 @@
+import { env } from "process";
 import api from "../../../../src/lib/axios";
 
-const headers = { headers: { contentType: 'application/json' } }
+const headers = { contentType: 'application/json' }
 
 const userData = {
     name: 'Atauã',
@@ -11,16 +12,22 @@ const userData = {
 
 describe( "Teste Endpoints user", () => {
     it( "deve retornar 200", async () => {
-        const res = await api.get( `/users` );
-        console.log( res );
+        const res = await fetch( `${ env.API_URL }/users` )
+            .then( d => d.json() );
+            
         expect( res.status ).toBe( 200 );
     } );
 
     test( 'deve criar um usuário', async () => {
-        const result = await api.post( '/users', userData, headers )
+        const result = await fetch( `${ env.API_URL }/users`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify( userData ),
+        } )
+            .then( d => d.json() )
 
         expect( result.status ).toBe( 201 )
-        expect(result.data.user.name).toBe(userData.name)
+        expect( result.data.user.name ).toBe( userData.name )
     } )
 } );
 

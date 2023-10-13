@@ -1,6 +1,6 @@
 import api from "@/lib/axios"
 import { useSession } from "next-auth/react"
-import Router from 'next/router'
+import { env } from "process"
 
 const Logon = () => {
     const { data: session } = useSession()
@@ -16,8 +16,13 @@ const Logon = () => {
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
         delete data.repeat_password
-        const fetchUser = await api.post( '/users', data, { headers: { "Content-Type": "application/json; charset=UTF-8" } } )
-        console.log( fetchUser )
+        const fetchUser = await fetch( `${ env.API_URL }/users`, {
+            method: 'POST',
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify( data )
+        } )
+        const user = await fetchUser.json()
+        console.log( user )
     }
 
     const inputs = {

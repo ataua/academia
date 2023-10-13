@@ -2,11 +2,8 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
-import api from "@/lib/axios";
+// import api from "@/lib/axios";
 import Err from "@/lib/err";
-import db from "@/db/db";
-import SequelizeAdapter from "@auth/sequelize-adapter";
-import { UserModel } from "@/models/UserModel";
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -28,17 +25,23 @@ export const authOptions: NextAuthOptions = {
             },
             authorize: async ( credentials, req ) => {
                 try {
-                    const user = await api.post( '/users/email', {
-                        email: credentials?.email,
-                        password: credentials?.password
-                    } );
+                    const fetchUser = await fetch( `${ env.API_URL }/users/email`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json; charset=UTF-8" },
+                        body: JSON.stringify( {
+                            email: credentials?.email,
+                            password: credentials?.password
+                        } )
+                    } )
+                    const user = await fetchUser.json()
                     if ( !user ) {
                         return null
                     }
                     const { id, name, email, imageId } = user.data
                     let image = null
                     if ( imageId ) {
-                        api.get( `/users/${ id }/image`, {} )
+                        fetch( `${ env.API_URL }/users/${ id }/image` )
+                            .then( data => data.json() )
                             .then( ( { data } ) => {
                                 image = data.src
                             } )
@@ -53,7 +56,7 @@ export const authOptions: NextAuthOptions = {
                     if ( error.response.status === 401 || error.response.status === 404 ) {
                         return null
                     } else {
-                        throw new Err( 500, error )
+                        throw new Err( error.response.status ?? error.code ?? 500, error )
                     };
                 }
             }
@@ -72,31 +75,10 @@ export const authOptions: NextAuthOptions = {
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
     },
-    // database: db,
-    adapter: SequelizeAdapter( db, {
-        // models: {
-        //     User: {
-        //         id: '',
-        //         email: '',
-        //         emailverified: '',
-        //         name: '',
-        //         image: '',
-        //     },
-        //     Account: {
-        //         userId: '',
-        //         type: '',
-        //     },
-        //     Session: {
-        //         sessionToken: '',
-        //         userId: '',
-        //         expires: '',
-        //     },
-        //     VerificationToken: {
-        //         identifier: '',
-        //         expires: '',
-        //         token: '',
-        //     },
-        // }
-    } ),
+    callbacks: {
+        async session ( { session, token } ) {
+            return { ...session, token }
+        }
+    }
 }
 export default NextAuth( authOptions )
