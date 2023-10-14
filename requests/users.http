@@ -31,7 +31,7 @@ Content-Type: application/json
 GET {{URL}}
 
 ### recuperar user pelo id
-GET {{URL}}/09c7ab47-1e91-45e0-bbd3-09517f5121fe
+GET {{URL}}/416e5330-631b-48f4-bb75-b2691d66af2d
 
 ### recuperar user pelo email
 POST {{URL}}/email
