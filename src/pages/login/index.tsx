@@ -1,6 +1,4 @@
-import api from "@/lib/axios"
 import { useSession } from "next-auth/react"
-import Router from 'next/router'
 
 const Login = () => {
     const { data: session } = useSession()

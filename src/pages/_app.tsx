@@ -4,7 +4,7 @@ import Head from 'next/head';
 import { SessionProvider } from "next-auth/react";
 import { AppProps } from "next/app";
 import Header from "../components/Header";
-import UserContext from '../context/UserContext';
+// import UserContext from '../context/UserContext';
 
 function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps ) {
     return (
@@ -14,13 +14,13 @@ function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps )
                 <meta name='description' content='Agendamento de aulas e eventos na Casa de Elo e Yoga Mudras.' />
                 <meta name='keywords' content='agendamento, yoga, mudras, aulas, eventos, casadeelo' />
                 <meta name='creator' content='Atauã Pinali Doederlein <ataua.doederlein@gmail.com>' />
-                <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scale=no' />
+                <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' />
             </Head>
             <SessionProvider session={ session }>
-                <UserContext>
-                    <Header />
-                    <Component { ...pageProps } />
-                </UserContext>
+                {/* <UserContext> */ }
+                <Header />
+                <Component { ...pageProps } />
+                {/* </UserContext> */ }
             </SessionProvider>
         </>
     );

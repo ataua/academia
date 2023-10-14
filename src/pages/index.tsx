@@ -1,18 +1,16 @@
-import { useUser } from "@/context/UserContext"
 import { useSession, signIn, signOut } from "next-auth/react"
-import { env } from "process"
 
 const Home = () => {
-    const { data: session, status } = useSession()
-    const { user, setUser } = useUser()
-    console.log( session, user )
+    const { data: session } = useSession()
+    //@ts-ignore
+    const user = session?.user
 
     return (
         <main>
-            { session ? ( <>
-                <h1>Bem-vindo (a), { session?.user?.name }.</h1>
+            { user ? ( <>
+                <h1>Bem-vindo (a), { user?.name }.</h1>
                 <h2>Escolha sua opção</h2>
-                <p> { JSON.stringify( session ) } </p>
+                <pre> { JSON.stringify( user, null, 2 ) } </pre>
                 <div>
                     <ul>
                         <li>1</li>

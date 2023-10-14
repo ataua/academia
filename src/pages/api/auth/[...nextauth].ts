@@ -2,8 +2,8 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
-// import api from "@/lib/axios";
 import Err from "@/lib/err";
+import path from "path";
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -25,7 +25,8 @@ export const authOptions: NextAuthOptions = {
             },
             authorize: async ( credentials, req ) => {
                 try {
-                    const fetchUser = await fetch( `${ env.API_URL }/users/email`, {
+                    if ( !credentials?.email || !credentials?.password ) return null
+                    const user = await fetch( `${ env.API_URL }/users/email`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
                         body: JSON.stringify( {
@@ -33,23 +34,21 @@ export const authOptions: NextAuthOptions = {
                             password: credentials?.password
                         } )
                     } )
-                    const user = await fetchUser.json()
+                        .then( data => data.json() )
                     if ( !user ) {
                         return null
                     }
-                    const { id, name, email, imageId } = user.data
                     let image = null
-                    if ( imageId ) {
-                        fetch( `${ env.API_URL }/users/${ id }/image` )
+                    if ( user.imageId ) {
+                        await fetch( `${ env.API_URL }/users/${ user.imageId }/image` )
                             .then( data => data.json() )
                             .then( ( { data } ) => {
                                 image = data.src
                             } )
                     }
                     return ( {
-                        id,
-                        name,
-                        email,
+                        name: user.name,
+                        email: user.email,
                         image
                     } as User )
                 } catch ( error: any ) {
@@ -76,9 +75,45 @@ export const authOptions: NextAuthOptions = {
         updateAge: 10 * 24 * 60 * 60, // 10 days
     },
     callbacks: {
-        async session ( { session, token } ) {
-            return { ...session, token }
+        //@ts-ignore
+        async session ( { session } ) {
+            const user = await fetch( `${ env.API_URL }/users/email`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=UTF-8" },
+                body: JSON.stringify( {
+                    email: session.user?.email,
+                } )
+            } )
+                .then( data => data.json() )
+            if ( !user ) {
+                console.log( session )
+                // TODO: createUser com name, email e image
+                return null
+            }
+            if ( user.imageId && !user.image ) {
+                await fetch( `${ env.API_URL }/users/${ user.imageId }/image` )
+                    .then( data => data.json() )
+                    .then( ( { data } ) => {
+                        session.user.image = data.src
+                    } )
+            }
+            return ( {
+                ...session,
+                user: {
+                    ...session.user,
+                    id: user.id,
+                    isAdmin: user.isAdmin,
+                    isInstructor: user.isInstructor,
+                }
+            } )
         }
+    },
+    theme: {
+        colorScheme: "auto",
+        brandColor: "#0E68A7", // Hex color code
+        logo: "/public/assets/images/om.jpg", // Absolute URL to image
+        buttonText: "white" // Hex color code
     }
 }
+
 export default NextAuth( authOptions )
