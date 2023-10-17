@@ -3,7 +3,6 @@ import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
 import { env } from 'process'
 import Err from "@/lib/err";
-import path from "path";
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -33,14 +32,13 @@ export const authOptions: NextAuthOptions = {
                             email: credentials?.email,
                             password: credentials?.password
                         } )
-                    } )
-                        .then( data => data.json() )
+                    } ).then( user => user.json() )
                     if ( !user ) {
                         return null
                     }
                     let image = null
-                    if ( user.imageId ) {
-                        await fetch( `${ env.API_URL }/users/${ user.imageId }/image` )
+                    if ( user?.imageId ) {
+                        await fetch( `${ env.API_URL }/users/${ user?.imageId }/image` )
                             .then( data => data.json() )
                             .then( ( { data } ) => {
                                 image = data.src
@@ -52,7 +50,7 @@ export const authOptions: NextAuthOptions = {
                         image
                     } as User )
                 } catch ( error: any ) {
-                    if ( error.response.status === 401 || error.response.status === 404 ) {
+                    if ( error?.response?.status === 401 || error?.response?.status === 404 ) {
                         return null
                     } else {
                         throw new Err( error.response.status ?? error.code ?? 500, error )
@@ -77,6 +75,7 @@ export const authOptions: NextAuthOptions = {
     callbacks: {
         //@ts-ignore
         async session ( { session } ) {
+            if ( !!session.user.id ) return session
             const user = await fetch( `${ env.API_URL }/users/email`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -106,6 +105,17 @@ export const authOptions: NextAuthOptions = {
                     isInstructor: user.isInstructor,
                 }
             } )
+
+        },
+        async jwt ( { token, user, account, profile } ) {
+            console.log( token, user, account, profile )
+
+            if ( user ) {
+                token.id = user.id
+                // token.isAdmin = user.isAdmin
+                // token.isInstructor = user.isInstructor
+            }
+            return token
         }
     },
     theme: {
