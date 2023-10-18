@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import {  useState } from 'react';
 import { useSession, signOut } from 'next-auth/react'
 import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
@@ -12,8 +12,6 @@ const Header = () => {
     const handleShow = () => {
         setShow( !show )
     }
-
-    useEffect( () => { console.log( JSON.stringify( session, null, 2 ) ) }, [ session ] )
 
     return (
         <>
@@ -45,9 +43,17 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    {/* <li className='flex'>
-                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/">About</Link>
-                    </li> */}
+                    <li className='flex'>
+                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/pupil">aluno</Link>
+                    </li>
+
+                    <li className='flex'>
+                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
+                    </li>
+
+                    <li className='flex'>
+                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
+                    </li>
 
                     { session?.user && <li className="flex">
                         <Image
