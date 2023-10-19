@@ -1,4 +1,4 @@
-import { useSession } from "next-auth/react"
+import { signIn, useSession } from "next-auth/react"
 
 const Login = () => {
     const { data: session } = useSession()
@@ -13,14 +13,7 @@ const Login = () => {
 
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
-        delete data.repeat_password
-        const fetchUser = await fetch( '/users', {
-            headers: { "Content-Type": "application/json; charset=UTF-8" },
-            method: 'POST',
-            body: JSON.stringify( data )
-        } )
-        const user = await fetchUser.json()
-        console.log( user )
+        signIn( 'credentials', data, '/' )
     }
 
     const inputs = {
@@ -59,9 +52,16 @@ const Login = () => {
                 ) )
                 }
                 <div>
-                    <button type="submit" className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-green-400 hover:text-white m-2">Enviar</button>
-                    <button type="reset" className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2">Limpar</button>
+                    <button type="submit"
+                        className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-green-400 hover:text-white m-2"
+                    >Enviar</button>
+                    <button type="reset"
+                        className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2">Limpar</button>
+                    <button
+                        onClick={ () => signIn( 'google', {}, '/' ) }
+                        className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2"> Signin com Google </button>
                 </div>
+
 
             </form >
         </main>

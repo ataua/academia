@@ -19,7 +19,7 @@ export const useUser = () => useContext( UserCtx )
 
 
 const UserContext = ( { children }: { children: React.ReactNode } ) => {
-    const [ user, setUser ]: [ IUser, Dispatch<SetStateAction<IUser>> ] = useState( defaulUser )
+    const [ user, setUser ] = useState( defaulUser )
 
     return (
         <UserCtx.Provider value={ { user, setUser } }>
