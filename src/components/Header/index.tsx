@@ -16,8 +16,7 @@ const Header = () => {
     return (
         <>
             { session && (
-                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500  transition-all ease-in-out duration-[280ms] z-10
-            ${ show ? 'top-[96px]' : '-top-[100%]' }` }
+                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500  transition-all ease-in-out duration-[280ms] z-10 ${ show ? 'top-[96px]' : '-top-[100%]' }` }
                 >
                     <li className='w-100 text-center hover:text-white'>
                         <Link href='/cadastro' className='w-100 text-center'>Cadastro</Link>
@@ -43,29 +42,31 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    <li className='flex'>
-                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/pupil">aluno</Link>
-                    </li>
+                    { session?.user?.isInstructor &&
+                        <li className='flex'>
+                            <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
+                        </li>
+                    }
 
-                    <li className='flex'>
-                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
-                    </li>
+                    { session?.user?.isAdmin &&
+                        <li className='flex'>
+                            <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
+                        </li>
+                    }
 
-                    <li className='flex'>
-                        <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
-                    </li>
-
-                    { session?.user && <li className="flex">
-                        <Image
-                            src={ session?.user?.image ?? DefaultUserImage }
-                            width={ 80 }
-                            height={ 80 }
-                            alt="logo"
-                            className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
-                            onClick={ handleShow }
-                            priority
-                        />
-                    </li> }
+                    { session?.user &&
+                        <li className="flex">
+                            <Image
+                                src={ session?.user?.image ?? DefaultUserImage }
+                                width={ 80 }
+                                height={ 80 }
+                                alt="logo"
+                                className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
+                                onClick={ handleShow }
+                                priority
+                            />
+                        </li>
+                    }
                 </ul>
             </header>
         </>
