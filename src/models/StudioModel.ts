@@ -52,7 +52,7 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
 StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', } )
 UserModel.hasMany( StudioModel, { foreignKey: 'adminId', } )
 
-StudioModel.hasOne( ImageModel, { foreignKey: 'ImageId', } )
-ImageModel.belongsTo( StudioModel )
+StudioModel.hasOne( ImageModel, { foreignKey: 'imageId', } )
+ImageModel.belongsTo( StudioModel , { foreignKey: 'studioId', })
 
 

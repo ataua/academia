@@ -3,7 +3,7 @@ import { IImage } from "@/types/models";
 import { DataTypes, Model } from "sequelize";
 import { UserModel } from "./UserModel";
 
-const { INTEGER, STRING } = DataTypes
+const { UUID, INTEGER, STRING } = DataTypes
 
 export const ImageModel = db.define<Model<IImage>>( 'images', {
     id: {
@@ -19,5 +19,21 @@ export const ImageModel = db.define<Model<IImage>>( 'images', {
         type: STRING,
         allowNull: false,
         defaultValue: 'image'
+    },
+    userId: {
+        type: UUID,
+        allowNull: true,
+    },
+    roomId: {
+        type: INTEGER,
+        allowNull: true,
+    },
+    studioId: {
+        type: INTEGER,
+        allowNull: true,
+    },
+    eventId: {
+        type: INTEGER,
+        allowNull: true,
     }
 } )

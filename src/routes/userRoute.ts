@@ -68,7 +68,7 @@ export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( user ) {
             return res.status( 200 ).json( user )
         }
-        return res.status( 404 ).json( { message: 'User ot Found' } )
+        return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
             return res.status( error.code ).json( error )

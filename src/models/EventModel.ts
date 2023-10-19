@@ -60,7 +60,7 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
 } )
 
 EventModel.hasOne( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
-ImageModel.belongsTo( EventModel, { foreignKey: 'imageId' } )
+ImageModel.belongsTo( EventModel, { foreignKey: 'eventId' } )
 
 RoomModel.hasMany( EventModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE', } )
 EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )

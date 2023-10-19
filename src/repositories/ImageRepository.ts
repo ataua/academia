@@ -3,7 +3,7 @@ import { ImageModel } from "@/models/ImageModel";
 import { IImage } from "@/types/models";
 
 export const createImage = async ( imageData: IImage ) => {
-    return await ImageModel.create( imageData )
+    return await ImageModel.create( imageData, { returning: true } )
 }
 
 export const getImageById = async ( imageId: number ) => {
@@ -18,5 +18,7 @@ export const updateImage = async ( imageId: number, imageData: IImage ) => {
     const image = await ImageModel.findByPk( imageId )
     if ( !image ) throw new Err( 404, 'Not found' )
     await image.update( imageData )
-    return image.get( { plain: true } )
+    await image.save()
+    const updated = image.get( { plain: true } )
+    return updated
 }

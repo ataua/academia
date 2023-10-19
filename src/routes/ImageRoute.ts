@@ -16,17 +16,15 @@ export const createImageRoute = async ( req: NextApiRequest, res: NextApiRespons
 
 export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { userId = '0' } = req.query
-        if ( typeof userId === 'object' ) {
-            userId = userId[ 0 ]
+        let { imageId = '0' } = req.query
+        if ( typeof imageId === 'object' ) {
+            imageId = imageId[ 0 ]
         }
-        const user = await getUserService( userId )
-        const imageId = user?.get( 'imageId' ) as number | null
-        if ( !user || !imageId ) {
-            throw new Err( 404, 'Not found' )
+        const deleted = await deleteImageService( parseInt( imageId ) )
+        if ( deleted != 0 ) {
+            return res.status( 204 ).json( { message: 'No content' } )
         }
-        await deleteImageService( imageId )
-        return res.status( 204 ).json( { message: 'No content' } )
+        return res.status( 404 ).json( { message: 'Not found' } )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, 'Internal server error' )
@@ -35,16 +33,11 @@ export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiRespons
 
 export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { userId = '0' } = req.query
-        if ( typeof userId === 'object' ) {
-            userId = userId[ 0 ]
+        let { imageId = '0' } = req.query
+        if ( typeof imageId === 'object' ) {
+            imageId = imageId[ 0 ]
         }
-        const user = await getUserById( userId )
-        const imageId = user?.get( 'imageId' ) as number | null
-        if ( !user || !imageId ) {
-            throw new Err( 404, 'Not found' )
-        }
-        const image = await getImageService( imageId )
+        const image = await getImageService( parseInt( imageId ) )
         return res.status( 200 ).json( image )
     } catch ( error: any ) {
         if ( error.code ) throw error

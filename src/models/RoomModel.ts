@@ -35,6 +35,6 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
 StudioModel.hasMany( RoomModel, { foreignKey: 'studioId', onDelete: 'CASCADE', onUpdate: 'CASCADE', } )
 RoomModel.belongsTo( StudioModel, { foreignKey: 'studioId', } )
 
-StudioModel.hasOne( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
-ImageModel.belongsTo( StudioModel, { foreignKey: 'imageId' } )
+RoomModel.hasOne( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+ImageModel.belongsTo( RoomModel, { foreignKey: 'roomId' } )
 

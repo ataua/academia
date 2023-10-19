@@ -21,7 +21,6 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         await AttendeeModel.drop( { cascade: true } )
         await ScheduleModel.drop( { cascade: true } )
 
-        await ImageModel.sync( { alter: true } )
         await UserModel.sync( { alter: true } )
         await StudioModel.sync( { alter: true } )
         await RoomModel.sync( { alter: true } )
@@ -30,6 +29,7 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         await EventModel.sync( { alter: true } )
         await AttendeeModel.sync( { alter: true } )
         await ScheduleModel.sync( { alter: true } )
+        await ImageModel.sync( { alter: true } )
 
         return res.status( 200 ).json( { message: "Database (re)created" } )
 

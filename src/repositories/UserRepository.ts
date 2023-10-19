@@ -71,7 +71,12 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
 export const getUsers = async (): Promise<Model<IUser>[] | null> => {
     try {
         const users = await UserModel.findAll( {
-            attributes: { exclude: [ 'password' ] }
+            attributes: {
+                exclude: [ 'password' ],
+            },
+            include: [
+                { model: ImageModel }
+            ]
         } );
         return users;
     } catch ( error: any ) {
@@ -84,7 +89,9 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            include: [ { model: ImageModel } ],
+            attributes: {
+                exclude: [ 'password' ],
+            }
         } );
         let passwordIsCorrect = false
         if ( user ) {
@@ -96,7 +103,12 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
         }
         const { id } = user as unknown as IUser
         const found = await UserModel.findByPk( id, {
-            attributes: { exclude: [ 'password' ] }
+            attributes: {
+                exclude: [ 'password' ],
+            },
+            include: [
+                { model: ImageModel }
+            ]
         } );
         return found as unknown as IUser;
     } catch ( error: any ) {
@@ -109,7 +121,12 @@ export const getUserByEmail = async ( email: string ) => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            attributes: { exclude: [ 'password' ] },
+                attributes: {
+                    exclude: [ 'password' ],
+                },
+                include: [
+                    { model: ImageModel }
+                ]
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {
