@@ -2,7 +2,7 @@ import Err from "@/lib/err";
 import { deleteImageRoute, getImageRoute, updateImageRoute } from "@/routes/ImageRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
-const imagesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const imageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
             case 'GET':
@@ -21,3 +21,5 @@ const imagesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         return res.status( error.code ?? 500 ).json( error )
     }
 }
+
+export default imageRoute

@@ -12,3 +12,4 @@ const imagesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         return res.status( error.code ?? 500 ).json( error )
     }
 }
+export default imagesRoute
