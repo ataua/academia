@@ -1,4 +1,4 @@
-@URL =http://localhost:3000/api/v1/instructors
+@URL = http://localhost:3000/api/v1/instructors
 
 ### criar instructor
 POST {{URL}}

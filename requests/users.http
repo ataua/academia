@@ -31,7 +31,7 @@ Content-Type: application/json
 GET {{URL}}
 
 ### recuperar user pelo id
-GET {{URL}}/416e5330-631b-48f4-bb75-b2691d66af2d
+GET {{URL}}/8903669e-3ed9-46d2-91c2-eff6615c46ac
 
 ### recuperar user pelo email
 POST {{URL}}/email
@@ -51,11 +51,11 @@ Content-Type: application/json
 }
 
 ### alterar user
-PATCH {{URL}}/09c7ab47-1e91-45e0-bbd3-09517f5121fe
+PATCH {{URL}}/8903669e-3ed9-46d2-91c2-eff6615c46ac
 Content-Type: application/json
 
 {
-    "password": "123456"
+    "imageId": 1
 }
 
 ### deletar user

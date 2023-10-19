@@ -1,0 +1,25 @@
+@URL = http://localhost:3000/api/v1/images
+
+### create image
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "src": "https://picsum.photos/80",
+    "alt": "teste imagem"
+}
+
+### get image by user id
+GET {{URL}}/1
+
+### update image
+PATCH {{URL}}/1
+Content-Type: application/json
+
+{
+    "src": "https://picsum.photos/100",
+    "alt": "teste imagem alterada"
+}
+
+### delete image
+DELETE {{URL}}/1
