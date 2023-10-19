@@ -5,7 +5,7 @@ import { IImage } from "@/types/models";
 export const createImageService = async ( imageData: IImage ) => {
     try {
         if ( !imageData.alt ) {
-            imageData.alt = "default profile image";
+            imageData.alt = "profile image";
         }
         return await createImage( imageData )
     } catch ( error: any ) {

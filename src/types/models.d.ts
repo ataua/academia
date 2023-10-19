@@ -1,8 +1,12 @@
 
-interface IImage {
+export interface IImage {
     id?: number;
     alt: string;
     src: string;
+    roomId?: number;
+    userId?: string;
+    studioId?: string;
+    eventId?: string;
 }
 export interface IUser {
     id?: string;
