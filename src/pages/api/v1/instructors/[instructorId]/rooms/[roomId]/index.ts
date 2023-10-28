@@ -14,6 +14,6 @@ export const InstructorRoomRoute = async ( req: NextApiRequest, res: NextApiResp
         }
     } catch ( error: any ) {
         if ( error.code ) throw error;
-        else throw new Err( 500, error )
+        else throw new Err( 500, error.message )
     }
 }

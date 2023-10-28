@@ -8,7 +8,7 @@ const userImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         return await getImageRoute( req, res )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error );
+            return res.status( error.code ).json( error.message );
         }
         return res.status( 500 ).json( error );
     }
