@@ -24,8 +24,8 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
     timestamps: true
 } )
 
-InstructorModel.belongsTo( UserModel, { foreignKey: 'id' } )
-UserModel.hasMany( InstructorModel, { foreignKey: 'id' } )
+InstructorModel.belongsTo( UserModel, { foreignKey: 'id', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
+UserModel.hasOne( InstructorModel, { foreignKey: 'id' } )
 
-InstructorModel.belongsTo( StudioModel, { foreignKey: 'studioId' } )
+InstructorModel.belongsTo( StudioModel, { foreignKey: 'studioId', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 StudioModel.hasMany( InstructorModel, { foreignKey: 'studioId' } )

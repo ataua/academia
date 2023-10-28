@@ -19,7 +19,7 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         unique: true,
     },
     imageId: {
-        type: STRING,
+        type: INTEGER,
         allowNull: true,
     },
     address: {
@@ -49,10 +49,10 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
 }, {
     timestamps: true,
 } )
-StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', } )
-UserModel.hasMany( StudioModel, { foreignKey: 'adminId', } )
+StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
+UserModel.hasMany( StudioModel, { foreignKey: 'adminId' } )
 
-StudioModel.hasOne( ImageModel, { foreignKey: 'imageId', } )
-ImageModel.belongsTo( StudioModel , { foreignKey: 'studioId', })
+ImageModel.belongsTo( StudioModel, { foreignKey: 'studioId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+StudioModel.hasOne( ImageModel, { foreignKey: 'studioId' } )
 
 

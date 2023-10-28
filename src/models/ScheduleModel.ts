@@ -40,7 +40,7 @@ export const ScheduleModel = db.define<Model<ISchedule>>(
     }
 );
 
-ScheduleModel.belongsTo( RoomModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+ScheduleModel.belongsTo( RoomModel, { foreignKey: 'roomId', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 RoomModel.hasMany( ScheduleModel, { foreignKey: 'roomId' } )
 
 ScheduleModel.belongsTo( EventModel, { foreignKey: 'eventId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
