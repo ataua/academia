@@ -13,13 +13,14 @@
 
 ### criar user
 # POST {{STAGING}}
+
 POST {{URL}}
 Content-Type: application/json
 
 {
-    "name": "Teste1",
+    "name": "Teste",
     "lastName": "Um",
-    "email": "teste1@teste.com",
+    "email": "teste@teste.com",
     "whatsapp": "5541987654321",
     "password": "teste",
     "isAdmin": true,
@@ -51,7 +52,7 @@ Content-Type: application/json
 }
 
 ### alterar user
-PATCH {{URL}}/8903669e-3ed9-46d2-91c2-eff6615c46ac
+PATCH {{URL}}/4d915d83-b40f-485e-9832-631ffe5cebf4
 Content-Type: application/json
 
 {

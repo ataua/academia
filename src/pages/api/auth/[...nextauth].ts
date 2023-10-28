@@ -1,7 +1,7 @@
 import NextAuth, { NextAuthOptions, User } from "next-auth"
-import GoogleProvider from "next-auth/providers/google";
+
+// import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
-import { env } from 'process'
 import Err from "@/lib/err";
 
 export const authOptions: NextAuthOptions = {
@@ -25,58 +25,43 @@ export const authOptions: NextAuthOptions = {
             authorize: async ( credentials, req ) => {
                 try {
                     if ( !credentials?.email || !credentials?.password ) return null
-                    const user = await fetch( `${ env.API_URL }/users/email`, {
+                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
                         body: JSON.stringify( {
                             email: credentials?.email,
                             password: credentials?.password
                         } )
-                    } ).then( user => user.json() )
+                    } )
+                        .then( data => data.json() )
+                        .then( userData => {
+                            // console.log( JSON.stringify( userData ) )
+                            return userData
+                        } )
                     if ( !user ) {
                         return null
                     }
-                    let image = null
-                    if ( user?.imageId ) {
-                        await fetch( `${ env.API_URL }/users/${ user?.imageId }/image` )
-                            .then( data => data.json() )
-                            .then( ( { data } ) => {
-                                image = data.src
-                            } )
-                    }
-                    return ( {
-                        name: user.name,
-                        email: user.email,
-                        image
-                    } as User )
+                    return ( user as User )
                 } catch ( error: any ) {
-                    if ( error?.response?.status === 401 || error?.response?.status === 404 || error?.code === 401 || error?.code === 404 ) {
-                        return null
-                    } else {
-                        throw new Err( error.response.status ?? error.code ?? 500, error.message ?? error )
-                    };
+                    return error
                 }
             }
         } ),
-        GoogleProvider( { // https://next-auth.js.org/providers/google
-            clientId: env.GOOGLE_CLIENT_ID || '',
-            clientSecret: env.GOOGLE_CLIENT_SECRET || '',
-        } ),
+        // GoogleProvider( { // https://next-auth.js.org/providers/google
+        //     clientId: process.env.GOOGLE_CLIENT_ID || '',
+        //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+        //     // userinfo: {}
+        // } ),
     ],
-    pages: {
-        newUser: "/newuser",
-        signIn: "/signin",
-    },
-    secret: env.NEXTAUTH_SECRET,
+    secret: process.env.NEXTAUTH_SECRET,
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
     },
     callbacks: {
-        async jwt ( { token, user, account, profile } ) {
-            console.log( token, user, account, profile )
-            await fetch( `${ env.API_URL }/users/email`, {
+        async jwt ( { token } ) {
+            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json; charset=UTF-8" },
                 body: JSON.stringify( {
@@ -89,7 +74,7 @@ export const authOptions: NextAuthOptions = {
                 } )
             console.log( "\ntoken: ", token )
             return token
-        }
+        },
     },
 }
 

@@ -5,11 +5,10 @@ import { AppProps } from "next/app";
 
 import Head from 'next/head';
 import Header from "../components/Header";
-import { Suspense } from 'react';
-import Loading from '@/components/Loading';
 import UserContext from '../context/UserContext';
 
 const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {
+
     return (
         <>
             <Head>
@@ -23,9 +22,7 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
                 <UserContext>
                     <Header />
                     <main className='flex flex-col justify-start items-center h-full max-width-[960] m-auto'>
-                        <Suspense fallback={ <Loading /> }>
-                            <Component { ...pageProps } />
-                        </Suspense>
+                        <Component { ...pageProps } />
                     </main>
                 </UserContext>
             </SessionProvider>

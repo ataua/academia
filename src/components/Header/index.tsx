@@ -1,21 +1,27 @@
-import {  useState } from 'react';
-import { useSession, signOut } from 'next-auth/react'
+import { useState } from 'react';
+import { signOut } from 'next-auth/react'
 import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
+import { useUser } from '@/context/UserContext';
 
 const Header = () => {
-    const { data: session } = useSession();
+    const { user, setUser } = useUser()
     const [ show, setShow ] = useState( false );
 
     const handleShow = () => {
         setShow( !show )
     }
 
+    const handleSignOut = () => {
+        setUser( { name: '', email: '' } )
+        signOut( { redirect: true, callbackUrl: "/" } )
+    }
+
     return (
         <>
-            { session && (
+            { user.name && (
                 <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500  transition-all ease-in-out duration-[280ms] z-10 ${ show ? 'top-[96px]' : '-top-[100%]' }` }
                 >
                     <li className='w-100 text-center hover:text-white'>
@@ -23,7 +29,7 @@ const Header = () => {
                     </li>
                     <hr className='my-1' />
                     <li>
-                        <button onClick={ () => signOut( { redirect: true, callbackUrl: "/" } ) } className='hover:text-white w-100 text-center'>Sair</button>
+                        <button onClick={ handleSignOut } className='hover:text-white w-100 text-center'>Sair</button>
                     </li>
                 </ul>
             ) }
@@ -42,22 +48,24 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    { session?.user?.isInstructor &&
+                    { user?.isInstructor &&
                         <li className='flex'>
                             <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
                         </li>
                     }
 
-                    { session?.user?.isAdmin &&
+                    { user?.isAdmin &&
                         <li className='flex'>
                             <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
                         </li>
                     }
 
-                    { session?.user &&
+                    {//@ts-ignore
+                        user.name &&
                         <li className="flex">
                             <Image
-                                src={ session?.user?.image ?? DefaultUserImage }
+                                //@ts-ignore
+                                src={ user?.image ?? DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
                                 alt="logo"

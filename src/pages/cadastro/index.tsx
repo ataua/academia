@@ -1,23 +1,29 @@
+import { useUser } from "@/context/UserContext";
 import { useSession } from "next-auth/react"
 import { useState } from "react";
 import useSWR from "swr";
 
 const Cadastro = () => {
-    const { data: session } = useSession()
-    const { data: userInfo, isLoading, error } = useSWR( `api/v1/users/${ session?.user?.id }`, async ( url: string ) => {
-        if ( session?.user?.id ) {
-            const data = await fetch( url ).then( res => res.json() )
-            return data
-        }
-    }, )
-
+    const { data: session, } = useSession()
+    const { user, setUser } = useUser()
     const handleSubmit = ( e: React.FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
+
+        // TODO: validações -- usar PATCH para atualizar os dados
+
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
         console.log( userData )
-        // TODO: validações -- usar PATCH para atualizar os dados
+        const newUserData = { ...user, ...userData }
+        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user?.id }`, {
+            method: 'PATCH',
+            headers: { "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify( newUserData )
+        } )
+            .then( data => data.json() )
+            .then( user => setUser( user ) )
     }
+
 
     const inputs: { [ key: string ]: { [ k: string ]: string } } = {
         name: {
@@ -62,8 +68,8 @@ const Cadastro = () => {
     return (
         < main className='mx-auto min-w-[320px] max-w-[600px] w-[80vw]' >
             <h1>Cadastro</h1>
-            <h2>Bem-vindo (a), { userInfo?.name?.toLocaleUpperCase() }</h2>
-            <p>{ userInfo?.name }</p>
+            <h2>Bem-vindo (a), { user?.name?.toLocaleUpperCase() }</h2>
+            <p>{ user?.name }</p>
             <form
                 encType="multipart/form-data"
                 onSubmit={ ( e ) => handleSubmit( e ) }
@@ -79,7 +85,7 @@ const Cadastro = () => {
                                 name={ key }
                                 cols={ 30 }
                                 rows={ 10 }
-                                { ...( userInfo && { defaultValue: userInfo[ key ] } ) }
+                                { ...( user && { defaultValue: user[ key ] } ) }
                                 placeholder={ value.placeholder }
                                 className="form-textarea rounded-md w-100"
                             ></textarea>
@@ -87,7 +93,7 @@ const Cadastro = () => {
                             <input
                                 name={ key }
                                 type={ value.type }
-                                { ...( userInfo && { defaultValue: userInfo[ key ] } ) }
+                                { ...( user && { defaultValue: user[ key ] } ) }
                                 autoComplete={ key } placeholder={ value.placeholder } className="form rounded-md w-100"
                             />
                         ) }

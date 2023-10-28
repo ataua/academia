@@ -17,7 +17,7 @@ PATCH {{URL}}/1
 Content-Type: application/json
 
 {
-    "src": "https://picsum.photos/100",
+    "userId": "4d915d83-b40f-485e-9832-631ffe5cebf4",
     "alt": "teste imagem alterada"
 }
 
