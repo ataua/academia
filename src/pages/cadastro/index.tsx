@@ -1,4 +1,4 @@
-import Cadastro from "@/components/Cadastro";
+import Registration from "@/components/Registration";
 import { useUser } from "@/context/UserContext";
 
 const Signin = () => {
@@ -38,8 +38,8 @@ const Signin = () => {
 
     return (
         user
-            ? <Cadastro user={ user } handleSubmit={ handleUpdate } />
-            : <Cadastro user={ defaultUser } handleSubmit={ handleCreate } />
+            ? <Registration user={ user } handleSubmit={ handleUpdate } />
+            : <Registration user={ defaultUser } handleSubmit={ handleCreate } />
     )
 }
 

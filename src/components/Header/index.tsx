@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
 
 const Header = () => {
-    const { user, setUser } = useUser()
+    const { user, setUser, defaultUser } = useUser()
     const [ show, setShow ] = useState( false );
 
     const handleShow = () => {
@@ -15,7 +15,7 @@ const Header = () => {
     }
 
     const handleSignOut = () => {
-        setUser( { name: '', email: '' } )
+        // setUser( defaultUser )
         signOut( { redirect: true, callbackUrl: "/" } )
     }
 
@@ -48,7 +48,7 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    { user?.isInstructor &&
+                    {/* { user?.isInstructor &&
                         <li className='flex'>
                             <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
                         </li>
@@ -58,7 +58,7 @@ const Header = () => {
                         <li className='flex'>
                             <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
                         </li>
-                    }
+                    } */}
 
                     {//@ts-ignore
                         user.name &&
