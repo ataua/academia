@@ -1,0 +1,28 @@
+@URL =http://localhost:3000/api/v1/rooms
+
+### criar room
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "name": "Casa de Elo Sala 1",
+    "studioId": 2,
+    "capacity": 32
+}
+
+### recuperar todos os rooms
+GET {{URL}}
+
+### recuperar um room pelo id
+GET {{URL}}/1
+
+### alterar um room
+PATCH {{URL}}/1
+Content-Type: application/json
+
+{
+  "capacity": 40
+}
+
+### deletar um room
+DELETE {{URL}}/1

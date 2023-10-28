@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 
-import { IUserModel } from '../types/models';
+import { IUser } from '../types/models';
 import {
     createUserService,
     getUsersService,
@@ -13,60 +13,67 @@ import {
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const userData: IUserModel = req.body
+        const userData: IUser = req.body
         const user = await createUserService( userData )
         if ( user ) {
-            return res.status( 201 ).json( { user } )
+            return res.status( 201 ).json( user )
         }
-        return res.status( 400 ).json( { message: 'Bad Request' } )
-    }
-    catch ( error ) {
-        throw error
+        return res.status( 500 ).json( { error: 'Could not create user' } )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }
 
 export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        const user = await getUserService( id )
+        const user = await getUserService( userId )
         if ( user ) {
-            return res.status( 200 ).json( { user } )
+            return res.status( 200 ).json( user )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
-    } catch ( error ) {
-        throw error
+        return res.status( 404 ).json( { message: 'User not Found' } )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }
 
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         const users = await getUsersService()
-        if ( users?.length ) {
-            return res.status( 200 ).json( { data: [ users ] } )
+        return res.status( 200 ).json( users )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
-    }
-    catch ( error ) {
-        throw error
+        return res.status( 500 ).json( error )
     }
 }
 
 export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const { id } = req.query
-        if ( id ) {
-            const user = await updateUserService( JSON.parse( req.body ), id[0] )
-            if ( user ) {
-                return res.status( 200 ).json( { data: [ user ] } )
-            }
-            return res.status( 404 ).json( { message: 'Not Found' } )
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        return res.status( 400 ).json( { message: 'Id is necessary' } )
-    } catch ( error ) {
-        throw error
+        const user = await updateUserService( req.body, userId )
+        if ( user ) {
+            return res.status( 200 ).json( user )
+        }
+        return res.status( 404 ).json( { message: 'User not Found' } )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -77,8 +84,11 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
         if ( user ) {
             return res.status( 200 ).json( user )
         }
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }
 
@@ -90,21 +100,30 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
             return res.status( 200 ).json( user )
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }
 
 
 export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        let { id = '' } = req.query
-        if ( typeof id === 'object' ) {
-            id = id[ 0 ]
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
         }
-        await deleteUserService( id )
-        return res.status( 204 ).json( { message: 'No Content' } )
-    } catch ( error ) {
-        throw error
+        const deleted = await deleteUserService( userId )
+        if ( deleted != 0 ) {
+            return res.status( 204 ).json( { message: 'No Content' } )
+        }
+        return res.status( 404 ).json( { message: 'Not Found' } )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error )
     }
 }

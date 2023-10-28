@@ -1,16 +1,24 @@
-import { useSession } from "next-auth/react"
+const Asana = await import( `@public/assets/images/yoga/${ Math.floor( Math.random() * 22 ) + 1 }.png` )
+import Loading from '../components/Loading';
+
+import { useUser } from '@/context/UserContext';
+import { Suspense } from 'react';
+
+import Welcome from '@/components/Welcome';
+import User from '@/components/Usuario';
 
 const Home = () => {
-    const { data: session } = useSession()
+    const { user } = useUser()
+
     return (
-        <div>
-            <h1>Home</h1>
-            { session && <div>
-                <pre>
-                    { JSON.stringify( session, null, 4 ) }
-                </pre>
-            </div> }
-        </div>
+        <Suspense fallback={ <Loading /> }>
+            { user?.name
+                ? <User user={ user } />
+                : <Welcome />
+            }
+        </Suspense>
     )
+
 }
+
 export default Home

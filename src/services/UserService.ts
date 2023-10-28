@@ -1,7 +1,7 @@
 import { Model } from "sequelize";
 import {
     createUser,
-    getUser,
+    getUserById,
     getUsers,
     getUserByEmail,
     getUserByEmailAndPassword,
@@ -9,70 +9,86 @@ import {
     updateUser,
     getUserWithPassword
 } from "../repositories/UserRepository";
-import { IUserModel } from "../types/models";
+import { IUser } from "../types/models";
 import { hashPassword } from "@/lib/hash";
+import Err from "@/lib/err";
 
 
-export const createUserService = async ( userData: IUserModel ): Promise<Model<IUserModel, IUserModel>> => {
+export const createUserService = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
+        userData.isAdmin = false
+        userData.isInstructor = false
         if ( userData.password ) {
             userData.password = await hashPassword( userData.password )
             return await createUser( userData )
         }
-        throw new Error( 'Password is required' )
-    } catch ( error ) {
-        throw error
+        throw new Err( 400, 'Password is required' )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const getUsersService = async (): Promise<Model<IUserModel, IUserModel>[] | null> => {
+export const getUsersService = async () => {
     try {
         return await getUsers()
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const updateUserService = async ( userData: IUserModel, id: string ): Promise<IUserModel | null> => {
+export const updateUserService = async ( userData: IUser, id: string ): Promise<IUser | null> => {
     try {
-        if(userData.password){
-            userData.password = await hashPassword(userData.password)
+        if ( userData.email ) {
+            const userByEmail = await getUserByEmail( userData.email )
+            if ( userByEmail && userByEmail.id !== id ) {
+                throw new Err( 400, 'Email already in use' )
+            }
+        }
+        if ( userData.password ) {
+            userData.password = await hashPassword( userData.password )
         }
         const updatedUser = await updateUser( userData, id )
-        return updatedUser as unknown as IUserModel
-    } catch ( error ) {
-        throw error
+        return updatedUser
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const getUserService = async ( id: string ): Promise<Model<IUserModel, IUserModel> | null> => {
+export const getUserService = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
-        return await getUser( id )
-    } catch ( error ) {
-        throw error
+        return await getUserById( id )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUserModel | null> => {
+export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUser | null> => {
     try {
         return await getUserByEmailAndPassword( email, password )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const getUserByEmailService = async ( email: string ): Promise<IUserModel | null> => {
+export const getUserByEmailService = async ( email: string ): Promise<IUser | null> => {
     try {
         return await getUserByEmail( email )
-    } catch ( error ) {
-        throw error
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }
 
-export const deleteUserService = async ( id: string ): Promise<void> => {
+export const deleteUserService = async ( id: string ): Promise<number> => {
     try {
-        await deleteUser( id )
-    } catch ( error ) {
-        throw error
+        return await deleteUser( id )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
     }
 }

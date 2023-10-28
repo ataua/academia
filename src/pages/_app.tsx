@@ -1,11 +1,14 @@
 import '../styles/globals.css'
-import Head from 'next/head';
 
-import { SessionProvider } from "next-auth/react";
+import { SessionProvider, useSession } from "next-auth/react";
 import { AppProps } from "next/app";
-import Header from "../components/Header";
 
-function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps ) {
+import Head from 'next/head';
+import Header from "../components/Header";
+import UserContext from '../context/UserContext';
+
+const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {
+
     return (
         <>
             <Head>
@@ -13,11 +16,15 @@ function MyApp ( { Component, pageProps: { session, ...pageProps } }: AppProps )
                 <meta name='description' content='Agendamento de aulas e eventos na Casa de Elo e Yoga Mudras.' />
                 <meta name='keywords' content='agendamento, yoga, mudras, aulas, eventos, casadeelo' />
                 <meta name='creator' content='Atauã Pinali Doederlein <ataua.doederlein@gmail.com>' />
-                <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scale=no' />
+                <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' />
             </Head>
             <SessionProvider session={ session }>
-                <Header />
-                <Component { ...pageProps } />
+                <UserContext>
+                    <Header />
+                    <main className='flex flex-col justify-start items-center h-full max-width-[960] m-auto'>
+                        <Component { ...pageProps } />
+                    </main>
+                </UserContext>
             </SessionProvider>
         </>
     );

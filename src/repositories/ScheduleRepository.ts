@@ -1,0 +1,54 @@
+import Err from "@/lib/err"
+import { ScheduleModel } from "@/models/ScheduleModel"
+import { ISchedule } from "@/types/models"
+
+export const createSchedule = async ( scheduleData: ISchedule ) => {
+    try {
+        return await ScheduleModel.create( scheduleData, {
+            returning: true
+        } )
+    }
+    catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}
+
+export const getSchedules = async () => {
+    try {
+        return ScheduleModel.findAll()
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}
+
+export const getScheduleById = async ( scheduleId: number ) => {
+    try {
+        return await ScheduleModel.findByPk( scheduleId )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}
+
+export const updateSchedule = async ( scheduleId: number, scheduleData: ISchedule ) => {
+    try {
+        const schedule = await ScheduleModel.findByPk( scheduleId )
+        if ( !schedule ) throw new Err( 404, 'Schedule not found' )
+        await schedule.update( scheduleData )
+        return await ( schedule.get( { plain: true } ) )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}
+
+export const deleteSchedule = async ( scheduleId: number ) => {
+    try {
+        return await ScheduleModel.destroy( { where: { id: scheduleId }, truncate: false } )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}

@@ -1,47 +1,81 @@
-import NextAuth, {NextAuthOptions, User} from "next-auth"
-import GoogleProvider from "next-auth/providers/google";
+import NextAuth, { NextAuthOptions, User } from "next-auth"
+
+// import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
-import { env } from 'process'
-import { getUserByEmailAndPassword } from '@/repositories/UserRepository'
+import Err from "@/lib/err";
 
 export const authOptions: NextAuthOptions = {
-    // Configure one or more authentication providers
     providers: [
         CredentialsProvider( {
-            name: "Login com e-mail e senha:",
+            name: "e-mail and password:",
             credentials: {
                 email: {
                     label: "Email",
                     type: "email",
                     placeholder: "Email: exemplo@exemplo.com",
+                    autocomplete: "email",
                 },
                 password: {
                     label: "Senha",
                     type: "password",
-                    placeholder: "******"
+                    placeholder: "******",
+                    autocomplete: "current-password",
                 },
             },
             authorize: async ( credentials, req ) => {
                 try {
-                    const user = await getUserByEmailAndPassword(credentials!.email, credentials!.password);
-                    console.log( user )
-                    return user as unknown as User
+                    if ( !credentials?.email || !credentials?.password ) return null
+                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json; charset=UTF-8" },
+                        body: JSON.stringify( {
+                            email: credentials?.email,
+                            password: credentials?.password
+                        } )
+                    } )
+                        .then( data => data.json() )
+                        .then( userData => {
+                            // console.log( JSON.stringify( userData ) )
+                            return userData
+                        } )
+                    if ( !user ) {
+                        return null
+                    }
+                    return ( user as User )
                 } catch ( error: any ) {
-                    throw new error;
-                }
-            },
-        } ),
-        GoogleProvider( { // https://next-auth.js.org/providers/google
-            clientId: env.GOOGLE_CLIENT_ID || '',
-            clientSecret: env.GOOGLE_CLIENT_SECRET || '',
-            authorization: {
-                params: {
-                    prompt: "consent",
-                    access_type: "offline",
-                    response_type: "code"
+                    return error
                 }
             }
         } ),
+        // GoogleProvider( { // https://next-auth.js.org/providers/google
+        //     clientId: process.env.GOOGLE_CLIENT_ID || '',
+        //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+        //     // userinfo: {}
+        // } ),
     ],
+    secret: process.env.NEXTAUTH_SECRET,
+    session: {
+        strategy: "jwt",
+        maxAge: 30 * 24 * 60 * 60, // 30 days
+        updateAge: 10 * 24 * 60 * 60, // 10 days
+    },
+    callbacks: {
+        async jwt ( { token } ) {
+            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=UTF-8" },
+                body: JSON.stringify( {
+                    email: token?.email,
+                } )
+            } )
+                .then( data => data.json() )
+                .then( userData => {
+                    token.user = userData
+                } )
+            console.log( "\ntoken: ", token )
+            return token
+        },
+    },
 }
+
 export default NextAuth( authOptions )

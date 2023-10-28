@@ -1,22 +1,18 @@
 
-import { DataTypes, Model } from "sequelize";
 import db from '../db/db'
-import { IUserModel } from "../types/models";
+import { DataTypes, Model } from "sequelize";
+import { IUser } from "../types/models";
+import { ImageModel } from './ImageModel';
 
-const { UUIDV4, STRING, TEXT, BOOLEAN } = DataTypes
+const { UUID, UUIDV4, INTEGER, STRING, TEXT, BOOLEAN } = DataTypes
 
-export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
+export const UserModel = db.define<Model<IUser>>( 'users',
     {
         id: {
-            type: UUIDV4,
+            type: UUID,
             primaryKey: true,
             allowNull: false,
             defaultValue: UUIDV4,
-        },
-        username: {
-            type: STRING,
-            allowNull: false,
-            unique: true,
         },
         name: {
             type: STRING,
@@ -39,6 +35,10 @@ export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
             type: STRING,
             allowNull: false,
         },
+        imageId: {
+            type: INTEGER,
+            allowNull: true,
+        },
         isAdmin: {
             type: BOOLEAN,
             defaultValue: false,
@@ -50,9 +50,12 @@ export const UserModel = db.define<Model<IUserModel, IUserModel>>( 'users',
         description: {
             type: TEXT,
             allowNull: true,
-        }
+        },
     },
     {
         timestamps: true,
     }
 )
+
+ImageModel.belongsTo( UserModel, { foreignKey: 'userId', as: 'user' } )
+UserModel.hasOne( ImageModel, { foreignKey: 'userId', as: 'image', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )

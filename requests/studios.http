@@ -1,0 +1,31 @@
+@URL =http://localhost:3000/api/v1/studios
+
+### criar studio
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "name": "Casa de Elo",
+    "address": "R etc 123",
+    "phone": "41-123456789",
+    "email": "casadeelo@casadeelo.com",
+    "adminId": "416e5330-631b-48f4-bb75-b2691d66af2d"
+}
+
+### recuperar todos os studios
+GET {{URL}}
+
+### recuperar um studio pelo id
+GET {{URL}}/2
+
+### alterar um studio
+PATCH {{URL}}/1
+Content-Type: application/json
+
+{
+  "website": "casadeelo.com",
+  "description": "Casa De Elo!!"
+}
+
+### deletar um studio
+DELETE {{URL}}/1

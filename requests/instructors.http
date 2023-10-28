@@ -1,0 +1,28 @@
+@URL = http://localhost:3000/api/v1/instructors
+
+### criar instructor
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "id": "416e5330-631b-48f4-bb75-b2691d66af2d",
+    "studioId": 2,
+    "canCreate": false
+}
+
+### recuperar todos os instructors
+GET {{URL}}
+
+### recuperar um instructor pelo id
+GET {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9
+
+### alterar um instructor
+PATCH {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9
+Content-Type: application/json
+
+{
+  "canCreate": true
+}
+
+### deletar um instructor
+DELETE {{URL}}/65732e29-87d7-4955-94ca-d1bf1e4ccce9

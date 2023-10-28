@@ -14,11 +14,15 @@
         "esModuleInterop": true,
         "experimentalDecorators": true,
         "emitDecoratorMetadata": true,
-        "moduleResolution": "bundler",
+        "moduleResolution": "Node",
         "resolveJsonModule": true,
         "isolatedModules": true,
         "jsx": "preserve",
         "incremental": true,
+        "typeRoots": [
+            "./src/types",
+            "./node_modules/@types"
+        ],
         "plugins": [
             {
                 "name": "next"
@@ -30,6 +34,12 @@
             ],
             "@public/*": [
                 "./public/*"
+            ],
+            "@components/": [
+                "./src/components/"
+            ],
+            "@api/": [
+                "./src/pages/api/v1"
             ]
         }
     },
@@ -39,9 +49,16 @@
         "**/*.tsx",
         ".next/types/**/*.ts",
         "./tailwind.config.ts",
-        "./jest.config.ts"
+        "./jest.config.ts",
+        "__tests__/**/*.ts",
+        "next.config.js"
     ],
     "exclude": [
-        "node_modules"
+        "node_modules",
+        ".next",
+        ".git",
+        ".vscode",
+        ".next",
+        "coverage"
     ]
 }
