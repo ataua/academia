@@ -16,10 +16,10 @@ export const createInstructorRoomRelationship = async ( instructorId: string, ro
         if ( room.get( 'studioId', { plain: true } ) !== instructor.get( 'studioId', { plain: true } ) ) {
             throw 'Instructor is not authorized to use this studio'
         }
-        const created = await InstructorRoomModel.create( { instructorId: instructor.get('id') as string, roomId: room.get('id') as number }, { returning: true } )
+        const created = await InstructorRoomModel.create( { instructorId: instructor.get( 'id' ) as string, roomId: room.get( 'id' ) as number }, { returning: true } )
         return created
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -27,7 +27,7 @@ export const getInstructorsByRoom = async ( roomId: number ) => {
     try {
         return await InstructorRoomModel.findAll( { where: { roomId } } )
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -35,7 +35,7 @@ export const getRoomsByInstructor = async ( instructorId: string ) => {
     try {
         return await InstructorRoomModel.findAll( { where: { instructorId } } )
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -43,7 +43,7 @@ export const deleteInstructorRoomRelationship = async ( instructorId: string, ro
     try {
         return await InstructorRoomModel.destroy( { where: { instructorId, roomId } } )
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 

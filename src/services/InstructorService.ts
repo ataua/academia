@@ -7,7 +7,7 @@ export const createInstructorService = async ( InstructorData: IInstructor ) => 
         return await createInstructor( InstructorData )
     } catch ( error: any ) {
         if ( error.code ) throw error
-throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -16,7 +16,7 @@ export const getInstructorsService = async () => {
         return await getInstructors()
     } catch ( error: any ) {
         if ( error.code ) throw error
-throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -25,7 +25,7 @@ export const getInstructorByIdService = async ( id: string ) => {
         return await getInstructorById( id )
     } catch ( error: any ) {
         if ( error.code ) throw error
-throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -34,7 +34,7 @@ export const updateInstructorService = async ( id: string, InstructorData: IInst
         return await updateInstructor( id, InstructorData )
     } catch ( error: any ) {
         if ( error.code ) throw error
-throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -43,6 +43,6 @@ export const deleteInstructorService = async ( id: string ): Promise<number> => 
         return await deleteInstructor( id )
     } catch ( error: any ) {
         if ( error.code ) throw error
-throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }

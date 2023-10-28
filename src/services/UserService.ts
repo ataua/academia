@@ -25,7 +25,7 @@ export const createUserService = async ( userData: IUser ): Promise<Model<IUser>
         throw new Err( 400, 'Password is required' )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -34,7 +34,7 @@ export const getUsersService = async () => {
         return await getUsers()
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -53,7 +53,7 @@ export const updateUserService = async ( userData: IUser, id: string ): Promise<
         return updatedUser
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -62,7 +62,7 @@ export const getUserService = async ( id: string ): Promise<Model<IUser> | null>
         return await getUserById( id )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -71,7 +71,7 @@ export const getUserByEmailAndPasswordService = async ( email: string, password:
         return await getUserByEmailAndPassword( email, password )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -80,7 +80,7 @@ export const getUserByEmailService = async ( email: string ): Promise<IUser | nu
         return await getUserByEmail( email )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -89,6 +89,6 @@ export const deleteUserService = async ( id: string ): Promise<number> => {
         return await deleteUser( id )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }

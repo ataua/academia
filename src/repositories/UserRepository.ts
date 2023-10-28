@@ -10,11 +10,14 @@ export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
         const user = await UserModel.create( userData, {
             returning: true,
             attributes: { exclude: [ 'password' ] },
+            include: [
+                { model: ImageModel, as: 'image' }
+            ],
         } );
         return user
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -22,6 +25,9 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
     try {
         const user = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] },
+            include: [
+                { model: ImageModel, as: 'image' }
+            ],
         } )
         if ( user ) {
             await user.update( userData )
@@ -34,17 +40,21 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
         return null
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
 
 export const getUserWithPassword = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
-        return await UserModel.findByPk( id );
+        return await UserModel.findByPk( id, {
+            include: [
+                { model: ImageModel, as: 'image' }
+            ]
+        } );
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -57,14 +67,14 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
                     exclude: [ 'password' ],
                 },
                 include: [
-                    { model: ImageModel }
+                    { model: ImageModel, as: 'image' }
                 ]
             }
         );
         return user;
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -75,13 +85,13 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
                 exclude: [ 'password' ],
             },
             include: [
-                { model: ImageModel }
+                { model: ImageModel, as: 'image' }
             ]
         } );
         return users;
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -89,31 +99,25 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            attributes: {
-                exclude: [ 'password' ],
-            }
-        } );
-        let passwordIsCorrect = false
-        if ( user ) {
-            const pwd: string = user.get( 'password' ) as string
-            passwordIsCorrect = await comparePassword( password, pwd )
-        }
-        if ( !user || !passwordIsCorrect ) {
-            throw new Err( 400, 'Invalid credentials' )
-        }
-        const { id } = user as unknown as IUser
-        const found = await UserModel.findByPk( id, {
-            attributes: {
-                exclude: [ 'password' ],
-            },
             include: [
-                { model: ImageModel }
+                { model: ImageModel, as: 'image' }
             ]
         } );
-        return found as unknown as IUser;
+        // TODO: passar lógica para service
+        if ( !user ) {
+            throw new Err( 404, 'User not Found' )
+        }
+        const pwd: string = user.get( 'password' ) as string
+        const passwordIsCorrect = await comparePassword( password, pwd )
+        if ( !passwordIsCorrect ) {
+            throw new Err( 401, 'Invalid credentials' )
+        }
+        const result = user.toJSON()
+        delete result.password
+        return result
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -121,17 +125,17 @@ export const getUserByEmail = async ( email: string ) => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
-                attributes: {
-                    exclude: [ 'password' ],
-                },
-                include: [
-                    { model: ImageModel }
-                ]
+            attributes: {
+                exclude: [ 'password' ],
+            },
+            include: [
+                { model: ImageModel, as: 'image' }
+            ]
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -140,6 +144,6 @@ export const deleteUser = async ( id: string ): Promise<number> => {
         return await UserModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }

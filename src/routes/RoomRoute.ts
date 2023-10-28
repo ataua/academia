@@ -20,7 +20,7 @@ export const getRoomByIdRoute = async ( req: NextApiRequest, res: NextApiRespons
         return res.status( 404 ).json( { message: 'Room not found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -37,7 +37,7 @@ export const createRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
     }
     catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -49,7 +49,7 @@ export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse )
         return await getRoomsService()
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -61,10 +61,10 @@ export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( typeof roomId === 'object' ) {
             roomId = roomId[ 0 ]
         }
-        return await updateRoomService( parseInt( roomId  ), req.body )
+        return await updateRoomService( parseInt( roomId ), req.body )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -83,7 +83,7 @@ export const deleteRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         return res.status( 404 ).json( { message: 'Room not found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }

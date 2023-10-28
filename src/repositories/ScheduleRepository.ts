@@ -10,7 +10,7 @@ export const createSchedule = async ( scheduleData: ISchedule ) => {
     }
     catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -19,7 +19,7 @@ export const getSchedules = async () => {
         return ScheduleModel.findAll()
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -28,7 +28,7 @@ export const getScheduleById = async ( scheduleId: number ) => {
         return await ScheduleModel.findByPk( scheduleId )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -40,7 +40,7 @@ export const updateSchedule = async ( scheduleId: number, scheduleData: ISchedul
         return await ( schedule.get( { plain: true } ) )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -49,6 +49,6 @@ export const deleteSchedule = async ( scheduleId: number ) => {
         return await ScheduleModel.destroy( { where: { id: scheduleId }, truncate: false } )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }

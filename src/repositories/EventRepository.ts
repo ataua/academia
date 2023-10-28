@@ -9,7 +9,7 @@ export const createEvent = async ( eventData: IEvent ) => {
         return created
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -19,7 +19,7 @@ export const getEvents = async () => {
         return events
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -30,7 +30,7 @@ export const getEventById = async ( eventId: number ) => {
         return event
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -43,7 +43,7 @@ export const updateEvent = async ( eventId: number, eventData: IEvent ) => {
         return event.get( { plain: true } )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -52,7 +52,7 @@ export const deleteEvent = async ( eventId: number ) => {
         return await EventModel.destroy( { where: { id: eventId } } )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 

@@ -9,7 +9,7 @@ export const createInstructor = async ( InstructorData: IInstructor ) => {
         } );
         return Instructor
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -22,7 +22,7 @@ export const updateInstructor = async ( id: string, InstructorData: IInstructor 
         await instructor.save()
         return instructor.get( { plain: true } )
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -31,7 +31,7 @@ export const getInstructorById = async ( id: string ) => {
         const Instructor = await InstructorModel.findByPk( id );
         return Instructor;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -40,7 +40,7 @@ export const getInstructors = async () => {
         const Instructors = await InstructorModel.findAll();
         return Instructors;
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }
 
@@ -48,6 +48,6 @@ export const deleteInstructor = async ( id: string ) => {
     try {
         return await InstructorModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
-        throw new Err( 500, error );
+        throw new Err( 500, error.message );
     }
 }

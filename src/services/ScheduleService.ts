@@ -13,7 +13,7 @@ export const createScheduleService = async ( scheduleData: ISchedule ) => {
         return await createSchedule( scheduleData )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -22,7 +22,7 @@ export const getSchedulesService = async () => {
         return await getSchedules()
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -33,7 +33,7 @@ export const getScheduleByIdService = async ( scheduleId: string ) => {
         return schedule
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -44,7 +44,7 @@ export const updateScheduleService = async ( scheduleId: string, scheduleData: I
         return schedule
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }
 
@@ -53,6 +53,6 @@ export const deleteScheduleService = async ( scheduleId: string ) => {
         return await deleteSchedule( parseInt( scheduleId ) )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, error )
+        throw new Err( 500, error.message )
     }
 }

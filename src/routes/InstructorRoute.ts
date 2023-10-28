@@ -17,7 +17,7 @@ export const createInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
     }
     catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -33,7 +33,7 @@ export const getInstructorsRoute = async ( req: NextApiRequest, res: NextApiResp
         return res.status( 404 ).json( { message: "Instructors not found" } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -56,7 +56,7 @@ export const getInstructorByIdRoute = async ( req: NextApiRequest, res: NextApiR
         return res.status( 404 ).json( { message: "Instructor not found" } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -79,7 +79,7 @@ export const updateInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         return res.status( 404 ).json( { message: "Instructor not found" } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
@@ -103,7 +103,7 @@ export const deleteInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
     }
     catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error )
+            return res.status( error.code ).json( error.message )
         } else {
             return res.status( 500 ).json( error )
         }
