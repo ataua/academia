@@ -4,6 +4,8 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import Err from "@/lib/err";
 
+console.log( process.env.NEXT_PUBLIC_SECRET )
+
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider( {
@@ -48,12 +50,12 @@ export const authOptions: NextAuthOptions = {
             }
         } ),
         // GoogleProvider( { // https://next-auth.js.org/providers/google
-        //     clientId: process.env.GOOGLE_CLIENT_ID || '',
-        //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+        //     clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '',
+        //     clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET || '',
         //     // userinfo: {}
         // } ),
     ],
-    secret: process.env.NEXTAUTH_SECRET,
+    secret: process.env.NEXT_PUBLIC_SECRET,
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
