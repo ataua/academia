@@ -7,10 +7,6 @@ import { Suspense } from 'react';
 import Welcome from '@/components/Welcome';
 import User from '@/components/User';
 
-const log = setTimeout( () => {
-    console.log( JSON.stringify( process.env.NEXT_PUBLIC_SECRET, null, 2 ) )
-}, 1500 )
-
 const Home = () => {
     const { user } = useUser()
 
