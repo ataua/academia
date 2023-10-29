@@ -24,9 +24,8 @@ const SignIn = () => {
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
         delete data.repeat_password
-        // console.log( data )
         setUser( data as unknown as IUser )
-        const fetchUser = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
+        const fetchUser = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/`, {
             method: 'POST',
             headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify( data )

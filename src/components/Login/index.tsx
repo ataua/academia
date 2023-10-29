@@ -16,7 +16,7 @@ const Login = () => {
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
         await signIn( 'credentials', { redirect: false, ...data } )
-        await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+        await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
             method: 'POST',
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify( { email: data.email, password: data.password } )

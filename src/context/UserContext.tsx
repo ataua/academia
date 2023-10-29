@@ -25,7 +25,7 @@ const UserContext = ( { children }: { children: React.ReactNode } ) => {
 
     useEffect( () => {
         if ( session?.user?.email ) {
-            fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+            fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                 method: 'POST',
                 headers: { "Content-Type": "application/json; charset=UTF-8" },
                 body: JSON.stringify( {

@@ -4,11 +4,10 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import Err from "@/lib/err";
 
-console.log( process.env.NEXT_PUBLIC_SECRET )
-
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider( {
+            id: "credentials",
             name: "e-mail and password:",
             credentials: {
                 email: {
@@ -27,7 +26,7 @@ export const authOptions: NextAuthOptions = {
             authorize: async ( credentials, req ) => {
                 try {
                     if ( !credentials?.email || !credentials?.password ) return null
-                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
                         body: JSON.stringify( {
@@ -37,10 +36,9 @@ export const authOptions: NextAuthOptions = {
                     } )
                         .then( data => data.json() )
                         .then( userData => {
-                            // console.log( JSON.stringify( userData ) )
                             return userData
                         } )
-                    if ( !user ) {
+                    if ( !user.name ) {
                         return null
                     }
                     return ( user as User )
@@ -61,9 +59,12 @@ export const authOptions: NextAuthOptions = {
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
     },
+    jwt: {
+        secret: process.env.NEXT_PUBLIC_SECRET,
+    },
     callbacks: {
         async jwt ( { token } ) {
-            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json; charset=UTF-8" },
                 body: JSON.stringify( {
@@ -74,7 +75,6 @@ export const authOptions: NextAuthOptions = {
                 .then( userData => {
                     token.user = userData
                 } )
-            console.log( "\ntoken: ", token )
             return token
         },
     },
