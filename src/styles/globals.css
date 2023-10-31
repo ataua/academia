@@ -30,13 +30,30 @@ body {
     z-index: 0;
 }
 
-pre,
-p {
-    word-break: break-all;
+#__next {
+    min-height: 100vh;
+    padding-bottom: 4rem;
+    position: relative;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+h2 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: .5rem 0 .5rem;
 }
 
 pre {
+    word-break: break-all;
     overflow-x: auto;
+}
+
+p {
+    padding-bottom: .5rem;
 }
 
 ul {

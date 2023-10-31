@@ -1,4 +1,3 @@
-const Asana = await import( `@public/assets/images/yoga/${ Math.floor( Math.random() * 22 ) + 1 }.png` )
 import Loading from '../components/Loading';
 
 import { useUser } from '@/context/UserContext';

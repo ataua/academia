@@ -6,6 +6,7 @@ import { AppProps } from "next/app";
 import Head from 'next/head';
 import Header from "../components/Header";
 import UserContext from '../context/UserContext';
+import Footer from '@/components/Footer';
 
 const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {
 
@@ -23,9 +24,10 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
             <SessionProvider session={ session }>
                 <UserContext>
                     <Header />
-                    <main className='flex flex-col justify-start items-center h-full max-width-[960] m-auto'>
+                    <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto'>
                         <Component { ...pageProps } />
                     </main>
+                    <Footer />
                 </UserContext>
             </SessionProvider>
         </>
