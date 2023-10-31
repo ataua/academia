@@ -13,6 +13,8 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
         <>
             <Head>
                 <title>Agendamento Yoga</title>
+                <link rel="shortcut icon" href="/assets/images/favicon.ico" />
+                <meta name="google-site-verification" content="ZH0V0rSqJZGH3yixn1DHUqM8Q1EhI0lZMEEXxISzCDk" />
                 <meta name='description' content='Agendamento de aulas e eventos na Casa de Elo e Yoga Mudras.' />
                 <meta name='keywords' content='agendamento, yoga, mudras, aulas, eventos, casadeelo' />
                 <meta name='creator' content='Atauã Pinali Doederlein <ataua.doederlein@gmail.com>' />

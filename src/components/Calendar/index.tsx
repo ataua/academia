@@ -3,10 +3,10 @@ import { Suspense } from 'react';
 import useSWR from 'swr';
 import Loading from '../Loading';
 
-const Calendario = () => {
+const Calendar = () => {
     const { data: session } = useSession();
-    const { data: events, isLoading, error } = useSWR( null, () => {
-        const response = fetch( `/api/v1/users/${ session?.user?.id }/events` )
+    const { data: events, isLoading, error } = useSWR( `/api/v1/users/${ session?.user?.id }/events/`, ( url ) => {
+        const response = fetch( url )
             .then( data => data.json() )
             .then( events => {
                 console.log( events )
@@ -24,4 +24,4 @@ const Calendario = () => {
         </Suspense>
     )
 }
-export default Calendario
+export default Calendar

@@ -11,7 +11,7 @@ const Signin = () => {
 
         // TODO: validações
 
-        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
+        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/`, {
             method: 'POST',
             headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify( userData )
@@ -27,7 +27,7 @@ const Signin = () => {
 
         // TODO: validações
 
-        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user.id }`, {
+        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user.id }/`, {
             method: 'PATCH',
             headers: { "Content-Type": "application/json; charset=UTF-8" },
             body: JSON.stringify( { ...user, ...userData } )

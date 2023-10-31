@@ -5,7 +5,7 @@ import { useUser } from '@/context/UserContext';
 import { Suspense } from 'react';
 
 import Welcome from '@/components/Welcome';
-import User from '@/components/Usuario';
+import User from '@/components/User';
 
 const Home = () => {
     const { user } = useUser()
