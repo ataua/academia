@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Login from '../Login';
 
-const Asana = await import( `@public/assets/images/yoga/${ Math.floor( Math.random() * 22 ) + 1 }.png` )
-
-
 const Welcome = () => {
     const [ option, setOption ] = useState<string>( '' )
+    const [ image, setImage ] = useState<string>( '' )
+
+    useEffect( () => {
+        // Tive q fazer isso pois havia conflito entre a imagem carregada no servidor e a carregada no cliente.
+        import( `@public/assets/images/yoga/${ Math.floor( Math.random() * 22 ) + 1 }.png` )
+            .then( res => { setImage( res.default.src ) } )
+    }, [] )
 
     return <>
         <h1>Casa de Elo / Yoga Mudras</h1>
@@ -22,7 +26,7 @@ const Welcome = () => {
                 <div className={ `masked mt-auto bg-gradient-to-b from-orange-600 to-amber-400 via-sky-400 w-[450px] h-[450px]` } >
                     <style jsx>{ `
                         .masked {
-                            mask-image: url( ${ Asana.default.src } );
+                            mask-image: url( ${ image } );
                         }
                     `}</style>
                 </div>
