@@ -48,19 +48,19 @@ export const authOptions: NextAuthOptions = {
             }
         } ),
         // GoogleProvider( { // https://next-auth.js.org/providers/google
-        //     clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '',
-        //     clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET || '',
+        //     clientId: process.env.GOOGLE_CLIENT_ID || '',
+        //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
         //     // userinfo: {}
         // } ),
     ],
-    secret: process.env.NEXT_PUBLIC_SECRET,
+    secret: process.env.SECRET,
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
     },
     jwt: {
-        secret: process.env.NEXT_PUBLIC_SECRET,
+        secret: process.env.SECRET,
     },
     callbacks: {
         async jwt ( { token } ) {
