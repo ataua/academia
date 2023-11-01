@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
                     label: "Senha",
                     type: "password",
                     placeholder: "******",
-                    autocomplete: "current-password",
+                    autocomplete: "password",
                 },
             },
             authorize: async ( credentials, req ) => {
