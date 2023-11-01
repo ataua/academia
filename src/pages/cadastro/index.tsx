@@ -1,8 +1,8 @@
 import Registration from "@/components/Registration";
-import { useUser } from "@/context/UserContext";
+import { useUser, defaultUser } from "@/context/UserContext";
 
 const Signin = () => {
-    const { user, setUser, defaultUser } = useUser()
+    const { user, setUser } = useUser()
 
     const handleCreate = ( e: React.FormEvent<HTMLFormElement> ) => {
         e.preventDefault()

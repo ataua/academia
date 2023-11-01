@@ -4,10 +4,10 @@ import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
-import { useUser } from '@/context/UserContext';
+import { useUser, defaultUser } from '@/context/UserContext';
 
 const Header = () => {
-    const { user, setUser, defaultUser } = useUser()
+    const { user, setUser } = useUser()
     const [ show, setShow ] = useState( false );
 
     const handleShow = () => {

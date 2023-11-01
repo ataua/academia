@@ -10,11 +10,9 @@ export const defaultUser: IUser = {
 export const UserCtx = createContext<{
     user: IUser;
     setUser: Dispatch<SetStateAction<IUser>>;
-    defaultUser: IUser;
 }>( {
     user: defaultUser,
     setUser: () => { },
-    defaultUser
 } );
 
 export const useUser = () => useContext( UserCtx )
@@ -43,7 +41,7 @@ const UserContext = ( { children }: { children: React.ReactNode } ) => {
     }, [ session, setUser ] )
 
     return (
-        <UserCtx.Provider value={ { user, setUser, defaultUser } }>
+        <UserCtx.Provider value={ { user, setUser } }>
             { children }
         </UserCtx.Provider>
     );
