@@ -69,6 +69,7 @@ export interface IEvent {
     description?: string;
     price?: number;
     priceType: 'monthly' | 'once';
+    repeat: number;
     imageId?: number;
     instructorId: string;
     roomId: number;
@@ -81,8 +82,8 @@ export interface IEvent {
 export interface ISchedule {
     id?: number
     date: Date;
-    startTime: Time;
-    endTime: Time;
+    startTime: number; // time
+    endTime: number; // time
     roomId: number;
     eventId: number;
     createdAt?: Date;

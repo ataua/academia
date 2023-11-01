@@ -35,6 +35,10 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         values: [ 'monthly', 'once' ],
         allowNull: false,
     },
+    repeat: {
+        type: INTEGER,
+        defaultValue: 0,
+    },
     imageId: {
         type: INTEGER,
         allowNull: true,
