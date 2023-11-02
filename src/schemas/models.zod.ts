@@ -36,15 +36,16 @@ export const UserSchema = z.object( {
         .trim()
         .email( 'Formato de e-mail inválido' ),
     whatsapp: z.string()
-        .regex( /^\(\d{2}\)9\d{4}-\d{4}$/, "Formato: (00)90000-0000" )
+        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
         .optional(),
     password: z.string()
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
-        .regex( /^(?=.*[a-z])+$/, "Utilize no mínimo uma letra MAIÚSCULA" )
-        .regex( /^(?=.*[A-Z])+$/, "Utilize no mínimo uma letra minúscula" )
-        .regex( /^(?=.*\d)+$/, "Utilize no mínimo um número" )
-        .regex( /^(?=.*[\-\(\)@$!%*?&+/])+$/, "Utilize no mínimo um caractere especial: (- @ $ ! % * ? & + / )" )
+        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
     isAdmin: z.boolean()
         .default( false )
