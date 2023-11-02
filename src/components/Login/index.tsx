@@ -1,9 +1,6 @@
-'use client'
-
 import { useUser } from "@/context/UserContext"
 import { IUser } from "@/types/models"
 import { signIn, useSession } from "next-auth/react"
-import Link from "next/link"
 
 const Login = () => {
     const { user, setUser } = useUser()
@@ -43,8 +40,6 @@ const Login = () => {
     return <>
 
         <h1>Login</h1>
-        <p>Novo usuário? Cadastre-se aqui: <Link href='/signin'
-            className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2">Cadastro</Link></p>
         <form
             onSubmit={ handleSubmit }
             className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
@@ -65,12 +60,12 @@ const Login = () => {
             ) )
                 // TODO: botão "ESQUECI A SENHA"
             }
-            <div>
+            <div className='flex flex-row w-100 gap-2 p-2'>
                 <button type="submit"
-                    className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-green-400 hover:text-white m-2"
+                    className="btn"
                 >Enviar</button>
                 <button type="reset"
-                    className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2">Limpar</button>
+                    className="btn">Limpar</button>
                 {/* <button
                     onClick={ () => signIn( 'google', {}, '/' ) }
                     className="form-input px-4 py-2 rounded-md font-bold bg-teal-100 hover:bg-orange-400 hover:text-white m-2"> Signin com Google </button> */}

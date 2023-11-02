@@ -24,8 +24,9 @@ const Signin = () => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
-
         // TODO: validações
+        
+
 
         fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user.id }/`, {
             method: 'PATCH',
