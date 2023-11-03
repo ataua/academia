@@ -69,13 +69,11 @@ export const NewUserSchema = z.object( {
     lastName: z.string( { required_error: 'Favor fornecer um sobrenome.' } )
         .trim()
         .regex( /^[A-Za-z\s]{2,50}$/, "Utilize apenas letras e espaços." ),
-    email: z.string( { required_error: 'Favor fornecer um e-mail.' } )
+    email: z.string( { required_error: 'Favor fornecer um e-mail válido.' } )
         .trim()
-        .email( 'Formato de e-mail inválido' )
-        .optional(),
+        .email( 'Formato de e-mail inválido' ),
     whatsapp: z.string( { required_error: 'Favor fornecer um número de celular.' } )
-        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
-        .optional(),
+        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" ),
     password: z.string( { required_error: 'Favor fornecer uma senha.' } )
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
@@ -85,13 +83,12 @@ export const NewUserSchema = z.object( {
         .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
-    password_confirmation: z.string()
-    ,
+    password_confirmation: z.string( { required_error: 'Favor fornecer uma senha.' } ),
     description: z.string()
         .optional(),
 } ).superRefine( ( { password, password_confirmation }, ctx ) => {
     if ( password !== password_confirmation ) {
-        ctx.addIssue( { code: 'custom', path: [ 'password_confirmation' ], message: 'Confirmação de senha não está correta.' } );
+        ctx.addIssue( { code: 'custom', path: [ 'password_confirmation' ], message: 'Confirmação de senha não é válida.' } );
         return z.NEVER;
     }
 } )

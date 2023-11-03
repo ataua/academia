@@ -14,9 +14,16 @@
     }
 
     button,
-    input,
+    input {
+        @apply form-input rounded-md;
+    }
+
+    input {
+        @apply w-[100%];
+    }
+
     textarea {
-        @apply form-input;
+        @apply form-textarea rounded-md w-[100%];
     }
 }
 

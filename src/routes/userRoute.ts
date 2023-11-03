@@ -23,7 +23,7 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( error.code ) {
             return res.status( error.code ).json( error.message )
         }
-        return res.status( 500 ).json( error )
+        return res.status( 500 ).json( error.message )
     }
 }
 
@@ -42,7 +42,7 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
         if ( error.code ) {
             return res.status( error.code ).json( error.message )
         }
-        return res.status( 500 ).json( error )
+        return res.status( 500 ).json( error.message )
     }
 }
 
