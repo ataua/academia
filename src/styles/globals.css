@@ -12,6 +12,12 @@
     a {
         @apply text-blue-700 hover:text-blue-950;
     }
+
+    button,
+    input,
+    textarea {
+        @apply form-input;
+    }
 }
 
 :root {
