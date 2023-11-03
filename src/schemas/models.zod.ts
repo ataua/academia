@@ -61,6 +61,56 @@ export const UserSchema = z.object( {
         .optional(),
 } );
 
+export const NewUserSchema = z.object( {
+    name: z.string( { required_error: 'Favor fornecer um nome.' } )
+        .trim()
+        .regex( /^(?!\s)[A-Za-z]{2,50}$/, "Utilize apenas letras, sem espaços." )
+        .min( 2, 'Forneça ao menos 2 caracteres' ),
+    lastName: z.string( { required_error: 'Favor fornecer um sobrenome.' } )
+        .trim()
+        .regex( /^[A-Za-z\s]{2,50}$/, "Utilize apenas letras e espaços." ),
+    email: z.string( { required_error: 'Favor fornecer um e-mail.' } )
+        .trim()
+        .email( 'Formato de e-mail inválido' )
+        .optional(),
+    whatsapp: z.string( { required_error: 'Favor fornecer um número de celular.' } )
+        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
+        .optional(),
+    password: z.string( { required_error: 'Favor fornecer uma senha.' } )
+        .trim()
+        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        .regex( /^\S*$/, 'Não utilize espaços' )
+        .optional(),
+    password_confirmation: z.string()
+    ,
+    description: z.string()
+        .optional(),
+} ).superRefine( ( { password, password_confirmation }, ctx ) => {
+    if ( password !== password_confirmation ) {
+        ctx.addIssue( { code: 'custom', path: [ 'password_confirmation' ], message: 'Confirmação de senha não está correta.' } );
+        return z.NEVER;
+    }
+} )
+
+export const LoginSchema = z.object( {
+    email: z.string()
+        .trim()
+        .email( 'Formato de e-mail inválido' ),
+    password: z.string()
+        .trim()
+        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        .regex( /^\S*$/, 'Não utilize espaços' )
+        .optional(),
+} );
+
 export const StudioSchema = z.object( {
     id: z.number()
         .optional(),

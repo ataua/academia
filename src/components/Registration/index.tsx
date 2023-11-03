@@ -1,4 +1,4 @@
-import { UserSchema } from '@/schemas/models.zod';
+import { NewUserSchema } from '@/schemas/models.zod';
 import { IUser } from '@/types/models';
 import { useState } from 'react';
 import { z } from 'zod';
@@ -9,18 +9,6 @@ interface IProps {
     handleSubmit: ( e: React.FormEvent<HTMLFormElement> ) => void
 }
 
-UserSchema.extend( {
-    password_confirmation: z.string().optional()
-} ).superRefine( ( { password, password_confirmation }, ctx ) => {
-    if ( password != password_confirmation ) {
-        ctx.addIssue( {
-            code: 'custom',
-            message: 'Confirmação de senha não confere.',
-            path: [ 'password_confirmation' ]
-        } )
-    }
-} )
-
 const Registration = ( { user, handleSubmit }: IProps ) => {
     const [ errors, setErrors ] = useState( {} )
 
@@ -28,7 +16,7 @@ const Registration = ( { user, handleSubmit }: IProps ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
-        const validation = UserSchema.safeParse( userData )
+        const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             console.log( validation.data );
             setErrors( {} )
