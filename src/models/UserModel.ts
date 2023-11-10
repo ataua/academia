@@ -4,7 +4,7 @@ import { DataTypes, Model } from "sequelize";
 import { IUser } from "../types/models";
 import { ImageModel } from './ImageModel';
 
-const { UUID, UUIDV4, INTEGER, STRING, TEXT, BOOLEAN } = DataTypes
+const { UUID, UUIDV4, BLOB, STRING, TEXT, BOOLEAN } = DataTypes
 
 export const UserModel = db.define<Model<IUser>>( 'users',
     {
@@ -35,8 +35,8 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: STRING,
             allowNull: false,
         },
-        imageId: {
-            type: INTEGER,
+        image: {
+            type: BLOB,
             allowNull: true,
         },
         isAdmin: {
