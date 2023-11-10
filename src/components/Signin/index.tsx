@@ -3,31 +3,22 @@ import Registration from "@/components/Registration"
 import { defaultUser, useUser } from "@/context/UserContext"
 import Err from "@/lib/err"
 import { IUser } from "@/types/models"
-import { signIn, useSession } from "next-auth/react"
+import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { Suspense } from "react"
+import { NewUserSchema } from '@/schemas/models.zod';
 
 const SignIn = () => {
-    const { update } = useSession()
     const router = useRouter()
     const { user, setUser } = useUser()
-
-    const handleSubmit = ( e: React.FormEvent<HTMLFormElement> ) => {
-        e.preventDefault()
-
-        // TODO: validações
-
-        const formData = new FormData( e.target as HTMLFormElement )
-        const data = Object.fromEntries( formData )
-        delete data.repeat_password
-        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/`, {
+    const handleSubmit = async ( body: FormData ) => {
+        await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
             method: 'POST',
-            headers: { "Content-Type": "application/json; charset=UTF-8" },
-            body: JSON.stringify( data )
+            body,
         } )
             .then( fetchData => fetchData.json() )
-            .then( ( { email } ): void => {
-                signIn( 'credentials', { email, password: data.password, redirect: false } )
+            .then( userData => {
+                signIn( 'credentials', { email: userData.email, password: userData.password, redirect: false } )
                     .then( signInData => {
                         if ( signInData ) {
                             return signInData
@@ -39,7 +30,7 @@ const SignIn = () => {
                             console.log( `Error ${ status }: `, error )
                         }
                         if ( ok ) {
-                            setUser( data as unknown as IUser )
+                            setUser( userData as unknown as IUser )
                             router.push( url || '/' )
                         }
                     } )
@@ -53,7 +44,7 @@ const SignIn = () => {
         <>
             <Suspense fallback={ <Loading /> }>
                 <h1>Novo usuário</h1>
-                <Registration handleSubmit={ handleSubmit } user={ defaultUser } />
+                <Registration handleSubmit={ handleSubmit } user={ defaultUser } validationSchema={ NewUserSchema } />
             </Suspense>
         </>
     )
