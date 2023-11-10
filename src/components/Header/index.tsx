@@ -68,7 +68,7 @@ const Header = () => {
                                 src={ user?.image ?? DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
-                                alt="logo"
+                                alt={ user.name }
                                 className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
                                 onClick={ handleShow }
                                 priority

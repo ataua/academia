@@ -11,7 +11,7 @@ export interface IImage {
 export interface IUser {
     id?: string;
     name: string;
-    imageId?: number;
+    image?: Buffer;
     lastName?: string;
     email: string;
     whatsapp?: string;

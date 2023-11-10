@@ -85,7 +85,7 @@ const PrivacyPolicy = () => {
                 <li><b>Responsável: </b>Eloir Rocha</li>
                 <li><b>Endereço: </b>Rua ...</li>
                 <li><b>Fone / WhatsApp: </b>41 9...</li>
-                <li><b>E-mail: </b>a@b...</li>
+                <li><b>E-mail: </b><a href="mailto:eloirrocha@hotmail.com">eloirrocha@hotmail.com</a></li>
             </ul>
         </div>
     )

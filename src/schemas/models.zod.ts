@@ -86,6 +86,9 @@ export const NewUserSchema = z.object( {
     password_confirmation: z.string( { required_error: 'Favor fornecer uma senha.' } ),
     description: z.string()
         .optional(),
+    image: z.any()
+        .refine( value => value.size <= 1_200_000, 'Tamanho máximo: 1Mb.' )
+        .optional()
 } ).superRefine( ( { password, password_confirmation }, ctx ) => {
     if ( password !== password_confirmation ) {
         ctx.addIssue( { code: 'custom', path: [ 'password_confirmation' ], message: 'Confirmação de senha não é válida.' } );

@@ -5,12 +5,12 @@ import { IImage } from "@/types/models";
 export const createImageService = async ( imageData: IImage ) => {
     try {
         if ( !imageData.alt ) {
-            imageData.alt = "profile image";
+            imageData.alt = "Imagem";
         }
         return await createImage( imageData )
     } catch ( error: any ) {
         if ( error.code ) throw error
-        throw new Err( 500, 'Internal server error' )
+        throw new Err( 500, 'Error creating image' )
     }
 }
 
@@ -32,7 +32,7 @@ export const deleteImageService = async ( imageId: number ) => {
     }
 }
 
-export const updateImageService = async ( imageId: number, imageData:IImage ) => {
+export const updateImageService = async ( imageId: number, imageData: IImage ) => {
     try {
         return await updateImage( imageId, imageData )
     } catch ( error: any ) {
