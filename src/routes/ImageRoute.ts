@@ -1,5 +1,4 @@
 import Err from "@/lib/err";
-import { getUserById } from "@/repositories/UserRepository";
 import { createImageService, deleteImageService, getImageService, updateImageService } from "@/services/ImageService";
 import { getUserService } from "@/services/UserService";
 import { NextApiRequest, NextApiResponse } from "next";
@@ -38,7 +37,30 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
             imageId = imageId[ 0 ]
         }
         const image = await getImageService( parseInt( imageId ) )
-        return res.status( 200 ).json( image )
+        res.setHeader( 'Content-Type', 'image/webp' )
+        return res.status( 200 ).send( image )
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, 'Internal server error' )
+    }
+}
+
+export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = '0' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        if ( !userId ) {
+            return res.status( 400 ).json( { message: 'userId is mandatory' } )
+        }
+        const user = await getUserService( userId )
+        // @ts-ignore
+        if ( user && user.image ) {
+            res.setHeader( 'Content-Type', 'image/webp' )
+            return res.send( user.get( 'image' ) )
+        }
+        return res.status( 404 ).json( { message: 'Not found.' } )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, 'Internal server error' )

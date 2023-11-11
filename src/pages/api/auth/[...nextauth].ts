@@ -38,8 +38,8 @@ export const authOptions: NextAuthOptions = {
                         .then( userData => {
                             return userData
                         } )
-                    if ( !user.name ) {
-                        return null
+                    if ( !user.id ) {
+                        return false
                     }
                     return ( user as User )
                 } catch ( error: any ) {
@@ -63,20 +63,34 @@ export const authOptions: NextAuthOptions = {
         secret: process.env.NEXTAUTH_SECRET,
     },
     callbacks: {
-        async jwt ( { token } ) {
+        async session ( { session } ) {
             await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json; charset=UTF-8" },
                 body: JSON.stringify( {
-                    email: token?.email,
+                    email: session?.user?.email,
                 } )
             } )
                 .then( data => data.json() )
                 .then( userData => {
-                    token.user = userData
+                    session.user = userData
                 } )
-            return token
+            return session
         },
+        // async jwt ( { token } ) {
+        //     await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+        //         method: "POST",
+        //         headers: { "Content-Type": "application/json; charset=UTF-8" },
+        //         body: JSON.stringify( {
+        //             email: token?.email,
+        //         } )
+        //     } )
+        //         .then( data => data.json() )
+        //         .then( userData => {
+        //             token.user = userData
+        //         } )
+        //     return token
+        // },
     },
 }
 

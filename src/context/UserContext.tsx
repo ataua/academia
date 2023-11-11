@@ -32,7 +32,9 @@ const UserContext = ( { children }: { children: React.ReactNode } ) => {
             }, )
                 .then( data => data.json() )
                 .then( userData => {
-                    setUser( userData )
+                    if ( userData.id ) {
+                        setUser( userData )
+                    }
                 } )
         }
         if ( !session ) {

@@ -4,41 +4,16 @@ import InputMask from 'react-input-mask'
 
 interface IProps {
     user: IUser;
-    handleSubmit: ( formData: FormData ) => void;
-    validationSchema: any;
+    handleSubmit: ( e: React.FormEvent<HTMLFormElement> ) => void;
 }
 
-const Registration = ( { user, handleSubmit, validationSchema }: IProps ) => {
+const UserForm = ( { user, handleSubmit }: IProps ) => {
     const [ errors, setErrors ] = useState( {} )
     const imageRef = useRef( null )
 
-    const validate = ( e: React.FormEvent<HTMLFormElement> ) => {
-        e.preventDefault()
-        const formData = new FormData( e.target as HTMLFormElement )
-        const userData = Object.fromEntries( formData )
-        const validation = validationSchema.safeParse( userData )
-        if ( validation.success ) {
-            formData.delete( 'password_confirmation' )
-            if ( imageRef.current ) {
-                formData.delete( 'image' )
-                // @ts-ignore
-                formData.append(
-                    'image',
-                    imageRef.current.files[ 0 ],
-                    `${ Date.now() }_${ imageRef.current?.files[ 0 ].name }`
-                )
-            }
-            setErrors( {} )
-            handleSubmit( formData )
-        } else {
-            setErrors( validation?.error?.format() )
-        }
-    }
-
     return (
         <form
-            encType="multipart/form-data"
-            onSubmit={ ( e ) => validate( e ) }
+            onSubmit={ handleSubmit }
             className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
         >
             <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
@@ -192,4 +167,4 @@ const Registration = ( { user, handleSubmit, validationSchema }: IProps ) => {
     )
 }
 
-export default Registration
+export default UserForm

@@ -3,16 +3,12 @@ import { UserModel } from "../models/UserModel";
 import { IUser } from '../types/models.d';
 import { comparePassword } from "@/lib/hash";
 import Err from "@/lib/err";
-import { ImageModel } from "@/models/ImageModel";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
         const user = await UserModel.create( userData, {
             returning: true,
             attributes: { exclude: [ 'password' ] },
-            include: [
-                { model: ImageModel, as: 'image' }
-            ],
         } );
         return user
     } catch ( error: any ) {
@@ -25,9 +21,6 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
     try {
         const user = await UserModel.findByPk( id, {
             attributes: { exclude: [ 'password' ] },
-            include: [
-                { model: ImageModel, as: 'image' }
-            ],
         } )
         if ( user ) {
             await user.update( userData )
@@ -44,14 +37,9 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
     }
 }
 
-
 export const getUserWithPassword = async ( id: string ): Promise<Model<IUser> | null> => {
     try {
-        return await UserModel.findByPk( id, {
-            include: [
-                { model: ImageModel, as: 'image' }
-            ]
-        } );
+        return await UserModel.findByPk( id );
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, error.message )
@@ -66,9 +54,6 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
                 attributes: {
                     exclude: [ 'password' ],
                 },
-                include: [
-                    { model: ImageModel, as: 'image' }
-                ]
             }
         );
         return user;
@@ -84,9 +69,6 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
             attributes: {
                 exclude: [ 'password' ],
             },
-            include: [
-                { model: ImageModel, as: 'image' }
-            ]
         } );
         return users;
     } catch ( error: any ) {
@@ -99,9 +81,6 @@ export const getUserByEmailAndPassword = async ( email: string, password: string
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            include: [
-                { model: ImageModel, as: 'image' }
-            ]
         } );
         // TODO: passar lógica para service
         if ( !user ) {
@@ -128,9 +107,6 @@ export const getUserByEmail = async ( email: string ) => {
             attributes: {
                 exclude: [ 'password' ],
             },
-            include: [
-                { model: ImageModel, as: 'image' }
-            ]
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {

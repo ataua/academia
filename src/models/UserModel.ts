@@ -56,6 +56,3 @@ export const UserModel = db.define<Model<IUser>>( 'users',
         timestamps: true,
     }
 )
-
-ImageModel.belongsTo( UserModel, { foreignKey: 'userId', as: 'user' } )
-UserModel.hasOne( ImageModel, { foreignKey: 'userId', as: 'image', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
