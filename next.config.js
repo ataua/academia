@@ -10,6 +10,9 @@ const nextConfig = {
                 hostname: 'localhost:3000',
             }, {
                 protocol: 'http',
+                hostname: 'localhost',
+            }, {
+                protocol: 'http',
                 hostname: 'casadedelo.com.br',
             }, {
                 protocol: 'http',
