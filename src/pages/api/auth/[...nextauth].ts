@@ -1,8 +1,8 @@
 import NextAuth, { NextAuthOptions, User } from "next-auth"
 
-// import GoogleProvider from "next-auth/providers/google";
+import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
-import Err from "@/lib/err";
+import EmailProvider from 'next-auth/providers/email'
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -23,27 +23,26 @@ export const authOptions: NextAuthOptions = {
                     autocomplete: "password",
                 },
             },
+
             authorize: async ( credentials, req ) => {
                 try {
-                    if ( !credentials?.email || !credentials?.password ) return null
-                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+                    if ( !credentials?.email || !credentials?.password ) return null;
+
+                    const response = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
                         body: JSON.stringify( {
                             email: credentials?.email,
                             password: credentials?.password
                         } )
-                    } )
-                        .then( data => data.json() )
-                        .then( userData => {
-                            return userData
-                        } )
-                    if ( !user.id ) {
-                        return false
-                    }
-                    return ( user as User )
-                } catch ( error: any ) {
-                    return error
+                    } );
+
+                    const userData = await response.json();
+
+                    return userData.id ? userData as User : null;
+                } catch ( error ) {
+                    console.log( error )
+                    return null;
                 }
             }
         } ),
@@ -52,6 +51,23 @@ export const authOptions: NextAuthOptions = {
         //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
         //     // userinfo: {}
         // } ),
+        // EmailProvider( { // https://next-auth.js.org/providers/email
+        //     server: {
+        //         host: process.env.SMTP_SERVER_HOST,
+        //         port: process.env.SMTP_SERVER_PORT,
+        //         secure: true,
+        //         auth: {
+        //             user: process.env.SMTP_SERVER_USER,
+        //             pass: process.env.SMTP_SERVER_PASSWORD
+        //         }
+        //     },
+        //     from: process.env.EMAIL_FROM,
+        //     sendVerificationRequest ( {
+        //         identifier: email,
+        //         url,
+        //         provider: { server, from }
+        //     } )
+        // } )
     ],
     secret: process.env.NEXTAUTH_SECRET,
     session: {
@@ -61,36 +77,6 @@ export const authOptions: NextAuthOptions = {
     },
     jwt: {
         secret: process.env.NEXTAUTH_SECRET,
-    },
-    callbacks: {
-        async session ( { session } ) {
-            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json; charset=UTF-8" },
-                body: JSON.stringify( {
-                    email: session?.user?.email,
-                } )
-            } )
-                .then( data => data.json() )
-                .then( userData => {
-                    session.user = userData
-                } )
-            return session
-        },
-        // async jwt ( { token } ) {
-        //     await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-        //         method: "POST",
-        //         headers: { "Content-Type": "application/json; charset=UTF-8" },
-        //         body: JSON.stringify( {
-        //             email: token?.email,
-        //         } )
-        //     } )
-        //         .then( data => data.json() )
-        //         .then( userData => {
-        //             token.user = userData
-        //         } )
-        //     return token
-        // },
     },
 }
 

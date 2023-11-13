@@ -29,10 +29,10 @@ const Welcome = () => {
                 onClick={ () => setOption( 'signin' ) }
             >Novo usuário</button>
 
-            <button
+            {/* <button
                 onClick={ () => signIn( 'google', {}, '/' ) }
                 className="btn hover:bg-white hover:text-blue-500"
-            > Signin com Google </button>
+            > Signin com Google </button> */}
 
         </div>
         { option === '' && (
