@@ -66,6 +66,22 @@ export const getUserService = async ( id: string ): Promise<Model<IUser> | null>
     }
 }
 
+export const getUserImageService = async ( id: string ): Promise<Blob | null> => {
+    try {
+        const user = await getUserById( id )
+        if ( user ) {
+            const image = user.get( 'image' )
+            if ( image ) {
+                return image as Blob
+            }
+        }
+        return null
+    } catch ( error: any ) {
+        if ( error.code ) throw error
+        throw new Err( 500, error.message )
+    }
+}
+
 export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUser | null> => {
     try {
         return await getUserByEmailAndPassword( email, password )

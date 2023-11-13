@@ -1,5 +1,4 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { IUser } from '../types/models';
 import {
     createUserService,
     getUsersService,
@@ -11,38 +10,26 @@ import {
 } from '../services/UserService';
 import sharp from 'sharp';
 import { promises as fs } from 'fs'
-import formidable, { Fields, IncomingForm } from 'formidable'
+import formidable, { Fields, Files } from 'formidable'
 
-interface IFields {
-    fields: {
-        name: string[];
-        lastName: string[];
-        email: string[];
-        whatsapp: string[];
-        password: string[];
-        description: string[];
-    };
-    files: {
-        image?: Blob[];
-    }
-}
+interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "description"> { }
+interface IFiles extends Files<"image"> { }
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         const form = formidable( { allowEmptyFiles: true } );
-        const { fields, files } = await new Promise<IFields>( ( resolve, reject ) => {
-            form.parse( req, ( err, fields, files ) => {
+        const { fields, files } = await new Promise<{ fields: IFields, files: IFiles }>( ( resolve, reject ) => {
+            form.parse( req, ( err, fields: IFields, files: IFiles ) => {
                 if ( err ) {
                     console.log( err )
                     reject( err )
                 };
-                // @ts-ignore
                 resolve( { fields, files } );
             } );
         } );
 
         const [ name = '', lastName = '', email = '', whatsapp = '', password = '', description = '', img ] = [
-            fields.name[ 0 ], fields.lastName[ 0 ], fields.email[ 0 ], fields.whatsapp[ 0 ], fields.password[ 0 ], fields.description[ 0 ], files.image[ 0 ]
+            fields.name?.[ 0 ], fields.lastName?.[ 0 ], fields.email?.[ 0 ], fields.whatsapp?.[ 0 ], fields.password?.[ 0 ], fields.description?.[ 0 ], files.image?.[ 0 ]
         ]
         const getImage = async () => {
             if ( img ) {

@@ -1,6 +1,6 @@
 import Err from "@/lib/err";
 import { createImageService, deleteImageService, getImageService, updateImageService } from "@/services/ImageService";
-import { getUserService } from "@/services/UserService";
+import { getUserImageService } from "@/services/UserService";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export const createImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -51,14 +51,10 @@ export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiRespon
         if ( typeof userId === 'object' ) {
             userId = userId[ 0 ]
         }
-        if ( !userId ) {
-            return res.status( 400 ).json( { message: 'userId is mandatory' } )
-        }
-        const user = await getUserService( userId )
-        // @ts-ignore
-        if ( user && user.image ) {
-            res.setHeader( 'Content-Type', 'image/webp' )
-            return res.send( user.get( 'image' ) )
+        const image = await getUserImageService( userId )
+        if ( image ) {
+                res.setHeader( 'Content-Type', 'image/webp' )
+                return res.send( image )
         }
         return res.status( 404 ).json( { message: 'Not found.' } )
     } catch ( error: any ) {
