@@ -3,10 +3,21 @@ import { NewUserSchema } from "@/schemas/models.zod";
 import { useSession } from "next-auth/react";
 import { useState } from 'react';
 import InputMask from 'react-input-mask'
+import { ZodFormattedError } from "zod";
+
+interface IError {
+    name?: string[];
+    lastName?: string[];
+    email?: string[];
+    whatsapp?: string[];
+    password?: string[];
+    password_confirmation?: string[];
+    image?: string[];
+}
 
 const Signin = () => {
     const { user, setUser } = useUser()
-    const [ errors, setErrors ] = useState( {} )
+    const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const { data: session } = useSession()
     const [ username, setUsername ] = useState( '' )
 
@@ -22,7 +33,7 @@ const Signin = () => {
 
         const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
-            setErrors( {} )
+            setErrors( undefined )
             formData.delete( 'password_confirmation' )
             fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/`, {
                 method: 'POST',
@@ -69,8 +80,7 @@ const Signin = () => {
                     onChange={ handleChangeUserName }
                     { ...( user?.name && { defaultValue: user?.name } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.name?._errors?.map( error => (
+                { errors?.name?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -87,8 +97,7 @@ const Signin = () => {
                     placeholder='Sobrenome'
                     { ...( user?.lastName && { defaultValue: user?.lastName } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.lastName?._errors?.map( error => (
+                { errors?.lastName?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -105,8 +114,7 @@ const Signin = () => {
                     placeholder='meu@email.example'
                     { ...( user?.email && { defaultValue: user?.email } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.email?._errors?.map( error => (
+                { errors?.email?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -124,8 +132,7 @@ const Signin = () => {
                     placeholder='(00) 90000-0000'
                     { ...( user?.whatsapp && { defaultValue: user?.whatsapp } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.whatsapp?._errors?.map( error => (
+                { errors?.whatsapp?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -141,8 +148,7 @@ const Signin = () => {
                     autoComplete='password'
                     placeholder='Abc123#'
                 />
-                { /* @ts-ignore */ }
-                { errors.password?._errors?.map( error => (
+                { errors?.password?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -158,8 +164,7 @@ const Signin = () => {
                     autoComplete='password_confirmation'
                     placeholder='Abc123#'
                 />
-                { /* @ts-ignore */ }
-                { errors.password_confirmation?._errors?.map( error => (
+                { errors?.password_confirmation?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -172,7 +177,6 @@ const Signin = () => {
                     name='description'
                     cols={ 30 }
                     rows={ 10 }
-                    //@ts-ignore
                     placeholder='Sobre mim'
                     { ...( user?.description && { defaultValue: user?.description } ) }
                 ></textarea>
@@ -188,8 +192,7 @@ const Signin = () => {
                     className="form rounded-md w-100"
                     accept="image/*"
                 />
-                { /* @ts-ignore */ }
-                { errors.image?._errors?.map( error => (
+                { errors?.image?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>

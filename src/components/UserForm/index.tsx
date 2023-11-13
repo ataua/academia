@@ -1,14 +1,25 @@
 import { IUser } from '@/types/models';
 import { useRef, useState } from 'react';
 import InputMask from 'react-input-mask'
+import { ZodFormattedError } from 'zod';
 
 interface IProps {
     user: IUser;
     handleSubmit: ( e: React.FormEvent<HTMLFormElement> ) => void;
 }
 
+interface IError {
+    name?: string[];
+    lastName?: string[];
+    email?: string[];
+    whatsapp?: string[];
+    password?: string[];
+    password_confirmation?: string[];
+    image?: string[];
+}
+
 const UserForm = ( { user, handleSubmit }: IProps ) => {
-    const [ errors, setErrors ] = useState( {} )
+    const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const imageRef = useRef( null )
 
     return (
@@ -28,8 +39,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     placeholder='Nome'
                     { ...( user?.name && { defaultValue: user?.name } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.name?._errors?.map( error => (
+                { errors?.name?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -46,8 +56,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     placeholder='Sobrenome'
                     { ...( user?.lastName && { defaultValue: user?.lastName } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.lastName?._errors?.map( error => (
+                { errors?.lastName?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -64,8 +73,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     placeholder='meu@email.example'
                     { ...( user?.email && { defaultValue: user?.email } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.email?._errors?.map( error => (
+                { errors?.email?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -83,8 +91,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     placeholder='(00) 90000-0000'
                     { ...( user?.whatsapp && { defaultValue: user?.whatsapp } ) }
                 />
-                { /* @ts-ignore */ }
-                { errors.whatsapp?._errors?.map( error => (
+                { errors?.whatsapp?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -100,8 +107,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     autoComplete='password'
                     placeholder='Abc123#'
                 />
-                { /* @ts-ignore */ }
-                { errors.password?._errors?.map( error => (
+                { errors?.password?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -117,8 +123,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     autoComplete='password_confirmation'
                     placeholder='Abc123#'
                 />
-                { /* @ts-ignore */ }
-                { errors.password_confirmation?._errors?.map( error => (
+                { errors?.password_confirmation?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
@@ -131,7 +136,6 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     name='description'
                     cols={ 30 }
                     rows={ 10 }
-                    //@ts-ignore
                     placeholder='Sobre mim'
                     { ...( user?.description && { defaultValue: user?.description } ) }
                 ></textarea>
@@ -148,8 +152,7 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     className="form rounded-md w-100"
                     accept="image/*"
                 />
-                { /* @ts-ignore */ }
-                { errors.image?._errors?.map( error => (
+                { errors?.image?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
             </div>
