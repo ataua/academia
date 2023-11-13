@@ -1,16 +1,25 @@
 import { signIn, useSession } from "next-auth/react"
-import { Suspense, useState } from "react"
+import { useEffect, useState } from "react"
 import { NewUserSchema } from '@/schemas/models.zod';
 import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
-import { useUser } from "@/context/UserContext";
+import { useToaster } from "@/context/ToasterContext";
 
-const SignIn = () => {
-    const { user, setUser } = useUser()
-    const { data: session } = useSession()
-    const [ errors, setErrors ] = useState<ZodFormattedError<{ email: string; password?: string | undefined; }, string>>()
+interface IError {
+    name?: string[];
+    lastName?: string[];
+    email?: string[];
+    whatsapp?: string[];
+    password?: string[];
+    password_confirmation?: string[];
+    image?: string[];
+}
+
+const NewUser = () => {
+    const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ username, setUsername ] = useState( '' )
+    const { setToast } = useToaster()
 
     const handleChangeUserName = ( e: React.ChangeEvent<HTMLInputElement> ) => {
         e.preventDefault
@@ -28,13 +37,18 @@ const SignIn = () => {
             fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
                 method: 'POST',
                 body: formData
-            } ).then( ( res ) => res.json() ).then(
-                res => {
-                    console.log( 'Signin - ', session, user )
-                    console.log( res )
-                    const signin = signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' )
-                    Promise.resolve( signin )
-                } )
+            } )
+                // .then( ( res ) => res.json() )
+                .then(
+                    res => {
+                        console.log( res, res.json() )
+                        if ( res.ok ) {
+                            const signin = signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' )
+                            Promise.resolve( signin )
+                        } else {
+                            setToast( { message: 'Erro ao criar usuário.' } )
+                        }
+                    } )
         } else {
             setErrors( validation?.error?.format() )
         }
@@ -60,9 +74,7 @@ const SignIn = () => {
                         placeholder='Nome'
                         value={ username }
                         onChange={ handleChangeUserName }
-                        { ...( user?.name && { defaultValue: user?.name } ) }
                     />
-                    { /* @ts-ignore */ }
                     { errors?.name?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -78,9 +90,7 @@ const SignIn = () => {
                         type='text'
                         autoComplete='lastName'
                         placeholder='Sobrenome'
-                        { ...( user?.lastName && { defaultValue: user?.lastName } ) }
                     />
-                    { /* @ts-ignore */ }
                     { errors?.lastName?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -96,9 +106,7 @@ const SignIn = () => {
                         type='email'
                         autoComplete='email'
                         placeholder='meu@email.example'
-                        { ...( user?.email && { defaultValue: user?.email } ) }
                     />
-                    { /* @ts-ignore */ }
                     { errors?.email?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -114,10 +122,8 @@ const SignIn = () => {
                         type='text'
                         mask='(99) 99999-9999'
                         autoComplete='whatsapp'
-                        placeholder='(00) 90000-0000'
-                        { ...( user?.whatsapp && { defaultValue: user?.whatsapp } ) }
+                        placeholder='(00) 00000-0000'
                     />
-                    { /* @ts-ignore */ }
                     { errors?.whatsapp?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -134,7 +140,6 @@ const SignIn = () => {
                         autoComplete='password'
                         placeholder='Abc123#'
                     />
-                    { /* @ts-ignore */ }
                     { errors?.password?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -151,7 +156,6 @@ const SignIn = () => {
                         autoComplete='password_confirmation'
                         placeholder='Abc123#'
                     />
-                    { /* @ts-ignore */ }
                     { errors?.password_confirmation?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -165,9 +169,7 @@ const SignIn = () => {
                         name='description'
                         cols={ 30 }
                         rows={ 10 }
-                        //@ts-ignore
                         placeholder='Sobre mim'
-                        { ...( user?.description && { defaultValue: user?.description } ) }
                     ></textarea>
                 </div>
 
@@ -179,9 +181,8 @@ const SignIn = () => {
                         name='image'
                         type="file"
                         className="form rounded-md w-100"
-                        accept="image/*"
+                        accept="image/webp, image/png, image/jpg"
                     />
-                    { /* @ts-ignore */ }
                     { errors?.image?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
@@ -202,4 +203,4 @@ const SignIn = () => {
     )
 }
 
-export default SignIn
+export default NewUser

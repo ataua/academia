@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { signIn } from 'next-auth/react';
 
 import Login from '../Login';
-import Signin from '../Signin';
+import NewUser from '../NewUser';
 
 const Welcome = () => {
     const [ option, setOption ] = useState<string>( '' )
@@ -29,10 +29,10 @@ const Welcome = () => {
                 onClick={ () => setOption( 'signin' ) }
             >Novo usuário</button>
 
-            {/* <button
+            <button
                 onClick={ () => signIn( 'google', {}, '/' ) }
                 className="btn hover:bg-white hover:text-blue-500"
-            > Signin com Google </button> */}
+            > Signin com Google </button>
 
         </div>
         { option === '' && (
@@ -45,7 +45,7 @@ const Welcome = () => {
             </div>
         ) }
         { option === 'login' && <Login /> }
-        { option === 'signin' && <Signin /> }
+        { option === 'signin' && <NewUser /> }
     </>
 }
 
