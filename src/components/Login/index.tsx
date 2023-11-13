@@ -1,13 +1,18 @@
+'use client'
 import { useState } from "react"
 import { signIn } from "next-auth/react"
-
-import { useUser } from "@/context/UserContext"
-import { IUser } from "@/types/models"
 import { LoginSchema } from "@/schemas/models.zod"
 import { ZodFormattedError } from "zod"
 
+import { useToaster } from '@/context/ToasterContext'
+import { useUser } from "@/context/UserContext"
+
+import { CgDanger } from 'react-icons/cg'
+import { IUser } from "@/types/models"
+
 const Login = () => {
-    const { user, setUser } = useUser()
+    const { setUser } = useUser()
+    const { setToast } = useToaster()
     const [ errors, setErrors ] = useState<ZodFormattedError<{ email: string; password?: string | undefined; }, string>>()
 
     const handleSubmit = async ( e: React.FormEvent<HTMLFormElement> ) => {
@@ -19,14 +24,32 @@ const Login = () => {
             console.log( validation.data );
             setErrors( undefined )
             await signIn( 'credentials', { redirect: false, ...data } )
-            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
-                method: 'POST',
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify( { email: data.email, password: data.password } )
-            } )
-                .then( data => data.json() )
-                .then( userData => {
-                    setUser( userData as unknown as IUser )
+                .then( ( res ) => {
+                    if ( res?.error ) {
+                        setToast( {
+                            message: 'Usuário não encontrado ou senha incorreta. (Credentials Error)',
+                            intent: 'danger',
+                            icon: 'warning-sign',
+                        } )
+                    } else {
+                        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+                            method: 'POST',
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify( { email: data.email, password: data.password } )
+                        } )
+                            .then( data => data.json() )
+                            .then( userData => {
+                                if ( userData.id ) {
+                                    setUser( userData as unknown as IUser )
+                                } else {
+                                    setToast( {
+                                        message: 'Usuário não encontrado ou senha incorreta. (Fetch "email" error)',
+                                        intent: 'danger',
+                                        icon: 'warning-sign',
+                                    } )
+                                }
+                            } )
+                    }
                 } )
         } else {
             console.log( validation?.error?.format() );
@@ -34,23 +57,7 @@ const Login = () => {
         }
     }
 
-    const inputs = {
-        email: {
-            title: 'e-mail',
-            type: 'text',
-            placeholder: 'meu.email@exemplo.com',
-            autocomplete: 'email'
-        },
-        password: {
-            title: 'senha',
-            type: 'password',
-            placeholder: '123456',
-            autocomplete: 'password'
-        },
-    }
-
     return <>
-
         <h1>Login</h1>
         <form
             onSubmit={ handleSubmit }
@@ -68,7 +75,6 @@ const Login = () => {
             <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
                 <label className='capitalize block pt-2 w-100' htmlFor='password'>Password</label>
                 <input name='password' type='password' autoComplete='password' placeholder='Aa12!@' className="form rounded-md w-100" />
-                { /* @ts-ignore */ }
                 { errors?.password?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }
