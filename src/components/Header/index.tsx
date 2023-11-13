@@ -4,7 +4,7 @@ import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
-import { useUser, defaultUser } from '@/context/UserContext';
+import { useUser } from '@/context/UserContext';
 
 const Header = () => {
     const { user, setUser } = useUser()
@@ -15,13 +15,12 @@ const Header = () => {
     }
 
     const handleSignOut = () => {
-        // setUser( defaultUser )
         signOut( { redirect: true, callbackUrl: "/" } )
     }
 
     return (
         <>
-            { user.name && (
+            { user.id && (
                 <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500  transition-all ease-in-out duration-[280ms] z-10 ${ show ? 'top-[96px]' : '-top-[100%]' }` }
                 >
                     <li className='w-100 text-center hover:text-white'>
@@ -48,24 +47,11 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    {/* { user?.isInstructor &&
-                        <li className='flex'>
-                            <Link className='my-auto text-slate-200 hover:text-orange-200' href="/instructor">instrutor</Link>
-                        </li>
-                    }
-
-                    { user?.isAdmin &&
-                        <li className='flex'>
-                            <Link className='my-auto text-slate-200 hover:text-orange-200' href="/admin">admin</Link>
-                        </li>
-                    } */}
-
-                    {//@ts-ignore
-                        user.name &&
+                    { user.id &&
                         <li className="flex">
                             <Image
-                                //@ts-ignore
-                                src={ user?.image ?? DefaultUserImage }
+                                // src={ user.image ? `${ process.env.NEXT_PUBLIC_API_URL }/user/${ user.id }/image` : DefaultUserImage }
+                                src={ DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
                                 alt={ user.name }
