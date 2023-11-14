@@ -12,8 +12,8 @@ import sharp from 'sharp';
 import { promises as fs } from 'fs'
 import formidable, { Fields, Files } from 'formidable'
 
-interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "description"> { }
-interface IFiles extends Files<"image"> { }
+export interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "description"> { }
+export interface IFiles extends Files<"image"> { }
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -21,37 +21,16 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         const { fields, files } = await new Promise<{ fields: IFields, files: IFiles }>( ( resolve, reject ) => {
             form.parse( req, ( err, fields: IFields, files: IFiles ) => {
                 if ( err ) {
-                    console.log( err )
                     reject( err )
-                };
-                resolve( { fields, files } );
+                } else {
+                    resolve( { fields, files } );
+                }
             } );
         } );
-
-        const [ name = '', lastName = '', email = '', whatsapp = '', password = '', description = '', img ] = [
-            fields.name?.[ 0 ], fields.lastName?.[ 0 ], fields.email?.[ 0 ], fields.whatsapp?.[ 0 ], fields.password?.[ 0 ], fields.description?.[ 0 ], files.image?.[ 0 ]
-        ]
-        const getImage = async () => {
-            if ( img ) {
-                const fileBuffer = await fs.readFile( img.filepath );
-                return await sharp( fileBuffer )
-                    .resize( { width: 120, height: 120, fit: 'outside' } )
-                    .webp()
-                    .toBuffer()
-            }
-            return null
+        if ( !fields ) {
+            return res.status( 400 ).json( { message: 'opa!' } )
         }
-        const image = await getImage()
-        console.log( image )
-        const user = await createUserService( {
-            name,
-            lastName,
-            email,
-            whatsapp,
-            password,
-            description,
-            ...( !!image && { image } ),
-        } )
+        const user = await createUserService( fields, files )
         if ( user ) {
             return res.status( 201 ).json( user )
         }
