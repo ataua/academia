@@ -1,5 +1,5 @@
-import { signIn, useSession } from "next-auth/react"
-import { useEffect, useState } from "react"
+import { signIn } from "next-auth/react"
+import { useState } from "react"
 import { NewUserSchema } from '@/schemas/models.zod';
 import { ZodFormattedError } from "zod"
 
@@ -32,25 +32,39 @@ const NewUser = () => {
         const userInfo = Object.fromEntries( formData )
         const validation = NewUserSchema.safeParse( userInfo )
         if ( validation.success ) {
-            setErrors( undefined )
-            formData.delete( 'password_confirmation' )
-            fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
-                method: 'POST',
-                body: formData
-            } )
-                // .then( ( res ) => res.json() )
-                .then(
-                    res => {
-                        console.log( res, res.json() )
-                        if ( res.ok ) {
-                            const signin = signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' )
-                            Promise.resolve( signin )
-                        } else {
-                            setToast( { message: 'Erro ao criar usuário.' } )
-                        }
-                    } )
+            setErrors( undefined );
+            formData.delete( 'password_confirmation' );
+            try {
+                const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
+                    method: 'POST',
+                    body: formData
+                } );
+                console.log( res, await res.json() );
+                if ( res.ok ) {
+                    const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
+                    Promise.resolve( signin );
+                } else {
+                    setToast( {
+                        message: 'Erro ao logar usuário. (Signin error)',
+                        intent: 'danger',
+                        icon: 'warning-sign',
+                    } );
+                }
+            } catch ( error ) {
+                console.log( error )
+                setToast( {
+                    message: 'Erro ao criar usuário. (Fetch error)',
+                    intent: 'danger',
+                    icon: 'warning-sign',
+                } );
+            }
         } else {
             setErrors( validation?.error?.format() )
+            setToast( {
+                message: 'Verifique os dados informados e tente novamente.',
+                intent: 'warning',
+                icon: 'warning-sign',
+            } );
         }
     }
 
