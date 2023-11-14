@@ -39,7 +39,6 @@ const NewUser = () => {
                     method: 'POST',
                     body: formData
                 } );
-                console.log( res, await res.json() );
                 if ( res.ok ) {
                     const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
                     Promise.resolve( signin );

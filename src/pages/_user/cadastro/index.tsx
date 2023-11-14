@@ -39,8 +39,9 @@ const Signin = () => {
             fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/`, {
                 method: 'POST',
                 body: formData
-            } ).then( () => { console.log( 'Signin - ', session, user ) } )
-            // .catch()
+            } )
+                .finally( () => console.log( 'Signin - ', session, user ) )
+            // .catch(error => console.log(error))
         } else {
             setErrors( validation?.error?.format() )
         }

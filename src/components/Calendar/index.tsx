@@ -5,7 +5,7 @@ import Loading from '../Loading';
 
 const Calendar = () => {
     const { data: session } = useSession();
-    const { data: events, isLoading, error } = useSWR( `/api/v1/users/${ session?.user?.id }/events/`, ( url ) => {
+    const { data: events, isLoading, error } = useSWR( `/api/v1/users/${ session?.user?.id }/events`, ( url ) => {
         const response = fetch( url )
             .then( data => data.json() )
             .then( events => {
