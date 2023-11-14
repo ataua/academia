@@ -1,39 +1,98 @@
 import { IUser } from "@/types/models"
+import { Card, CardList, Menu, MenuItem, Section, SectionCard } from "@blueprintjs/core"
 import Link from "next/link"
+import { PiStudentFill } from 'react-icons/pi'
+import { RiAdminFill } from 'react-icons/ri'
+import { MdOutlineSelfImprovement } from 'react-icons/md'
+import { FaCalendarDay, FaCalendarPlus, FaCalendarCheck, FaCircleUser, FaHouseUser, FaHouseCircleCheck, FaUserGear } from 'react-icons/fa6'
 
 const User = ( { user = { name: '', email: '', isAdmin: false, isInstructor: false } as IUser } ) => {
 
     return <>
-        <h3>{ user.name }</h3>
-        <p>{ user.email }</p>
+        <h1>Olá, { user.name.charAt( 0 ).toUpperCase() + user.name.slice( 1 ) }.</h1>
+        <p>Escolha uma opção abaixo:</p>
 
-        { user.isAdmin && <>
-            <h2>Menu Admin</h2>
-            <ul>
-                <li><Link href='/admin/cadastro'>gerir cadastro</Link></li>
-                <li><Link href='/admin/aluno'>gerir aluno</Link></li>
-                <li><Link href='/admin/instrutor'>gerir instrutor</Link></li>
-                <li><Link href='/admin/estudio'>gerir estúdio</Link></li>
-                <li><Link href='/admin/evento'>gerir evento</Link></li>
-            </ul>
-        </> }
+        { user.isAdmin && (
+            <Section title='Menu Admin' icon={ <RiAdminFill size={ 25 } /> } collapsible className='bg-cyan-200'>
+                <SectionCard padded className='bg-cyan-100'>
+                    <CardList>
+                        <Link href='/admin/cadastro'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><FaCircleUser size={ 25 } />Gerir cadastro</Card>
+                        </Link>
+                        <Link href='/admin/estudio'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><FaHouseCircleCheck size={ 25 } />Gerir estúdio</Card>
+                        </Link>
+                        <Link href='/admin/evento'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><FaCalendarCheck size={ 25 } />Gerir evento</Card>
+                        </Link>
+                    </CardList>
+                </SectionCard>
+            </Section>
+        ) }
 
-        { user.isInstructor && <>
-            <h2>Menu instrutor</h2>
-            <ul>
-                <li><Link href='/instrutor/agenda'>verificar agenda</Link></li>
-                <li><Link href='/instrutor/aulas'>programação de aulas</Link></li>
-                <li><Link href='/instrutor/eventos'>programação de eventos</Link></li>
-            </ul>
-        </> }
+        { user.isInstructor && (
+            <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
+                <SectionCard padded className='bg-cyan-100'>
+                    <CardList>
+                        <Link href='/instrutor/agenda'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><FaCalendarDay size={ 25 } />Verificar agenda</Card>
+                        </Link>
+                        <Link href='/instrutor/aulas'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><MdOutlineSelfImprovement size={ 27 } />Programação de aulas</Card>
+                        </Link>
+                        <Link href='/instrutor/eventos'>
+                            <Card
+                                className='flex items-center gap-2 justify-center'
+                            ><FaCalendarPlus size={ 25 } />Programação de eventos</Card>
+                        </Link>
+                    </CardList>
+                </SectionCard>
+            </Section>
+        ) }
 
-        <h2>Menu Aluno</h2>
-        <ul>
-            <li><Link href='/agenda'>minha agenda</Link></li>
-            <li><Link href='/aulas'>agendar aulas</Link></li>
-            <li><Link href='/eventos'>agendar eventos eventos</Link></li>
-            <li><Link href='/cadastro'>alterar cadastro</Link></li>
-        </ul>
+        <Section title='Menu Aluno' icon={ <PiStudentFill size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
+            <SectionCard padded className='bg-cyan-100'>
+                <CardList>
+                    <Link href='/agenda'>
+                        <Card
+                            className='flex items-center gap-2 justify-center'
+                        ><FaCalendarDay size={ 25 } />Minha agenda</Card>
+                    </Link>
+                    <Link href='/aulas'>
+                        <Card
+                            className='flex items-center gap-2 justify-center'
+                        ><MdOutlineSelfImprovement size={ 27 } />Agendar aulas</Card>
+                    </Link>
+                    <Link href='/eventos'>
+                        <Card
+                            className='flex items-center gap-2 justify-center'
+                        ><FaCalendarPlus size={ 25 } />Agendar eventos</Card>
+                    </Link>
+                </CardList>
+            </SectionCard>
+        </Section >
+
+        <Section title='Menu Usuário' icon={ <FaUserGear size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
+            <SectionCard padded className='bg-cyan-100'>
+                <CardList>
+                    <Link href='/cadastro'>
+                        <Card
+                            className='flex items-center gap-2 justify-center'
+                        ><FaCircleUser size={ 25 } />Alterar cadastro</Card>
+                    </Link>
+                </CardList>
+            </SectionCard>
+        </Section >
     </>
 }
 export default User
