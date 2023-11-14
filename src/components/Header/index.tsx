@@ -5,7 +5,8 @@ import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
 import { useUser } from '@/context/UserContext';
-
+import { ImExit } from 'react-icons/im'
+import { Button } from '@blueprintjs/core';
 const Header = () => {
     const { user, setUser } = useUser()
     const [ show, setShow ] = useState( false );
@@ -21,14 +22,24 @@ const Header = () => {
     return (
         <>
             { user.id && (
-                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500  transition-all ease-in-out duration-[280ms] z-10 ${ show ? 'top-[96px]' : '-top-[100%]' }` }
+                <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500 transition-all ease-in-out duration-[280ms] z-10 ${ show ? 'top-[96px]' : '-top-[100%]' }` }
                 >
-                    <li className='w-100 text-center hover:text-white'>
-                        <Link href='/cadastro' className='w-100 text-center'>Cadastro</Link>
+                    <li className='w-100 text-center'>
+                        <Link
+                            href='/recursos'
+                            className='w-100 text-center text-white hover:text-lime-200'
+                        >Recursos</Link>
                     </li>
                     <hr className='my-1' />
                     <li>
-                        <button onClick={ handleSignOut } className='hover:text-white w-100 text-center'>Sair</button>
+                        <Button
+                            onClick={ handleSignOut }
+                            icon={ <ImExit /> }
+                            type='button'
+                            fill large
+                            intent='danger'
+                            className='rounded-md'
+                        >Sair</Button>
                     </li>
                 </ul>
             ) }

@@ -82,3 +82,7 @@ p {
 ul {
     list-style-type: none;
 }
+
+.react-icons {
+    vertical-align: middle;
+}

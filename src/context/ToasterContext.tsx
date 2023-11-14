@@ -1,4 +1,3 @@
-'use client'
 import { OverlayToaster, Position, Toast, ToastProps } from "@blueprintjs/core";
 import { createContext, useContext, useEffect, useState } from 'react';
 
@@ -23,7 +22,7 @@ const ToasterContext = ( { children }: { children: React.ReactNode } ) => {
     const setToast = ( toast: IToast ) => {
         const key = Date.now()
         const newToasts = [ ...toasts, { ...toast, key } ]
-        if(newToasts.length > MAX_TOASTS){
+        if ( newToasts.length > MAX_TOASTS ) {
             newToasts.shift()
         }
         setToasts( newToasts )
