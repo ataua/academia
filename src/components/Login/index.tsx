@@ -21,9 +21,8 @@ const Login = () => {
         const data = Object.fromEntries( formData )
         const validation = LoginSchema.safeParse( data )
         if ( validation.success ) {
-            console.log( validation.data );
             setErrors( undefined )
-            await signIn( 'credentials', { redirect: false, ...data } )
+            await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, ...data } )
                 .then( ( res ) => {
                     if ( res?.error ) {
                         setToast( {
