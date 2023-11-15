@@ -1,8 +1,5 @@
 ### Update DB
-GET http://localhost:3000/api/v1/you/really/should/n/t/be/doing/this/updateDb
-
-
-
+GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updataeDb
 
 ## ! ! ! ! ! ! ! ##
 ##  D A N G E R  ##
@@ -10,4 +7,4 @@ GET http://localhost:3000/api/v1/you/really/should/n/t/be/doing/this/updateDb
 
 ### DROP and RECREATE DB
 
-GET http://localhost:3000/api/v1/you/really/should/n/t/be/doing/this/createDb
+GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/createDb

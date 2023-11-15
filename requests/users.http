@@ -23,8 +23,7 @@ Content-Type: application/json
     "email": "teste@teste.com",
     "whatsapp": "5541987654321",
     "password": "teste",
-    "isAdmin": true,
-    "isInstructor": true,
+    "rome": "user",
     "description": "This is really me."
 }
 
