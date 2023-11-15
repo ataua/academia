@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import { promises as fs } from 'fs'
 import formidable, { Fields, Files } from 'formidable'
 
-export interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "description"> { }
+export interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "role" | "description"> { }
 export interface IFiles extends Files<"image"> { }
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

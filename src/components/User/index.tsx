@@ -6,13 +6,13 @@ import { RiAdminFill } from 'react-icons/ri'
 import { MdOutlineSelfImprovement } from 'react-icons/md'
 import { FaCalendarDay, FaCalendarPlus, FaCalendarCheck, FaCircleUser, FaHouseUser, FaHouseCircleCheck, FaUserGear } from 'react-icons/fa6'
 
-const User = ( { user = { name: '', email: '', isAdmin: false, isInstructor: false } as IUser } ) => {
+const User = ( { user = { name: '', email: '', role: 'user' } as IUser } ) => {
 
     return <>
         <h1>Olá, { user.name.charAt( 0 ).toUpperCase() + user.name.slice( 1 ) }.</h1>
         <p>Escolha uma opção abaixo:</p>
 
-        { user.isAdmin && (
+        { user.role === 'admin' && (
             <Section title='Menu Admin' icon={ <RiAdminFill size={ 25 } /> } collapsible className='bg-cyan-200'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>
@@ -36,7 +36,7 @@ const User = ( { user = { name: '', email: '', isAdmin: false, isInstructor: fal
             </Section>
         ) }
 
-        { user.isInstructor && (
+        { (user.role === 'instructor' || user.role === 'admin') && (
             <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>

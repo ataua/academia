@@ -1,5 +1,5 @@
-import NextAuth, { DefaultSession } from "next-auth"
-import { JWT } from "next-auth/jwt"
+import NextAuth, { DefaultSession, DefaultUser } from "next-auth"
+import { JWT, DefaultJWT } from "next-auth/jwt"
 
 declare module "next-auth" {
     /**
@@ -8,27 +8,18 @@ declare module "next-auth" {
     interface Session {
         user: {
             id: string;
-            isAdmin: boolean;
-            isInstructor: boolean;
-        } & DefaultSession[ "user" ]
+            role: string;
+        } & DefaultSession
+    }
+
+    interface User extends DefaultUser {
+        role: string
     }
 }
 
 declare module "next-auth/jwt" {
     /** Returned by the `jwt` callback and `getToken`, when using JWT sessions */
-    interface JWT {
-        /** OpenID ID Token */
-        id?: string;
-        name?: string;
-        imageId?: number;
-        lastName?: string;
-        email?: string;
-        whatsapp?: string;
-        password?: string;
-        isAdmin?: boolean;
-        isInstructor?: boolean;
-        description?: string;
-        createdAt?: Date;
-        updatedAt?: Date;
+    interface JWT extends DefaultJWT {
+        role: string;
     }
 }

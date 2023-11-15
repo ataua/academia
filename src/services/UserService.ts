@@ -37,12 +37,11 @@ export const createUserService = async ( fields: IFields, files: IFiles ): Promi
             email,
             whatsapp,
             description,
-            isAdmin: false,
-            isInstructor: false,
+            role: 'user',
             password: await hashPassword( pwd ),
             ...( image && { image } )
         }
-        return await createUser( userData )
+        return await createUser( userData as IUser )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, error.message )

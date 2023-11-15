@@ -47,12 +47,8 @@ export const UserSchema = z.object( {
         .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
-    isAdmin: z.boolean()
-        .default( false )
-        .optional(),
-    isInstructor: z.boolean()
-        .default( false )
-        .optional(),
+    role: z.union( [ z.literal( "user" ), z.literal( "admin" ), z.literal( "instructor" ) ] )
+        .default( 'user' ),
     description: z.string()
         .optional(),
     createdAt: z.date()
@@ -89,8 +85,6 @@ export const UpdateUserSchema = z.object( {
         .optional(),
     description: z.string()
         .optional(),
-    // image: z.instanceof(File)
-    //     .optional()
 } ).superRefine( ( { password, password_confirmation }, ctx ) => {
     if ( password && password !== password_confirmation ) {
         ctx.addIssue( { code: 'custom', path: [ 'password_confirmation' ], message: 'Confirmação de senha não é válida.' } );

@@ -69,6 +69,20 @@ export const authOptions: NextAuthOptions = {
         //     } )
         // } )
     ],
+    callbacks: {
+        async jwt ( { token, user } ) {
+            if ( user ) {
+                token.role = user.role || 'user'
+            }
+            return token
+        },
+        async session ( { session, token } ) {
+            if ( session?.user ) {
+                session.user.role = token.role || 'user'
+            }
+            return session
+        }
+    },
     secret: process.env.NEXTAUTH_SECRET,
     session: {
         strategy: "jwt",

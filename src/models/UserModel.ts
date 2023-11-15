@@ -1,10 +1,8 @@
-
 import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IUser } from "../types/models";
-import { ImageModel } from './ImageModel';
 
-const { UUID, UUIDV4, BLOB, STRING, TEXT, BOOLEAN } = DataTypes
+const { UUID, UUIDV4, BLOB, STRING, TEXT, ENUM } = DataTypes
 
 export const UserModel = db.define<Model<IUser>>( 'users',
     {
@@ -39,13 +37,10 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: BLOB,
             allowNull: true,
         },
-        isAdmin: {
-            type: BOOLEAN,
-            defaultValue: false,
-        },
-        isInstructor: {
-            type: BOOLEAN,
-            defaultValue: false,
+        role: {
+            type: ENUM,
+            values: [ 'admin', 'instructor', 'user' ],
+            defaultValue: 'user',
         },
         description: {
             type: TEXT,
