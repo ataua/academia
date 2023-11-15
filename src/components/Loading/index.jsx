@@ -2,7 +2,7 @@ import Image from "next/image"
 
 const Chakra = await import(`@public/assets/images/chakras/${Math.floor(Math.random()*7)+1}.png`)
 
-const Loading = ({size = 320})=>{
+const Loading = ({size = 320, className = ''})=>{
 
     return(
             <Image
@@ -14,7 +14,7 @@ const Loading = ({size = 320})=>{
                 width={size}
                 height={size}
                 priority
-                className={`animate-[spin_2s_linear_infinite]`}
+                className={`animate-[spin_2s_linear_infinite] ${className}`}
             />
     )
 }
