@@ -1,8 +1,13 @@
 import NextAuth, { NextAuthOptions, User } from "next-auth"
-
-import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
-import EmailProvider from 'next-auth/providers/email'
+// import GoogleProvider from "next-auth/providers/google";
+// import EmailProvider from 'next-auth/providers/email'
+import { IUser } from "@/types/models";
+
+interface IFullUser extends IUser {
+    id: string;
+    role: 'user' | 'admin' | 'instructor';
+}
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -28,7 +33,7 @@ export const authOptions: NextAuthOptions = {
                 try {
                     if ( !credentials?.email || !credentials?.password ) return null;
 
-                    const response = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+                    const data = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
                         body: JSON.stringify( {
@@ -36,10 +41,17 @@ export const authOptions: NextAuthOptions = {
                             password: credentials?.password
                         } )
                     } );
-
-                    const userData = await response.json();
-
-                    return userData.id ? userData as User : null;
+                    const userData: IFullUser = await data.json()
+                    if ( userData.id ) {
+                        const user: User = {
+                            id: userData.id,
+                            name: userData.name,
+                            email: userData.email,
+                            role: userData.role
+                        }
+                        return user
+                    }
+                    return null
                 } catch ( error ) {
                     console.log( error )
                     return null;
@@ -70,13 +82,14 @@ export const authOptions: NextAuthOptions = {
         // } )
     ],
     callbacks: {
-        async jwt ( { token, user } ) {
+        jwt: ( { token, user } ) => {
             if ( user ) {
                 token.role = user.role || 'user'
             }
             return token
         },
-        async session ( { session, token } ) {
+        session: ( { session, token } ) => {
+            session.user.role = token.role;
             if ( session?.user ) {
                 session.user.role = token.role || 'user'
             }

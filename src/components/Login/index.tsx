@@ -7,7 +7,6 @@ import { ZodFormattedError } from "zod"
 import { useToaster } from '@/context/ToasterContext'
 import { useUser } from "@/context/UserContext"
 
-import { CgDanger } from 'react-icons/cg'
 import { IUser } from "@/types/models"
 
 const Login = () => {
@@ -22,34 +21,43 @@ const Login = () => {
         const validation = LoginSchema.safeParse( data )
         if ( validation.success ) {
             setErrors( undefined )
-            await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, ...data } )
-                .then( ( res ) => {
-                    if ( res?.error ) {
+            try {
+                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, ...data }, '/' );
+
+                if ( res?.error ) {
+                    setToast( {
+                        message: 'Usuário não encontrado ou senha incorreta. (Credentials Error)',
+                        intent: 'danger',
+                        icon: 'warning-sign',
+                    } );
+                } else {
+                    const response = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
+                        method: 'POST',
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify( { email: data.email, password: data.password } )
+                    } );
+
+                    const userData = await response.json();
+
+                    if ( userData.id ) {
+                        setUser( userData as unknown as IUser );
+                    } else {
                         setToast( {
-                            message: 'Usuário não encontrado ou senha incorreta. (Credentials Error)',
+                            message: 'Usuário não encontrado ou senha incorreta. (Fetch "email" error)',
                             intent: 'danger',
                             icon: 'warning-sign',
-                        } )
-                    } else {
-                        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
-                            method: 'POST',
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify( { email: data.email, password: data.password } )
-                        } )
-                            .then( data => data.json() )
-                            .then( userData => {
-                                if ( userData.id ) {
-                                    setUser( userData as unknown as IUser )
-                                } else {
-                                    setToast( {
-                                        message: 'Usuário não encontrado ou senha incorreta. (Fetch "email" error)',
-                                        intent: 'danger',
-                                        icon: 'warning-sign',
-                                    } )
-                                }
-                            } )
+                        } );
                     }
-                } )
+                }
+            } catch ( error ) {
+                // Handle any errors that occurred during the async/await operations
+                console.error( error );
+                setToast( {
+                    message: 'Erro ao enviar dados. (Fetch error)',
+                    intent: 'danger',
+                    icon: 'warning-sign',
+                } );
+            }
         } else {
             console.log( validation?.error?.format() );
             setErrors( validation?.error?.format() )
