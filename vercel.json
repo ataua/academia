@@ -1,3 +1,61 @@
 {
-    "trailingSlash": false
-  }
+    "buildCommand": "node -r dotenv/config ./node_modules/.bin/next build",
+    "framework": "nextjs",
+    "trailingSlash": false,
+    "installCommand": "npm install",
+    "images": {
+        "sizes": [
+            120,
+            256,
+            640,
+            800,
+            1024
+        ],
+        "remotePatterns": [
+            {
+                "protocol": "https",
+                "hostname": "lh3.googleusercontent.com",
+                "port": ""
+            },
+            {
+                "protocol": "http",
+                "hostname": "casadedelo.com.br",
+                "port": ""
+            },
+            {
+                "protocol": "https",
+                "hostname": "casadedelo.com.br",
+                "port": ""
+            },
+            {
+                "protocol": "http",
+                "hostname": "agendamento.casadedelo.com.br",
+                "port": ""
+            },
+            {
+                "protocol": "https",
+                "hostname": "agendamento.casadedelo.com.br",
+                "port": ""
+            },
+            {
+                "protocol": "https",
+                "hostname": "casadedelo.vercel.app",
+                "port": ""
+            },
+            {
+                "protocol": "https",
+                "hostname": "agendamento-delta.vercel.app",
+                "port": ""
+            }
+        ],
+        "minimumCacheTTL": 60,
+        "formats": [
+            "image/webp",
+            "image/png",
+            "image/jpg"
+        ],
+        "dangerouslyAllowSVG": false,
+        "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;",
+        "contentDispositionType": "inline"
+    }
+}
