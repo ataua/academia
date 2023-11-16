@@ -25,7 +25,7 @@ export interface IUser {
 export interface IStudio {
     id?: number;
     name: string;
-    imageId?: string;
+    image?: Buffer;
     address: string;
     phone: string;
     email: string;
@@ -39,7 +39,7 @@ export interface IStudio {
 export interface IRoom {
     id?: number;
     name: string;
-    imageId?: number;
+    image?: Buffer;
     studioId: number;
     capacity: number;
     createdAt?: Date;
@@ -69,7 +69,7 @@ export interface IEvent {
     price?: number;
     priceType: 'monthly' | 'once';
     repeat: number;
-    imageId?: number;
+    image?: Blob;
     instructorId: string;
     roomId: number;
     availableSpots: number;
