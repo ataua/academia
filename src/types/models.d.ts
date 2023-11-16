@@ -1,17 +1,15 @@
 
 export interface IImage {
     id?: number;
-    alt: string;
-    src: string;
-    roomId?: number;
-    userId?: string;
-    studioId?: string;
-    eventId?: string;
+    name?: string;
+    data: Buffer;
 }
+
 export interface IUser {
     id?: string;
     name: string;
-    image?: Buffer;
+    imageId?: number;
+    image?: string;
     lastName?: string;
     email: string;
     whatsapp?: string;
@@ -25,7 +23,7 @@ export interface IUser {
 export interface IStudio {
     id?: number;
     name: string;
-    image?: Buffer;
+    imageId?: number;
     address: string;
     phone: string;
     email: string;
@@ -39,7 +37,7 @@ export interface IStudio {
 export interface IRoom {
     id?: number;
     name: string;
-    image?: Buffer;
+    imageId?: number;
     studioId: number;
     capacity: number;
     createdAt?: Date;
@@ -69,7 +67,7 @@ export interface IEvent {
     price?: number;
     priceType: 'monthly' | 'once';
     repeat: number;
-    image?: Blob;
+    imageId?: number;
     instructorId: string;
     roomId: number;
     availableSpots: number;
