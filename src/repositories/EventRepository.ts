@@ -4,7 +4,7 @@ import { IEvent } from "@/types/models";
 
 export const createEvent = async ( eventData: IEvent ) => {
     try {
-        const created = EventModel.create( eventData )
+        const created = await EventModel.create( eventData )
         if ( !created ) throw new Err( 500, "Event creation failed" )
         return created
     } catch ( error: any ) {
@@ -15,7 +15,7 @@ export const createEvent = async ( eventData: IEvent ) => {
 
 export const getEvents = async () => {
     try {
-        const events = EventModel.findAll()
+        const events = await EventModel.findAll()
         return events
     } catch ( error: any ) {
         if ( error.code ) throw error
@@ -25,7 +25,7 @@ export const getEvents = async () => {
 
 export const getEventById = async ( eventId: number ) => {
     try {
-        const event = EventModel.findByPk( eventId )
+        const event =await EventModel.findByPk( eventId )
         if ( !event ) throw new Err( 404, 'Not Found' )
         return event
     } catch ( error: any ) {

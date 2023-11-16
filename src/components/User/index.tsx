@@ -36,7 +36,7 @@ const User = ( { user = { name: '', email: '', role: 'user' } as IUser } ) => {
             </Section>
         ) }
 
-        { (user.role === 'instructor' || user.role === 'admin') && (
+        { ( user.role === 'instructor' || user.role === 'admin' ) && (
             <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>
@@ -63,17 +63,17 @@ const User = ( { user = { name: '', email: '', role: 'user' } as IUser } ) => {
         <Section title='Menu Aluno' icon={ <PiStudentFill size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
             <SectionCard padded className='bg-cyan-100'>
                 <CardList>
-                    <Link href='/agenda'>
+                    <Link href='/usuario/agenda'>
                         <Card
                             className='flex items-center gap-2 justify-center'
                         ><FaCalendarDay size={ 25 } />Minha agenda</Card>
                     </Link>
-                    <Link href='/aulas'>
+                    <Link href='/usuario/aulas'>
                         <Card
                             className='flex items-center gap-2 justify-center'
                         ><MdOutlineSelfImprovement size={ 27 } />Agendar aulas</Card>
                     </Link>
-                    <Link href='/eventos'>
+                    <Link href='/usuario/eventos'>
                         <Card
                             className='flex items-center gap-2 justify-center'
                         ><FaCalendarPlus size={ 25 } />Agendar eventos</Card>
@@ -85,7 +85,7 @@ const User = ( { user = { name: '', email: '', role: 'user' } as IUser } ) => {
         <Section title='Menu Usuário' icon={ <FaUserGear size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
             <SectionCard padded className='bg-cyan-100'>
                 <CardList>
-                    <Link href='/cadastro'>
+                    <Link href='/usuario/cadastro'>
                         <Card
                             className='flex items-center gap-2 justify-center'
                         ><FaCircleUser size={ 25 } />Alterar cadastro</Card>

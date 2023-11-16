@@ -1,13 +1,13 @@
 import { createEventRoute, getEventsRoute } from "@/routes/EventRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
-export const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
             case 'POST':
-                return createEventRoute( req, res )
+                return await createEventRoute( req, res )
             case 'GET':
-                return getEventsRoute( req, res )
+                return await getEventsRoute( req, res )
             default:
                 return res.status( 405 ).json( { message: 'Method not allowed' } )
         }
@@ -18,3 +18,4 @@ export const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) =
         return res.status( 500 ).json( error )
     }
 }
+export default EventsRoute
