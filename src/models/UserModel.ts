@@ -2,7 +2,7 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IUser } from "../types/models";
 
-const { UUID, UUIDV4, BLOB, STRING, TEXT, ENUM } = DataTypes
+const { UUID, UUIDV4, INTEGER, STRING, TEXT, ENUM } = DataTypes
 
 export const UserModel = db.define<Model<IUser>>( 'users',
     {
@@ -33,8 +33,12 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: STRING,
             allowNull: false,
         },
-        image: {
-            type: BLOB,
+        imageId: {
+            type: INTEGER,
+            allowNull: true,
+        },
+        image: { // para dados provenientes do google oauth
+            type: STRING,
             allowNull: true,
         },
         role: {

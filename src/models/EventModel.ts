@@ -3,7 +3,6 @@ import { DataTypes, Model } from "sequelize";
 import { IEvent } from "../types/models";
 import { RoomModel } from './RoomModel';
 import { InstructorModel } from './InstructorModel';
-import { ImageModel } from './ImageModel';
 
 const { UUID, INTEGER, STRING, ENUM, TEXT, BOOLEAN } = DataTypes
 
@@ -63,11 +62,11 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
     timestamps: true,
 } )
 
-ImageModel.belongsTo( EventModel, { foreignKey: 'eventId' } )
-EventModel.hasOne( ImageModel, { foreignKey: 'eventId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
-
 EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )
 RoomModel.hasMany( EventModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE', } )
 
 EventModel.belongsTo( InstructorModel, { foreignKey: 'instructorId' } )
 InstructorModel.hasMany( EventModel, { foreignKey: 'instructorId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+
+
+

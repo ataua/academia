@@ -2,9 +2,8 @@ import db from '../db/db'
 import { DataTypes, Model } from "sequelize";
 import { IStudio } from "../types/models";
 import { UserModel } from "./UserModel";
-import { ImageModel } from './ImageModel';
 
-const { INTEGER, UUID, STRING, TEXT, DATE } = DataTypes
+const { INTEGER, UUID, STRING, TEXT } = DataTypes
 
 export const StudioModel = db.define<Model<IStudio>>( 'studios', {
     id: {
@@ -52,7 +51,5 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
 StudioModel.belongsTo( UserModel, { foreignKey: 'adminId', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 UserModel.hasMany( StudioModel, { foreignKey: 'adminId' } )
 
-ImageModel.belongsTo( StudioModel, { foreignKey: 'studioId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
-StudioModel.hasOne( ImageModel, { foreignKey: 'studioId' } )
 
 
