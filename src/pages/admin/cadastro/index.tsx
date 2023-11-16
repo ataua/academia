@@ -55,6 +55,9 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
     }, [ users, filterOptions, inputValue ] );
 
     const updateUser = ( { id, field, value }: { id: string, field: string, value: any } ) => {
+
+        // TODO: ao definir user como instructor, atualizar relação de instrutores na rota de instrutores. definir studio e room para o instrutor. Definir se é autorizado.
+
         fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ id }`, {
             method: 'PATCH',
             headers: { "Content-Type": "application/json; charset=UTF-8" },
