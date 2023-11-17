@@ -61,7 +61,7 @@ export const getUserService = async ( id: string ): Promise<Model<IUser> | null>
     }
 }
 
-export const getUserImageService = async ( id: string ): Promise<Model<IUser> | null> => {
+export const getUserImageService = async ( id: string ) => {
     try {
         return await getUserImage( id )
     } catch ( error: any ) {
