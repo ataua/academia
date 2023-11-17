@@ -1,17 +1,6 @@
 import Err from "@/lib/err";
-import { createImageService, deleteImageService, getImageService, updateImageService } from "@/services/ImageService";
-import { getUserImageService } from "@/services/UserService";
+import { deleteImageService, getImageService, updateImageService } from "@/services/ImageService";
 import { NextApiRequest, NextApiResponse } from "next";
-
-export const createImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    try {
-        const image = createImageService( req.body )
-        return res.status( 200 ).json( image )
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, 'Internal server error' )
-    }
-}
 
 export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -37,26 +26,12 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
             imageId = imageId[ 0 ]
         }
         const image = await getImageService( parseInt( imageId ) )
-        res.setHeader( 'Content-Type', 'image/webp' )
-        return res.status( 200 ).send( image )
-    } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, 'Internal server error' )
-    }
-}
-
-export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
-    try {
-        let { userId = '0' } = req.query
-        if ( typeof userId === 'object' ) {
-            userId = userId[ 0 ]
-        }
-        const image = await getUserImageService( userId )
         if ( image ) {
-                res.setHeader( 'Content-Type', 'image/webp' )
-                return res.send( image )
+            res.setHeader( 'Content-Type', 'image/webp' )
+            res.setHeader( 'Content-Disposition', `inline; filename="${ image.get( 'name' ) }.webp"` )
+            return res.status( 200 ).send( image )
         }
-        return res.status( 404 ).json( { message: 'Not found.' } )
+        return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, 'Internal server error' )

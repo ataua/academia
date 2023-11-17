@@ -2,12 +2,11 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import Err from '@/lib/err'
 import { createUserRoute, getUsersRoute } from '@/routes/userRoute'
 
-
-export const config = {
-    api: {
-        bodyParser: false,
-    },
-};
+// export const config = {
+//     api: {
+//         bodyParser: true
+//     }
+// }
 
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {

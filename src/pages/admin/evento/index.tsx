@@ -21,10 +21,10 @@ export const getServerSideProps = ( async ( context ) => {
     const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
     const events: IFullEvent[] = await res.json()
     return { props: { events } }
-} ) satisfies GetServerSideProps
+} ) satisfies GetServerSideProps<{ events: IFullEvent[] }>
 
 const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
-    const filteredEvents = useState<IFullEvent[]>( events )
+    const [ filteredEvents, setFilteredEvents ] = useState<IFullEvent[]>( events )
 
     console.log( events )
 
@@ -32,7 +32,7 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
-        // validate
+        // validate -- admin should be able to create event on the desired studio
         console.log( data )
         // send to backend
     }
@@ -178,16 +178,18 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
             <Section title="Eventos" collapsible>
                 <SectionCard padded={ true } className='w-full' >
                     { filteredEvents.length
-                        ? filteredEvents.map( ( { id, name, image, address, phone, email, website, description, admin } ) => (
+                        ? filteredEvents.map( ( { id, name, type, description, price, priceType, repeat, instructorId, roomId, availableSpots, isAuthorized, } ) => (
                             <CardList key={ id }>
                                 <Card>{ name }</Card>
-                                <Card>{ image }</Card>
-                                <Card>{ address }</Card>
-                                <Card>{ phone }</Card>
-                                <Card>{ email }</Card>
-                                <Card>{ website }</Card>
+                                <Card>{ type }</Card>
                                 <Card>{ description }</Card>
-                                <Card>{ admin }</Card>
+                                <Card>{ price }</Card>
+                                <Card>{ priceType }</Card>
+                                <Card>{ repeat }</Card>
+                                <Card>{ instructorId }</Card>
+                                <Card>{ roomId }</Card>
+                                <Card>{ availableSpots }</Card>
+                                <Card>{ isAuthorized }</Card>
                             </CardList>
                         ) )
                         : <CardList><Card>Não há eventos cadastrados.</Card></CardList>

@@ -24,7 +24,7 @@ export const ImageModel = db.define<Model<IImage>>( 'images', {
     },
 } )
 
-UserModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+UserModel.belongsTo( ImageModel, { foreignKey: 'imageId', as: 'userImage', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
 StudioModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
 RoomModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
 EventModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )

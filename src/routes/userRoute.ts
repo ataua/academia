@@ -4,33 +4,15 @@ import {
     getUsersService,
     updateUserService,
     getUserService,
+    getUserImageService,
     getUserByEmailAndPasswordService,
     getUserByEmailService,
     deleteUserService
 } from '../services/UserService';
-import sharp from 'sharp';
-import { promises as fs } from 'fs'
-import formidable, { Fields, Files } from 'formidable'
-
-export interface IFields extends Fields<"name" | "lastName" | "email" | "whatsapp" | "password" | "role" | "description"> { }
-export interface IFiles extends Files<"image"> { }
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const form = formidable( { allowEmptyFiles: true } );
-        const { fields, files } = await new Promise<{ fields: IFields, files: IFiles }>( ( resolve, reject ) => {
-            form.parse( req, ( err, fields: IFields, files: IFiles ) => {
-                if ( err ) {
-                    reject( err )
-                } else {
-                    resolve( { fields, files } );
-                }
-            } );
-        } );
-        if ( !fields ) {
-            return res.status( 400 ).json( { message: 'opa!' } )
-        }
-        const user = await createUserService( fields, files )
+        const user = await createUserService( req.body )
         if ( user ) {
             return res.status( 201 ).json( user )
         }
@@ -60,6 +42,29 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
     }
 }
 
+export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        const user = await getUserImageService( userId )
+
+        // @ts-ignore
+        const { image } = user
+        if ( image ) {
+            res.setHeader( 'Content-Type', 'image/webp' )
+            res.setHeader( 'Content-Disposition', `inline; filename="${ image.get( 'name' ) }.webp"` )
+            return res.status( 200 ).send( image )
+        }
+        return res.status( 404 ).json( { message: 'Not Found' } )
+    } catch ( error: any ) {
+        if ( error.code ) {
+            return res.status( error.code ).json( error.message )
+        }
+        return res.status( 500 ).json( error.message )
+    }
+}
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         const users = await getUsersService()

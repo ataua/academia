@@ -1,5 +1,5 @@
 
-import { getImageRoute, getUserImageRoute } from '@/routes/ImageRoute';
+import { getUserImageRoute } from '@/routes/userRoute';
 import { NextApiRequest } from 'next';
 import { NextApiResponse } from 'next';
 

@@ -1,6 +1,12 @@
 import Err from "@/lib/err";
-import { createImageRoute } from "@/routes/ImageRoute";
+import { createImageRoute } from "@/routes/CreateImageRoute";
 import { NextApiRequest, NextApiResponse } from "next";
+
+export const config = {
+    api: {
+        bodyParser: false
+    }
+}
 
 const imagesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
