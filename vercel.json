@@ -9,43 +9,37 @@
             256,
             640,
             800,
-            1024
+            1024,
+            1080
         ],
         "remotePatterns": [
             {
                 "protocol": "https",
-                "hostname": "lh3.googleusercontent.com",
-                "port": ""
+                "hostname": "lh3.googleusercontent.com"
             },
             {
                 "protocol": "http",
-                "hostname": "casadedelo.com.br",
-                "port": ""
+                "hostname": "casadedelo.com.br"
             },
             {
                 "protocol": "https",
-                "hostname": "casadedelo.com.br",
-                "port": ""
+                "hostname": "casadedelo.com.br"
             },
             {
                 "protocol": "http",
-                "hostname": "agendamento.casadedelo.com.br",
-                "port": ""
+                "hostname": "agendamento.casadedelo.com.br"
             },
             {
                 "protocol": "https",
-                "hostname": "agendamento.casadedelo.com.br",
-                "port": ""
+                "hostname": "agendamento.casadedelo.com.br"
             },
             {
                 "protocol": "https",
-                "hostname": "casadedelo.vercel.app",
-                "port": ""
+                "hostname": "casadedelo.vercel.app"
             },
             {
                 "protocol": "https",
-                "hostname": "agendamento-delta.vercel.app",
-                "port": ""
+                "hostname": "agendamento-delta.vercel.app"
             }
         ],
         "minimumCacheTTL": 60,
