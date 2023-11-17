@@ -34,10 +34,13 @@ const nextConfig = {
             source: '/api/:path*',
             headers: (req) => {
                 const origin = req.headers.origin
-                if (
-                    / https: \/\/agendamento.*\.vercel\.app/.test(origin)
-                    || origin === 'https://agendamento.casadeelo.com.br'
-                ) {
+                const allowedOrigins = [
+                    'https://agendamento.casadeelo.com.br',
+                    'https://agendamento.*.vercel.app',
+                ];
+                if (allowedOrigins.some((allowedOrigin) =>
+                    new RegExp(allowedOrigin).test(origin)
+                )) {
                     return [
                         { key: 'Access-Control-Allow-Origin', value: [ origin ] },
                         { key: 'Access-Control-Allow-Methods', value: 'GET,PUT,POST,DELETE,PATCH,OPTIONS' },
