@@ -3,19 +3,20 @@ import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } f
 import { GetServerSideProps } from "next"
 import { FormEvent } from "react"
 
-interface IFullStudio extends IStudio{
-    admin: {
-        name: string
-    }
+interface IFullStudio extends IStudio {
+    id: number;
+    name: string;
+    admin: string;
 }
 
 export const getServerSideProps = ( async ( context ) => {
-    const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/studios` )
-    const studios = await res.json()
+    // const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/studios` )
+    // const studios = await res.json()
+    const studios: IFullStudio[] = []
     return { props: { studios } }
-} ) satisfies GetServerSideProps<{ studios: IStudio[] }>
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
-const AdminStudium = ( { studios }: { studios: IStudio[] } ) => {
+const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
 
     const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
@@ -118,10 +119,9 @@ const AdminStudium = ( { studios }: { studios: IStudio[] } ) => {
             <Section title="Estúdios" collapsible>
                 <SectionCard padded={ true } className='w-full' >
                     { studios
-                        ? studios.map( ( { id, name, image, address, phone, email, website, description, admin} ) => (
+                        ? studios.map( ( { id, name, address, phone, email, website, description, admin }: IFullStudio ) => (
                             <CardList key={ id }>
                                 <Card>{ name }</Card>
-                                <Card>{ image }</Card>
                                 <Card>{ address }</Card>
                                 <Card>{ phone }</Card>
                                 <Card>{ email }</Card>

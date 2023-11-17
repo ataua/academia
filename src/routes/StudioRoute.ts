@@ -1,16 +1,13 @@
-import { userIsAdmin } from '@/middlewares/role';
 import { createStudioService, deleteStudioService, getStudioByIdService, getStudiosService, updateStudioService } from '@/services/StudioService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 export const createStudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        return userIsAdmin( req, res, async ( req, res ) => {
-            const studio = await createStudioService( req.body )
-            if ( studio ) {
-                return res.status( 201 ).json( studio )
-            }
-            return res.status( 500 ).json( { error: 'Error creating new studio.' } )
-        } )
+        const studio = await createStudioService( req.body )
+        if ( studio ) {
+            return res.status( 201 ).json( studio )
+        }
+        return res.status( 500 ).json( { error: 'Error creating new studio.' } )
     } catch ( error: any ) {
         if ( error.code ) {
             return res.status( error.code ).json( error.message )

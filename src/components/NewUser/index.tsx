@@ -1,5 +1,5 @@
 import { signIn } from "next-auth/react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { NewUserSchema } from '@/schemas/models.zod';
 import { ZodFormattedError } from "zod"
 
@@ -19,25 +19,45 @@ interface IError {
 const NewUser = () => {
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ username, setUsername ] = useState( '' )
+    const formRef1 = useRef<HTMLFormElement>()
+    const formRef2 = useRef<HTMLFormElement>()
     const { setToast } = useToaster()
 
     const handleChangeUserName = ( e: React.ChangeEvent<HTMLInputElement> ) => {
         e.preventDefault
         setUsername( e.target.value.trim() )
     }
+    // prevent this code to run
+    const createImage = async () => {
+        if ( formRef1!.current ) {
+            const formData = new FormData( formRef1.current )
+            formData.append( 'name', 'Imagem do perfil' )
+            const imageData = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/images`, {
+                method: 'POST',
+                body: formData
+            } )
+            const imageId = await imageData.json()
+            return imageId
+        }
+    }
 
-    const handleSubmit = async ( e: React.FormEvent<HTMLFormElement> ) => {
-        e.preventDefault()
-        const formData = new FormData( e.target as HTMLFormElement )
-        const userInfo = Object.fromEntries( formData )
-        const validation = NewUserSchema.safeParse( userInfo )
-        if ( validation.success ) {
-            setErrors( undefined );
-            formData.delete( 'password_confirmation' );
-            try {
+    const handleSubmit = async () => {
+        try {
+            const formData = new FormData( formRef2.current )
+            const userInfo = Object.fromEntries( formData )
+            const validation = NewUserSchema.safeParse( userInfo )
+            if ( validation.success ) {
+                setErrors( undefined );
+                delete userInfo.password_confirmation;
+                const imageId = await createImage()
+                if ( imageId ) {
+                    userInfo.imageId = imageId
+                }
+                console.log( userInfo )
                 const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
                     method: 'POST',
-                    body: formData
+                    headers: { "Content-Type": "application/json; charset=UTF-8" },
+                    body: JSON.stringify( userInfo )
                 } );
                 if ( res.ok ) {
                     const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
@@ -49,19 +69,19 @@ const NewUser = () => {
                         icon: 'warning-sign',
                     } );
                 }
-            } catch ( error ) {
-                console.log( error )
+            } else {
+                setErrors( validation?.error?.format() )
                 setToast( {
-                    message: 'Erro ao criar usuário. (Fetch error)',
-                    intent: 'danger',
+                    message: 'Verifique os dados informados e tente novamente.',
+                    intent: 'warning',
                     icon: 'warning-sign',
                 } );
             }
-        } else {
-            setErrors( validation?.error?.format() )
+        } catch ( error ) {
+            console.log( error )
             setToast( {
-                message: 'Verifique os dados informados e tente novamente.',
-                intent: 'warning',
+                message: 'Erro ao criar usuário. (Fetch error)',
+                intent: 'danger',
                 icon: 'warning-sign',
             } );
         }
@@ -72,7 +92,31 @@ const NewUser = () => {
             <h1>Novo usuário</h1>
 
             <form
-                onSubmit={ handleSubmit }
+                ref={ formRef1 }
+                onchange=''
+                onsubmit=''
+                className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
+            >
+                <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
+                    <label className='capitalize block pt-2 w-100' htmlFor='image'>
+                        Imagem de perfil
+                    </label>
+                    <input
+                        name='image'
+                        type="file"
+                        className="form rounded-md w-100"
+                        accept="image/webp, image/png, image/jpg"
+                    />
+                    { errors?.image?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+                </div>
+            </form>
+
+            <form
+                ref={ formRef2 }
+                onchange=''
+                onsubmit=''
                 className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
             >
                 <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
@@ -186,23 +230,9 @@ const NewUser = () => {
                     ></textarea>
                 </div>
 
-                <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
-                    <label className='capitalize block pt-2 w-100' htmlFor='image'>
-                        Imagem de perfil
-                    </label>
-                    <input
-                        name='image'
-                        type="file"
-                        className="form rounded-md w-100"
-                        accept="image/webp, image/png, image/jpg"
-                    />
-                    { errors?.image?._errors?.map( error => (
-                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                    ) ) }
-                </div>
-
                 <div className='flex flex-row w-100 gap-2 p-2'>
-                    <button type="submit"
+                    <button type="button"
+                        onClick={ handleSubmit }
                         className="btn"
                     >Enviar</button>
                     <button type="reset"

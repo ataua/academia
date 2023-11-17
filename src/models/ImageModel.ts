@@ -2,8 +2,11 @@ import db from "@/db/db";
 import { IImage } from "@/types/models";
 import { DataTypes, Model } from "sequelize";
 import { UserModel } from "./UserModel";
+import { StudioModel } from "./StudioModel";
+import { RoomModel } from "./RoomModel";
+import { EventModel } from "./EventModel";
 
-const { UUID, INTEGER, STRING } = DataTypes
+const { INTEGER, STRING, BLOB } = DataTypes
 
 export const ImageModel = db.define<Model<IImage>>( 'images', {
     id: {
@@ -11,29 +14,17 @@ export const ImageModel = db.define<Model<IImage>>( 'images', {
         primaryKey: true,
         autoIncrement: true,
     },
-    src: {
+    name: {
         type: STRING,
         allowNull: false,
     },
-    alt: {
-        type: STRING,
+    data: {
+        type: BLOB,
         allowNull: false,
-        defaultValue: 'image'
     },
-    userId: {
-        type: UUID,
-        allowNull: true,
-    },
-    roomId: {
-        type: INTEGER,
-        allowNull: true,
-    },
-    studioId: {
-        type: INTEGER,
-        allowNull: true,
-    },
-    eventId: {
-        type: INTEGER,
-        allowNull: true,
-    }
 } )
+
+UserModel.belongsTo( ImageModel, { foreignKey: 'imageId', as: 'userImage', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+StudioModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+RoomModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+EventModel.belongsTo( ImageModel, { foreignKey: 'imageId', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )

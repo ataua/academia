@@ -11,7 +11,6 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        await ImageModel.sync( { alter: true, force: false } )
         await UserModel.sync( { alter: true, force: false } )
         await StudioModel.sync( { alter: true, force: false } )
         await RoomModel.sync( { alter: true, force: false } )
@@ -20,6 +19,7 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         await EventModel.sync( { alter: true, force: false } )
         await ScheduleModel.sync( { alter: true, force: false } )
         await AttendeeModel.sync( { alter: true, force: false } )
+        await ImageModel.sync( { alter: true, force: false } )
 
         return res.status( 200 ).json( { message: "Database updated" } )
 
