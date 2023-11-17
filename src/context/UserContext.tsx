@@ -1,21 +1,6 @@
-import { IUser } from '@/types/models';
 import { useSession } from 'next-auth/react';
-import { Dispatch, SetStateAction, createContext, useContext, useEffect, useState } from 'react';
-
-export const defaultUser: IUser = {
-    name: '',
-    email: '',
-}
-
-export const UserCtx = createContext<{
-    user: IUser;
-    setUser: Dispatch<SetStateAction<IUser>>;
-}>( {
-    user: defaultUser,
-    setUser: () => { },
-} );
-
-export const useUser = () => useContext( UserCtx )
+import { useEffect, useState } from 'react';
+import { UserCtx, defaultUser } from './userctx';
 
 const UserContext = ( { children }: { children: React.ReactNode } ) => {
     const [ user, setUser ] = useState( defaultUser )
@@ -36,8 +21,7 @@ const UserContext = ( { children }: { children: React.ReactNode } ) => {
                         setUser( userData )
                     }
                 } )
-        }
-        if ( !session ) {
+        } else {
             setUser( defaultUser )
         }
     }, [ session, setUser ] )

@@ -1,19 +1,8 @@
-import { OverlayToaster, Position, Toast, ToastProps } from "@blueprintjs/core";
-import { createContext, useContext, useEffect, useState } from 'react';
+import { OverlayToaster, Position, Toast } from "@blueprintjs/core";
+import { useEffect, useState } from 'react';
+import { IToast, ToasterCtx } from "./toasterctx";
 
 const MAX_TOASTS = 4
-
-export interface IToast extends ToastProps {
-    key?: number;
-}
-
-export const ToasterCtx = createContext<{
-    setToast: ( toast: IToast ) => void
-}>( {
-    setToast: ( toast: IToast ) => { },
-} );
-
-export const useToaster = () => useContext( ToasterCtx )
 
 const ToasterContext = ( { children }: { children: React.ReactNode } ) => {
     const [ toasts, setToasts ] = useState<IToast[]>( [] )
