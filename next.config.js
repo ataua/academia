@@ -28,7 +28,25 @@ const nextConfig = {
                 hostname: 'agendamento-delta.vercel.app',
             },
         ],
-    }
+    },
+    headers: async () => {
+        return [ {
+            source: '/api/:path*',
+            headers: (req) => {
+                const origin = req.headers.origin
+                if (
+                    / https: \/\/agendamento.*\.vercel\.app/.test(origin)
+                    || origin === 'https://agendamento.casadeelo.com.br'
+                ) {
+                    return ([
+                        { key: 'Access-Control-Allow-Origin', value: [ origin ] },
+                        { key: 'Access-Control-Allow-Methods', value: 'GET,PUT,POST,DELETE,PATCH,OPTIONS' },
+                        { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
+                    ])
+                }
+            },
+        } ]
+    },
 }
 
 module.exports = nextConfig
