@@ -63,18 +63,16 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
     }
 }
 
-export const getUserImage = async ( id: string ): Promise<Model<IUser> | null> => {
+export const getUserImage = async ( id: string ) => {
+    // TODO: return only the image
     try {
-        const userImage = await UserModel.findByPk(
-            id,
-            {
-                attributes: {
-                    exclude: [ 'password' ],
-                },
-                include: [ { model: ImageModel, as: 'userImage' } ],
-            }
+        const user = await UserModel.findByPk(
+            id, { include: [ { model: ImageModel, as: 'userImage' } ], }
         );
-        return userImage;
+        if ( !user ) throw new Err( 404, 'Not Found' )
+        const image = user.get( 'userImage' );
+        if ( !image ) throw new Err( 404, 'Not Found' )
+        return image
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, error.message )

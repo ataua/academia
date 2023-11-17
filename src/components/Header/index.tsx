@@ -40,7 +40,7 @@ const Header = () => {
                     { user.id &&
                         <li className="flex z-10">
                             <Image
-                                src={ user.image ? `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user.id }/image` : DefaultUserImage }
+                                src={ user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user.imageId }` : DefaultUserImage }
                                 // src={ DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }

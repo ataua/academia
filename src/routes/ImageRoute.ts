@@ -1,6 +1,8 @@
 import Err from "@/lib/err";
 import { deleteImageService, getImageService, updateImageService } from "@/services/ImageService";
+import { IImage } from "@/types/models";
 import { NextApiRequest, NextApiResponse } from "next";
+import { Model } from "sequelize";
 
 export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -25,13 +27,13 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
         if ( typeof imageId === 'object' ) {
             imageId = imageId[ 0 ]
         }
-        const image = await getImageService( parseInt( imageId ) )
-        if ( image ) {
+        const image = await getImageService( parseInt( imageId ) ) as Model<IImage>
+        if ( image?.get( 'data' ) ) {
             res.setHeader( 'Content-Type', 'image/webp' )
-            res.setHeader( 'Content-Disposition', `inline; filename="${ image.get( 'name' ) }.webp"` )
-            return res.status( 200 ).send( image )
+            res.setHeader( 'Content-Disposition', `inline; filename="${ image?.get( 'name' ) ? image?.get( 'name' ) : 'image' }.webp"` )
+            return res.send( image?.get( 'data' ) )
         }
-        return res.status( 404 ).json( { message: 'Not Found' } )
+        throw new Err( 404, 'Not Found' )
     } catch ( error: any ) {
         if ( error.code ) throw error
         throw new Err( 500, 'Internal server error' )
