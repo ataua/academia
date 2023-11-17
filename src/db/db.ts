@@ -2,11 +2,11 @@ import { env } from "process";
 import { Dialect, Sequelize } from "sequelize";
 
 const {
-    DB_DIALECT  = 'mysql',
-    DB_HOST = 'localhost',
-    DB_NAME = 'casadeelo-agendamento',
-    DB_USERNAME = 'user',
-    DB_PASSWORD = 'pwd',
+    DB_DIALECT,
+    DB_HOST,
+    DB_NAME = 'agendamento',
+    DB_USERNAME = 'agendamento',
+    DB_PASSWORD,
 } = env
 
 const db = new Sequelize(
