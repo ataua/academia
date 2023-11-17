@@ -4,10 +4,9 @@ import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/schemas/models.zod"
 import { ZodFormattedError } from "zod"
 
-import { useToaster } from '@/context/ToasterContext'
-import { useUser } from "@/context/UserContext"
-
 import { IUser } from "@/types/models"
+import { defaultUser, useUser } from "@/context/userctx"
+import { useToaster } from "@/context/toasterctx"
 
 const Login = () => {
     const { setUser } = useUser()
@@ -22,7 +21,7 @@ const Login = () => {
         if ( validation.success ) {
             setErrors( undefined )
             try {
-                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, ...data }, '/' );
+                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false }, '/' );
 
                 if ( res?.error ) {
                     setToast( {
@@ -42,6 +41,7 @@ const Login = () => {
                     if ( userData.id ) {
                         setUser( userData as unknown as IUser );
                     } else {
+                        setUser( defaultUser )
                         setToast( {
                             message: 'Usuário não encontrado ou senha incorreta. (Fetch "email" error)',
                             intent: 'danger',

@@ -1,6 +1,6 @@
 import Loading from '../components/Loading';
 
-import { useUser } from '@/context/UserContext';
+import { useUser } from '@/context/userctx';
 import { Suspense } from 'react';
 
 import Welcome from '@/components/Welcome';

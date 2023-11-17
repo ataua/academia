@@ -4,7 +4,7 @@ import { NewUserSchema } from '@/schemas/models.zod';
 import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
-import { useToaster } from "@/context/ToasterContext";
+import { useToaster } from "@/context/toasterctx";
 
 interface IError {
     name?: string[];
@@ -19,31 +19,30 @@ interface IError {
 const NewUser = () => {
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ username, setUsername ] = useState( '' )
-    const formRef1 = useRef<HTMLFormElement>()
-    const formRef2 = useRef<HTMLFormElement>()
+    const imageForm = useRef<HTMLFormElement | null>( null )
+    const userForm = useRef<HTMLFormElement | null>( null )
     const { setToast } = useToaster()
 
     const handleChangeUserName = ( e: React.ChangeEvent<HTMLInputElement> ) => {
         e.preventDefault
         setUsername( e.target.value.trim() )
     }
-    // prevent this code to run
     const createImage = async () => {
-        if ( formRef1!.current ) {
-            const formData = new FormData( formRef1.current )
-            formData.append( 'name', 'Imagem do perfil' )
-            const imageData = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/images`, {
-                method: 'POST',
-                body: formData
-            } )
-            const imageId = await imageData.json()
-            return imageId
-        }
+        if ( !imageForm.current ) return null
+        const formData = new FormData( imageForm.current )
+        formData.append( 'name', 'Imagem do perfil' )
+        const imageData = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/images`, {
+            method: 'POST',
+            body: formData
+        } )
+        const imageId = await imageData.json()
+        return imageId
     }
 
     const handleSubmit = async () => {
         try {
-            const formData = new FormData( formRef2.current )
+            if ( !userForm.current ) return
+            const formData = new FormData( userForm.current )
             const userInfo = Object.fromEntries( formData )
             const validation = NewUserSchema.safeParse( userInfo )
             if ( validation.success ) {
@@ -92,9 +91,7 @@ const NewUser = () => {
             <h1>Novo usuário</h1>
 
             <form
-                ref={ formRef1 }
-                onchange=''
-                onsubmit=''
+                ref={ imageForm }
                 className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
             >
                 <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
@@ -114,9 +111,7 @@ const NewUser = () => {
             </form>
 
             <form
-                ref={ formRef2 }
-                onchange=''
-                onsubmit=''
+                ref={ userForm }
                 className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
             >
                 <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
