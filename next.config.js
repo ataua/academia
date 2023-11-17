@@ -38,12 +38,13 @@ const nextConfig = {
                     / https: \/\/agendamento.*\.vercel\.app/.test(origin)
                     || origin === 'https://agendamento.casadeelo.com.br'
                 ) {
-                    return ([
+                    return [
                         { key: 'Access-Control-Allow-Origin', value: [ origin ] },
                         { key: 'Access-Control-Allow-Methods', value: 'GET,PUT,POST,DELETE,PATCH,OPTIONS' },
                         { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
-                    ])
+                    ]
                 }
+                return []
             },
         } ]
     },
