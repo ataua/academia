@@ -52,7 +52,7 @@
         "formats": [
             "image/webp",
             "image/png",
-            "image/jpg"
+            "image/jpeg"
         ],
         "dangerouslyAllowSVG": false,
         "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;",
