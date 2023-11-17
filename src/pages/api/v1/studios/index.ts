@@ -15,10 +15,7 @@ const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return res.status( 405 ).json( { message: 'Method not allowed' } );
         }
     } catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error.message )
-        }
-        return res.status( 500 ).json( error )
+        return res.status( error.code ?? 500 ).json( error.message )
     }
 }
 

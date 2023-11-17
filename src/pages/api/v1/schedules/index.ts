@@ -13,10 +13,7 @@ const schedulesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 throw new Err( 405, 'Method not allowed' )
         }
     } catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error.message )
-        }
-        return res.status( 500 ).json( error )
+        return res.status( error.code ?? 500 ).json( error.message )
     }
 }
 
