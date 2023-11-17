@@ -1,5 +1,5 @@
 import Err from '@/lib/err';
-import { getUserByEmail, getUserByEmailAndPassword } from '@/repositories/UserRepository';
+import { getUserByEmailAndPasswordService, getUserByEmailService } from '@/services/UserService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -9,9 +9,9 @@ const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
             const { email, password } = req.body;
             let user
             if ( password ) {
-                user = await getUserByEmailAndPassword( email, password );
+                user = await getUserByEmailAndPasswordService( email, password );
             } else {
-                user = await getUserByEmail( email );
+                user = await getUserByEmailService( email );
             }
             if ( !!user ) {
                 return res.status( 200 ).json( user );
