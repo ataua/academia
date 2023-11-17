@@ -29,27 +29,35 @@ const nextConfig = {
             },
         ],
     },
-    headers: async () => {
-        return [ {
-            source: '/api/:path*',
-            headers: (req) => {
-                const origin = req.headers.origin
-                const allowedOrigins = [
-                    'https://agendamento.casadeelo.com.br',
-                    'https://agendamento.*.vercel.app',
-                ];
-                if (allowedOrigins.some((allowedOrigin) =>
-                    new RegExp(allowedOrigin).test(origin)
-                )) {
-                    return [
-                        { key: 'Access-Control-Allow-Origin', value: [ origin ] },
-                        { key: 'Access-Control-Allow-Methods', value: 'GET,PUT,POST,DELETE,PATCH,OPTIONS' },
-                        { key: 'Access-Control-Allow-Headers', value: 'Content-Type, Authorization' },
-                    ]
-                }
-                return []
-            },
-        } ]
+    async headers (r) {
+        console.log(r)
+        return [
+            {
+                source: '/api/:path*',
+                headers: [
+                    {
+                        key: 'X-Content-Type-Options',
+                        value: 'nosniff'
+                    },
+                    {
+                        key: 'X-Frame-Options',
+                        value: 'SAMEORIGIN'
+                    },
+                    // {
+                    //     key: 'Access-Control-Allow-Origin',
+                    //     value: [ origin ]
+                    // },
+                    {
+                        key: 'Access-Control-Allow-Methods',
+                        value: 'GET,PUT,POST,DELETE'
+                    },
+                    {
+                        key: 'Access-Control-Allow-Headers',
+                        value: 'Content-Type, Authorization'
+                    },
+                ]
+            }
+        ]
     },
 }
 
