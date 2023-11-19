@@ -43,10 +43,10 @@ const nextConfig = {
                         key: 'X-Frame-Options',
                         value: 'SAMEORIGIN'
                     },
-                    // {
-                    //     key: 'Access-Control-Allow-Origin',
-                    //     value: [ origin ]
-                    // },
+                    {
+                        key: 'Access-Control-Allow-Origin',
+                        value: '*'
+                    },
                     {
                         key: 'Access-Control-Allow-Methods',
                         value: 'GET,PUT,POST,DELETE'
