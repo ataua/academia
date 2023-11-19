@@ -14,6 +14,10 @@ const RoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
             case 'DELETE':
                 return await deleteRoomRoute( req, res )
 
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET, PATCH, DELETE' )
+                return res.status( 204 ).end()
+
             default:
                 return res.status( 405 ).json( { message: 'Method not allowed' } );
         }

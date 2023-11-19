@@ -33,8 +33,8 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
 
         return res.status( 200 ).json( { message: "Database (re)created" } )
 
-    } catch ( error ) {
-        return res.status( 500 ).json( error )
+    } catch ( error: any) {
+        return res.status( error.code ?? 500 ).json( error.message )
     }
 }
 

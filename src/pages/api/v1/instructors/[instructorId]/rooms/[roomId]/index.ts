@@ -7,8 +7,14 @@ export const InstructorRoomRoute = async ( req: NextApiRequest, res: NextApiResp
         switch ( req.method ) {
             case "POST":
                 return await createInstructorRoomRoute( req, res )
+
             case 'DELETE':
                 return await deleteInstructorRoomRoute( req, res )
+
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'POST, DELETE' )
+                return res.status( 204 ).end()
+
             default:
                 throw new Err( 405, "Method not allowed" )
         }

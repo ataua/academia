@@ -5,16 +5,22 @@ import { NextApiRequest, NextApiResponse } from "next";
 const RoomInstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
+
             case "POST":
                 return await createInstructorRoomRoute( req, res )
+
             case 'DELETE':
                 return await deleteInstructorRoomRoute( req, res )
+
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'DELETE, POST' )
+                return res.status( 204 ).end()
+
             default:
                 throw new Err( 405, "Method not allowed" )
         }
     } catch ( error: any ) {
-        if ( error.code ) throw error;
-        else throw new Err( 500, error.message )
+        throw new Err( error.code ?? 500, error.message )
     }
 }
 export default RoomInstructorRoute

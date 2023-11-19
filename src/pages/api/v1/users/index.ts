@@ -2,12 +2,6 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import Err from '@/lib/err'
 import { createUserRoute, getUsersRoute } from '@/routes/userRoute'
 
-// export const config = {
-//     api: {
-//         bodyParser: true
-//     }
-// }
-
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
@@ -16,6 +10,10 @@ const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
 
             case 'POST':
                 return await createUserRoute( req, res )
+
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET, POST' )
+                return res.status( 204 ).end()
 
             default:
                 throw new Err( 405, 'Method not allowed' )

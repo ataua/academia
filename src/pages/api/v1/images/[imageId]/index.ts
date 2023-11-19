@@ -14,6 +14,10 @@ const imageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
             case 'PATCH':
                 return await updateImageRoute( req, res )
 
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET, PATCH, DELETE' )
+                return res.status( 204 ).end()
+
             default:
                 throw new Err( 405, 'Method not allowed' )
         }

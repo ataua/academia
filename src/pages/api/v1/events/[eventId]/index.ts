@@ -9,10 +9,17 @@ const EventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         switch ( req.method ) {
             case 'GET':
                 return await getEventByIdRoute( req, res )
+
             case 'PATCH':
                 return await updateEventRoute( req, res )
+
             case 'DELETE':
                 return await deleteEventRoute( req, res )
+
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET, PATCH, DELETE' )
+                return res.status( 204 ).end()
+
             default:
                 throw new Err( 405, 'Method not allowed' )
         }
