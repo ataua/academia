@@ -35,11 +35,11 @@
             "@public/*": [
                 "./public/*"
             ],
-            "@components/": [
-                "src/(components)"
+            "@components/*": [
+                "./src/(components)/*"
             ],
-            "@api/": [
-                "./src/pages/api/v1"
+            "@api/*": [
+                "./src/pages/api/v1/*"
             ]
         }
     },
