@@ -1,5 +1,5 @@
 ### Update DB
-GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updataeDb
+GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updateDb
 
 ## ! ! ! ! ! ! ! ##
 ##  D A N G E R  ##
