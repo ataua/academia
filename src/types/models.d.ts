@@ -14,7 +14,7 @@ export interface IUser {
     email: string;
     whatsapp?: string;
     password?: string;
-    role?: 'user' | 'admin' | 'instructor';
+    role?: 'user' | 'admin' | 'instructor' | '';
     description?: string;
     createdAt?: Date;
     updatedAt?: Date;

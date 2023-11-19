@@ -6,7 +6,7 @@ import { RiAdminFill } from 'react-icons/ri'
 import { MdOutlineSelfImprovement } from 'react-icons/md'
 import { FaCalendarDay, FaCalendarPlus, FaCalendarCheck, FaCircleUser, FaHouseUser, FaHouseCircleCheck, FaUserGear } from 'react-icons/fa6'
 
-const User = ( { user = { name: '', email: '', role: 'user' } as IUser } ) => {
+const User = ( { user = { name: '', email: '', role: '' } as IUser } ) => {
 
     return <>
         <h1>Olá, { user.name.charAt( 0 ).toUpperCase() + user.name.slice( 1 ) }.</h1>

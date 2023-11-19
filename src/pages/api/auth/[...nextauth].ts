@@ -84,14 +84,14 @@ export const authOptions: NextAuthOptions = {
     callbacks: {
         jwt: ( { token, user } ) => {
             if ( user ) {
-                token.role = user.role || 'user'
+                token.role = user.role
             }
             return token
         },
         session: ( { session, token } ) => {
             session.user.role = token.role;
             if ( session?.user ) {
-                session.user.role = token.role || 'user'
+                session.user.role = token.role
             }
             return session
         }
