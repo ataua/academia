@@ -36,7 +36,7 @@
                 "./public/*"
             ],
             "@components/": [
-                "./src/components/"
+                "src/(components)"
             ],
             "@api/": [
                 "./src/pages/api/v1"

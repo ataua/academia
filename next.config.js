@@ -29,8 +29,7 @@ const nextConfig = {
             },
         ],
     },
-    async headers (r) {
-        console.log(r)
+    async headers () {
         return [
             {
                 source: '/api/:path*',

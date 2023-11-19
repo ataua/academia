@@ -1,5 +1,5 @@
-import UserForm from "@/components/UserForm";
-import { useUser } from "@/context/userctx";
+import UserForm from "@/(components)/UserForm";
+import { useUser } from "@/(context)/userctx";
 import { NewUserSchema } from "@/schemas/models.zod";
 import { useSession } from "next-auth/react";
 import { useState } from 'react';

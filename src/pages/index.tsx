@@ -1,10 +1,10 @@
-import Loading from '../components/Loading';
+import Loading from '../(components)/Loading';
 
-import { useUser } from '@/context/userctx';
+import { useUser } from '@/(context)/userctx';
 import { Suspense } from 'react';
 
-import Welcome from '@/components/Welcome';
-import User from '@/components/User';
+import Welcome from '@/(components)/Welcome';
+import User from '@/(components)/User';
 
 const Home = () => {
     const { user } = useUser()

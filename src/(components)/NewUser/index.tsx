@@ -4,7 +4,7 @@ import { NewUserSchema } from '@/schemas/models.zod';
 import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
-import { useToaster } from "@/context/toasterctx";
+import { useToaster } from "@/(context)/toasterctx";
 
 interface IError {
     name?: string[];
@@ -52,7 +52,6 @@ const NewUser = () => {
                 if ( imageId ) {
                     userInfo.imageId = imageId
                 }
-                console.log( userInfo )
                 const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
                     method: 'POST',
                     headers: { "Content-Type": "application/json; charset=UTF-8" },

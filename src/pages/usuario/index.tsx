@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
-import Loading from "@/components/Loading"
+import Loading from "@/(components)/Loading"
 
 const User = ( () => {
     const router = useRouter()

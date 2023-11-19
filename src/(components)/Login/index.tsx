@@ -5,8 +5,8 @@ import { LoginSchema } from "@/schemas/models.zod"
 import { ZodFormattedError } from "zod"
 
 import { IUser } from "@/types/models"
-import { defaultUser, useUser } from "@/context/userctx"
-import { useToaster } from "@/context/toasterctx"
+import { defaultUser, useUser } from "@/(context)/userctx"
+import { useToaster } from "@/(context)/toasterctx"
 
 const Login = () => {
     const { setUser } = useUser()

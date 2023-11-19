@@ -1,4 +1,4 @@
-import { useUser } from "@/context/userctx"
+import { useUser } from "@/(context)/userctx"
 import Link from "next/link"
 
 const Unauthorized = () => {

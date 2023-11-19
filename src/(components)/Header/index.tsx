@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { signOut } from 'next-auth/react'
 import { ImExit } from 'react-icons/im'
 import { Button } from '@blueprintjs/core';
-import { useUser } from '@/context/userctx';
+import { useUser } from '@/(context)/userctx';
 
 const Header = () => {
     const { user } = useUser()
