@@ -1,4 +1,4 @@
-import { deleteInstructorRoute, getInstructorByIdRoute, updateInstructorRoute } from '@/routes/InstructorRoute';
+import { deleteInstructorRoute, getInstructorByIdRoute, updateInstructorRoute } from '@/(routes)/InstructorRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const InstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

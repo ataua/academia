@@ -1,7 +1,7 @@
 import { useSession } from 'next-auth/react';
 import { Suspense } from 'react';
 import useSWR from 'swr';
-import Loading from '../Loading';
+import Loading from '@/(components)/Loading';
 
 const Calendar = () => {
     const { data: session } = useSession();

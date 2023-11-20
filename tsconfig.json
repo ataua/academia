@@ -20,7 +20,7 @@
         "jsx": "preserve",
         "incremental": true,
         "typeRoots": [
-            "./src/types",
+            "src/(types)",
             "./node_modules/@types"
         ],
         "plugins": [
@@ -59,6 +59,8 @@
         ".git",
         ".vscode",
         ".next",
-        "coverage"
+        "coverage",
+        "db-data",
+        "requests"
     ]
 }

@@ -1,6 +1,6 @@
 import { signIn } from "next-auth/react"
 import { useEffect, useRef, useState } from "react"
-import { NewUserSchema } from '@/schemas/models.zod';
+import { NewUserSchema } from '@/(schemas)/models.zod';
 import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';

@@ -1,4 +1,4 @@
-import { createRoomRoute, getRoomsRoute } from '@/routes/RoomRoute';
+import { createRoomRoute, getRoomsRoute } from '@/(routes)/RoomRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const RoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

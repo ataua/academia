@@ -1,4 +1,4 @@
-import { deleteStudioRoute, getStudioByIdRoute, updateStudioRoute } from '@/routes/StudioRoute';
+import { deleteStudioRoute, getStudioByIdRoute, updateStudioRoute } from '@/(routes)/StudioRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const StudioIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

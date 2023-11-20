@@ -1,7 +1,7 @@
 'use client'
 import { useState } from "react"
 import { signIn } from "next-auth/react"
-import { LoginSchema } from "@/schemas/models.zod"
+import { LoginSchema } from "@/(schemas)/models.zod"
 import { ZodFormattedError } from "zod"
 
 import { useUser } from "@/(context)/userctx"

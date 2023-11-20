@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import Err from '@/lib/err'
-import { createUserRoute, getUsersRoute } from '@/routes/userRoute'
+import { createUserRoute, getUsersRoute } from '@/(routes)/userRoute'
 
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {

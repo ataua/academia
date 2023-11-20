@@ -1,13 +1,13 @@
-import '../styles/globals.css'
+import '@/styles/globals.css'
 
 import { SessionProvider, useSession } from "next-auth/react";
 import { AppProps } from "next/app";
 
-import UserContext from '../(context)/UserContext';
+import UserContext from '@/(context)/UserContext';
 import ToasterContext from '@/(context)/ToasterContext';
 
 import Head from 'next/head';
-import Header from "../(components)/Header";
+import Header from "@/(components)/Header";
 import Footer from '@/(components)/Footer';
 
 const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {

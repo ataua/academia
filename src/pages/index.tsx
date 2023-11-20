@@ -1,4 +1,4 @@
-import Loading from '../(components)/Loading';
+import Loading from '@/(components)/Loading';
 
 import { useUser } from '@/(context)/userctx';
 import { Suspense } from 'react';

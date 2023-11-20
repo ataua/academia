@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { deleteImageRoute, getImageRoute, updateImageRoute } from "@/routes/ImageRoute";
+import { deleteImageRoute, getImageRoute, updateImageRoute } from "@/(routes)/ImageRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const imageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

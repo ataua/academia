@@ -1,5 +1,5 @@
 import { useUser } from '@/(context)/userctx';
-import { IUser } from '@/types/models'
+import { IUser } from '@/(types)/models'
 import {
     Button,
     Card,

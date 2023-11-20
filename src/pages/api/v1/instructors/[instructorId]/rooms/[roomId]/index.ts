@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { createInstructorRoomRoute, deleteInstructorRoomRoute } from "@/routes/InstructorRoomRoute";
+import { createInstructorRoomRoute, deleteInstructorRoomRoute } from "@/(routes)/InstructorRoomRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 export const InstructorRoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

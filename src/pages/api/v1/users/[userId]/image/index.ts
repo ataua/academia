@@ -1,6 +1,6 @@
 
 import Err from '@/lib/err';
-import { getUserImageRoute } from '@/routes/userRoute';
+import { getUserImageRoute } from '@/(routes)/userRoute';
 import { NextApiRequest } from 'next';
 import { NextApiResponse } from 'next';
 
@@ -10,10 +10,10 @@ const userImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
             case 'GET':
                 return await getUserImageRoute( req, res )
 
-                case 'OPTIONS':
-                    res.setHeader( 'Allow', 'GET' )
-                    return res.status( 204 ).end()
-                    
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET' )
+                return res.status( 204 ).end()
+
             default:
                 throw new Err( 405, 'Method not allowed.' )
         }

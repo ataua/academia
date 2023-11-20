@@ -1,12 +1,12 @@
-import { AttendeeModel } from "@/models/AttendeeModel";
-import { EventModel } from "@/models/EventModel";
-import { InstructorModel } from "@/models/InstructorModel";
-import { InstructorRoomModel } from "@/models/InstructorRoomModel";
-import { RoomModel } from "@/models/RoomModel";
-import { ScheduleModel } from "@/models/ScheduleModel";
-import { StudioModel } from "@/models/StudioModel";
-import { UserModel } from "@/models/UserModel";
-import { ImageModel } from "@/models/ImageModel";
+import { AttendeeModel } from "@/(db)/models/AttendeeModel";
+import { EventModel } from "@/(db)/models/EventModel";
+import { InstructorModel } from "@/(db)/models/InstructorModel";
+import { InstructorRoomModel } from "@/(db)/models/InstructorRoomModel";
+import { RoomModel } from "@/(db)/models/RoomModel";
+import { ScheduleModel } from "@/(db)/models/ScheduleModel";
+import { StudioModel } from "@/(db)/models/StudioModel";
+import { UserModel } from "@/(db)/models/UserModel";
+import { ImageModel } from "@/(db)/models/ImageModel";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -33,7 +33,7 @@ const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
 
         return res.status( 200 ).json( { message: "Database (re)created" } )
 
-    } catch ( error: any) {
+    } catch ( error: any ) {
         return res.status( error.code ?? 500 ).json( error.message )
     }
 }

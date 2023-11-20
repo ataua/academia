@@ -7,8 +7,8 @@ import {
     deleteUser,
     updateUser,
     getUserImage
-} from "../repositories/UserRepository";
-import { IUser } from "../types/models";
+} from "@/(repositories)/UserRepository";
+import { IUser } from "@/(types)/models";
 import { comparePassword, hashPassword } from "@/lib/hash";
 import Err from "@/lib/err";
 

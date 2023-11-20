@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { createEventRoute, getEventsRoute } from "@/routes/EventRoute";
+import { createEventRoute, getEventsRoute } from "@/(routes)/EventRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

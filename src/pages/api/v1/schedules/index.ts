@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { createScheduleRoute, getSchedulesRoute } from "@/routes/ScheduleRoute";
+import { createScheduleRoute, getSchedulesRoute } from "@/(routes)/ScheduleRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const schedulesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

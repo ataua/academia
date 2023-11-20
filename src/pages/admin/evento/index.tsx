@@ -1,4 +1,4 @@
-import { IEvent } from "@/types/models"
+import { IEvent } from "@/(types)/models"
 import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
 import { FormEvent, useState } from "react"

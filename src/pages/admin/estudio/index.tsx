@@ -1,4 +1,4 @@
-import { IStudio } from "@/types/models"
+import { IStudio } from "@/(types)/models"
 import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
 import { FormEvent } from "react"

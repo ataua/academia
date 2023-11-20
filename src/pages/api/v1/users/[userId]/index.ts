@@ -3,7 +3,7 @@ import {
     getUserRoute,
     deleteUserRoute,
     updateUserRoute
-} from '@/routes/userRoute'
+} from '@/(routes)/userRoute'
 import Err from '@/lib/err'
 
 const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

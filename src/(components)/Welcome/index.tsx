@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import Login from '../Login';
-import NewUser from '../NewUser';
+import Login from '@/(components)/Login';
+import NewUser from '@/(components)/NewUser';
 
 const Welcome = () => {
     const [ option, setOption ] = useState<string>( '' )

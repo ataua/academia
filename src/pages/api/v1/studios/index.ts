@@ -1,4 +1,4 @@
-import { createStudioRoute, getStudiosRoute } from '@/routes/StudioRoute';
+import { createStudioRoute, getStudiosRoute } from '@/(routes)/StudioRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

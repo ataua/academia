@@ -1,4 +1,4 @@
-import { IUser } from "@/types/models"
+import { IUser } from "@/(types)/models"
 import { Card, CardList, Menu, MenuItem, Section, SectionCard } from "@blueprintjs/core"
 import Link from "next/link"
 import { PiStudentFill } from 'react-icons/pi'

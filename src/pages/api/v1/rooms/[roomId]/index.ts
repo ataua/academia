@@ -1,5 +1,5 @@
-import { deleteRoomRoute, getRoomByIdRoute, updateRoomRoute } from '@/routes/RoomRoute';
-import { deleteRoomService, getRoomByIdService, updateRoomService } from '@/services/RoomService';
+import { deleteRoomRoute, getRoomByIdRoute, updateRoomRoute } from '@/(routes)/RoomRoute';
+import { deleteRoomService, getRoomByIdService, updateRoomService } from '@/(services)/RoomService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const RoomRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

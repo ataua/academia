@@ -3,7 +3,7 @@ import {
     deleteScheduleRoute,
     getSchedulesRoute,
     updateScheduleRoute
-} from "@/routes/ScheduleRoute";
+} from "@/(routes)/ScheduleRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const scheduleRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

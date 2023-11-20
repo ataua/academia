@@ -2,7 +2,7 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 // import GoogleProvider from "next-auth/providers/google";
 // import EmailProvider from 'next-auth/providers/email'
-import { IUser } from "@/types/models";
+import { IUser } from "@/(types)/models";
 
 interface IFullUser extends IUser {
     id: string;

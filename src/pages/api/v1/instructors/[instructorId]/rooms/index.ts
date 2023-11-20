@@ -1,5 +1,5 @@
 import Err from "@/lib/err"
-import { getRoomsByInstructorRoute } from "@/routes/InstructorRoomRoute"
+import { getRoomsByInstructorRoute } from "@/(routes)/InstructorRoomRoute"
 import { NextApiRequest, NextApiResponse } from "next"
 
 const InstructorRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, createContext, useContext } from 'react';
-import { IUser } from '@/types/models';
+import { IUser } from '@/(types)/models';
 
 export const defaultUser: IUser = {
     name: '',

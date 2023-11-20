@@ -1,4 +1,4 @@
-import { IUser } from '@/types/models';
+import { IUser } from '@/(types)/models';
 import { useRef, useState } from 'react';
 import InputMask from 'react-input-mask'
 import { ZodFormattedError } from 'zod';

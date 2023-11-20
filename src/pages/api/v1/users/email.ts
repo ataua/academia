@@ -1,5 +1,5 @@
 import Err from '@/lib/err';
-import { getUserByEmailAndPasswordService, getUserByEmailService } from '@/services/UserService';
+import { getUserByEmailAndPasswordService, getUserByEmailService } from '@/(services)/UserService';
 import { NextApiRequest, NextApiResponse } from 'next';
 
 const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
