@@ -8,3 +8,24 @@ GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updateDb
 ### DROP and RECREATE DB
 
 GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/createDb
+
+
+
+
+
+### Teste next auth
+
+POST https://agendamento-delta.vercel.app/api/auth/callback/credentials
+Content-Type: application/json
+
+{
+    "email": "user@one.com",
+    "password": "Aa12!@",
+    "redirect": false,
+    "csrfToken": "0615cb37b90be6f5ef2f48f42dbd8e0958994aabb3fb6d3a535fb27529d62498",
+    "callbackUrl": "https://agendamento-delta.vercel.app",
+    "json": true
+}
+
+###
+OPTIONS https://agendamento-delta.vercel.app/api/auth/callback/credentials?%2F=

@@ -12,7 +12,7 @@ interface IFullUser extends IUser {
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider( {
-            id: "credentials",
+            id: "credentials-login",
             name: "e-mail and password:",
             credentials: {
                 email: {
