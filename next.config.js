@@ -51,7 +51,7 @@ const nextConfig = {
                     },
                     {
                         key: 'Content-Security-Policy',
-                        value: `default-src 'self' ${ process.env.NEXTAUTH_URL } https://*.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://fonts.googleapis.com; script-src 'self' 'unsafe-eval' 'unsafe-inline' ${ process.env.NEXTAUTH_URL };`,
+                        value: `default-src 'self' ${ process.env.NEXTAUTH_URL } https://*.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://*vercel.app https://vercel.live https://vitals.vercel*; style-src 'self' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://fonts.googleapis.com; script-src 'self' 'unsafe-eval' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://*vercel.app https://vercel.live https://vitals.vercel*;`,
                     },
                 ],
             },
