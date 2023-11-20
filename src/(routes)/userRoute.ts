@@ -12,6 +12,7 @@ import {
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
 import Err from '@/lib/err';
+import checkRole from '@/(middlewares)/checkRole';
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -64,6 +65,7 @@ export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiRespon
 }
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
+        checkRole( 'admin', req, res )
         const users = await getUsersService()
         return res.status( 200 ).json( users )
     } catch ( error: any ) {

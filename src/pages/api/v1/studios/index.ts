@@ -1,3 +1,4 @@
+import checkRole from '@/(middlewares)/checkRole';
 import { createStudioRoute, getStudiosRoute } from '@/(routes)/StudioRoute';
 import { NextApiRequest, NextApiResponse } from 'next';
 
@@ -6,10 +7,12 @@ const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         switch ( req.method ) {
 
             case 'GET':
-                return await getStudiosRoute( req, res )
+                const r = await checkRole( 'user', req, res )
+                return await getStudiosRoute( req, r )
 
             case 'POST':
-                return await createStudioRoute( req, res )
+                const r = await checkRole( 'admin', req, res )
+                return await createStudioRoute( req, r )
 
             case 'OPTIONS':
                 res.setHeader( 'Allow', 'GET, POST' )
