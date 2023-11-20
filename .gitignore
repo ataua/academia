@@ -25,7 +25,10 @@ yarn-error.log*
 .flaskenv*
 !.env.vault
 
-# vercel
+# docker
+/db-data
+
+#vercel
 .vercel
 
 # typescript
