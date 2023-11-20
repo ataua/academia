@@ -8,13 +8,11 @@ const Loading = ({size = 320, className = ''})=>{
             <Image
                 src={Chakra}
                 alt="Loading..."
-                objectFit="cover"
-                objectPosition="center"
                 quality={100}
                 width={size}
                 height={size}
                 priority
-                className={`animate-[spin_2s_linear_infinite] ${className}`}
+                className={`object-cover animate-[spin_2s_linear_infinite] ${className}`}
             />
     )
 }
