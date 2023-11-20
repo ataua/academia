@@ -19,7 +19,7 @@ const Login = () => {
         if ( validation.success ) {
             setErrors( undefined )
             try {
-                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false }, '/' );
+                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, callbackUrl: '/' } );
 
                 if ( res?.error ) {
                     setToast( {
