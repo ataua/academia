@@ -18,7 +18,7 @@ export const authOptions: NextAuthOptions = {
                 email: {
                     label: "Email",
                     type: "email",
-                    placeholder: "Email: exemplo@exemplo.com",
+                    placeholder: "exemplo@email.com",
                     autocomplete: "email",
                 },
                 password: {
@@ -31,8 +31,11 @@ export const authOptions: NextAuthOptions = {
 
             authorize: async ( credentials, req ) => {
                 try {
-                    if ( !credentials?.email || !credentials?.password ) return null;
-
+                    if ( !credentials?.email || !credentials?.password ) {
+                        console.log( 'no credentials' )
+                        return null
+                    };
+                    console.log( 'credentials', credentials )
                     const data = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -42,6 +45,7 @@ export const authOptions: NextAuthOptions = {
                         } )
                     } );
                     const userData: IFullUser = await data.json()
+                    console.log( 'userData', userData )
                     if ( userData.id ) {
                         const user: User = {
                             id: userData.id,
@@ -49,11 +53,12 @@ export const authOptions: NextAuthOptions = {
                             email: userData.email,
                             role: userData.role
                         }
+                        console.log( 'user', user )
                         return user
                     }
                     return null
                 } catch ( error ) {
-                    console.log( error )
+                    console.log( 'error', error )
                     return null;
                 }
             }
@@ -83,6 +88,7 @@ export const authOptions: NextAuthOptions = {
     ],
     callbacks: {
         jwt: ( { token, user } ) => {
+            console.log( 'jwt', user, token )
             if ( user ) {
                 token.role = user.role
             }
@@ -97,13 +103,13 @@ export const authOptions: NextAuthOptions = {
         }
     },
     secret: process.env.NEXTAUTH_SECRET,
+    jwt: {
+        secret: process.env.NEXTAUTH_SECRET,
+    },
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
-    },
-    jwt: {
-        secret: process.env.NEXTAUTH_SECRET,
     },
 }
 
