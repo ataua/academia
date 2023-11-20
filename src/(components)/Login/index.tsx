@@ -19,9 +19,10 @@ const Login = () => {
         if ( validation.success ) {
             setErrors( undefined )
             try {
-                const res = await signIn( 'credentials', { email: data.email, password: data.password, redirect: false, callbackUrl: '/' } );
+                const res = await signIn( 'credentials-login', { email: data.email, password: data.password, redirect: false }, '/' );
 
                 if ( res?.error ) {
+                    console.log( data, res )
                     setToast( {
                         message: 'Usuário não encontrado ou senha incorreta.',
                         intent: 'danger',
