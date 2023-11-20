@@ -4,15 +4,16 @@ import { NextApiRequest, NextApiResponse } from 'next';
 
 const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
+        let result
         switch ( req.method ) {
 
             case 'GET':
-                const r = await checkRole( 'user', req, res )
-                return await getStudiosRoute( req, r )
+                result = await checkRole( 'user', req, res )
+                return await getStudiosRoute( req, result )
 
             case 'POST':
-                const r = await checkRole( 'admin', req, res )
-                return await createStudioRoute( req, r )
+                result = await checkRole( 'admin', req, res )
+                return await createStudioRoute( req, result )
 
             case 'OPTIONS':
                 res.setHeader( 'Allow', 'GET, POST' )
