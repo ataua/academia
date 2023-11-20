@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials"
 // import GoogleProvider from "next-auth/providers/google";
 // import EmailProvider from 'next-auth/providers/email'
 import { IUser } from "@/(types)/models";
+import axios from 'axios';
 
 interface IFullUser extends IUser {
     id: string;
@@ -32,20 +33,28 @@ export const authOptions: NextAuthOptions = {
             authorize: async ( credentials, req ) => {
                 try {
                     if ( !credentials?.email || !credentials?.password ) {
-                        console.log( 'no credentials' )
                         return null
                     };
-                    console.log( 'credentials', credentials )
-                    const data = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json; charset=UTF-8" },
-                        body: JSON.stringify( {
-                            email: credentials?.email,
-                            password: credentials?.password
-                        } )
+
+                    const response = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+                        email: credentials?.email,
+                        password: credentials?.password
+                    }, {
+                        headers: { "Content-Type": "application/json; charset=UTF-8" }
                     } );
-                    const userData: IFullUser = await data.json()
-                    console.log( 'userData', userData )
+
+                    const userData: IFullUser = response.data;
+
+                    // const data = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+                    //     method: "POST",
+                    //     headers: { "Content-Type": "application/json; charset=UTF-8" },
+                    //     body: JSON.stringify( {
+                    //         email: credentials?.email,
+                    //         password: credentials?.password
+                    //     } )
+                    // } );
+                    // const userData: IFullUser = await data.json()
+
                     if ( userData.id ) {
                         const user: User = {
                             id: userData.id,
@@ -53,12 +62,10 @@ export const authOptions: NextAuthOptions = {
                             email: userData.email,
                             role: userData.role
                         }
-                        console.log( 'user', user )
                         return user
                     }
                     return null
                 } catch ( error ) {
-                    console.log( 'error', error )
                     return null;
                 }
             }
