@@ -35,7 +35,7 @@ const nextConfig = {
     async headers () {
         return [
             {
-                source: '/api/:path*',
+                source: '/:path*',
                 headers: [
                     {
                         key: 'X-Content-Type-Options',
@@ -49,8 +49,23 @@ const nextConfig = {
                         key: 'Access-Control-Allow-Origin',
                         value: '*'
                     },
-                ]
-            }
+                    {
+                        key: 'Content-Security-Policy',
+                        value: `
+                        default-src 'self' ${ process.env.NEXTAUTH_URL };
+                        img-src 'self' ${ process.env.NEXTAUTH_URL } https://*.googleusercontent.com;
+                        script-src 'self' 'unsafe-eval' ${ process.env.NEXTAUTH_URL };
+                        font-src 'self' ${ process.env.NEXTAUTH_URL }  https://fonts.googleapis.com  https://fonts.gstatic.com;
+                        style-src 'self' ${ process.env.NEXTAUTH_URL } https://fonts.googleapis.com;
+                        connect-src 'self' ${ process.env.NEXTAUTH_URL };
+                        base-uri 'self' ${ process.env.NEXTAUTH_URL };
+                        form-action 'self' ${ process.env.NEXTAUTH_URL };
+                        manifest-src 'self' ${ process.env.NEXTAUTH_URL };
+                        object-src 'self' ${ process.env.NEXTAUTH_URL };
+                        `,
+                    },
+                ],
+            },
         ]
     },
 }
