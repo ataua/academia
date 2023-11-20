@@ -1,3 +1,4 @@
+import WithAuth from "@/(components)/WithAuth";
 import { IStudio } from "@/(types)/models"
 import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
@@ -29,7 +30,7 @@ const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
     }
 
     return (
-        <>
+        <WithAuth role='admin'>
             <h1>Gerenciamento de Estúdios</h1>
 
             <Section title="Inserir Novo Estúdio" className='mb-4' collapsible>
@@ -134,7 +135,7 @@ const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
                     }
                 </SectionCard>
             </Section>
-        </>
+        </WithAuth>
     )
 }
 

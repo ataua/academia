@@ -1,3 +1,4 @@
+import WithAuth from "@/(components)/WithAuth";
 import { IEvent } from "@/(types)/models"
 import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
@@ -38,7 +39,7 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
     }
 
     return (
-        <>
+        <WithAuth role='admin'>
             <h1>Gerenciamento de Eventos</h1>
 
             <Section title="Criar Novo Evento" className='mb-4' collapsible>
@@ -196,7 +197,7 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
                     }
                 </SectionCard>
             </Section>
-        </>
+        </WithAuth>
     )
 }
 

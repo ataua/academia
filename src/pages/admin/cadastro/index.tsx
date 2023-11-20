@@ -1,3 +1,4 @@
+import WithAuth from '@/(components)/WithAuth';
 import { useUser } from '@/(context)/userctx';
 import { IUser } from '@/(types)/models'
 import {
@@ -68,7 +69,7 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
     }
 
     return (
-        <>
+        <WithAuth role='admin'>
             <h1>Gerenciamento de Cadastros</h1>
             <p>Olá, { user.name }</p>
 
@@ -116,10 +117,8 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
                     ) ) }
                 </SectionCard>
             </Section>
-        </>
+        </WithAuth>
     )
 }
-
-
 
 export default AdminProfile

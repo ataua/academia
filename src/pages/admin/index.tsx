@@ -1,21 +1,13 @@
-import Loading from "@/(components)/Loading"
+import WithAuth from "@/(components)/WithAuth"
 import { useSession } from "next-auth/react"
-import { redirect, useRouter } from "next/navigation"
-import { Suspense } from "react"
+import { useRouter } from "next/navigation"
 
 const Admin = () => {
-    const router = useRouter()
-    const { data: session } = useSession( {
-        required: true,
-        onUnauthenticated: () => router.push( '/unauthorized' )
-    } )
 
     return (
-        <Suspense fallback={ <Loading /> }>
-            { session && (
-                <h1>Admin</h1>
-            ) }
-        </Suspense>
+        <WithAuth role='admin'>
+            <h1>Admin</h1>
+        </WithAuth>
     )
 }
 

@@ -9,7 +9,15 @@ export default withAuth(
 
         const adminRoutes = req.nextUrl.pathname.includes( '/admin' )
         const instructorRoutes = req.nextUrl.pathname.includes( '/instructor' )
-        const openRoutes = [ '/images', '/unauthorized', ].some( route => req.nextUrl.pathname.startsWith( route ) ) || req.nextUrl.pathname === '/users' && ( req.method === 'POST' ) || req.method === 'OPTIONS'
+        const openRoutes = (
+            req.method === 'OPTIONS' ||
+            req.nextUrl.pathname === '/users' && ( req.method === 'POST' ) ||
+            [
+                '/images',
+                '/unauthorized',
+                '/api/auth'
+            ].some( route => req.nextUrl.pathname.startsWith( route ) )
+        )
 
         if (
             ( !isAdmin && adminRoutes ) ||

@@ -1,4 +1,5 @@
 import UserForm from "@/(components)/UserForm";
+import WithAuth from "@/(components)/WithAuth";
 import { useUser } from "@/(context)/userctx";
 import { NewUserSchema } from "@/(schemas)/models.zod";
 import { useSession } from "next-auth/react";
@@ -64,10 +65,10 @@ const Signin = () => {
     }
 
     return (
-        <>
+        <WithAuth role='user'>
             <h1>Cadastro</h1>
             <UserForm user={ user } handleSubmit={ user ? handleUpdateUser : handleCreateUser } />
-        </>
+        </WithAuth>
         // <form
         //     onSubmit={ user ? handleUpdateUser : handleCreateUser }
         //     className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
