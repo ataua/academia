@@ -28,7 +28,12 @@ const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', 
         }
     }, [ session, isAuthorized, router ] );
 
-    return status === 'loading' ? <Loading /> : isAuthorized && <Suspense fallback={ <Loading /> }>{ ...children }</Suspense>
+    return (
+        <Suspense fallback={ <Loading /> }>{
+            status === 'loading' && <Loading /> ||
+            isAuthorized && children
+        }</Suspense>
+    )
 };
 
 export default WithAuth;
