@@ -11,9 +11,12 @@
 # teste5@teste.com
 # testando123@teste.com
 
-### criar user
 # POST {{STAGING}}
 
+####
+OPTIONS  {{URL}}
+
+### criar user
 POST {{URL}}
 Content-Type: application/json
 

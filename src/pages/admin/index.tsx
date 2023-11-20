@@ -1,18 +1,21 @@
 import Loading from "@/(components)/Loading"
 import { useSession } from "next-auth/react"
-import { redirect } from "next/navigation"
+import { redirect, useRouter } from "next/navigation"
+import { Suspense } from "react"
 
 const Admin = () => {
+    const router = useRouter()
     const { data: session } = useSession( {
-        required: true, onUnauthenticated () {
-            redirect( '/' )
-        }
+        required: true,
+        onUnauthenticated: () => router.push( '/unauthorized' )
     } )
 
     return (
-        <>
-            <h1>Admin</h1>
-        </>
+        <Suspense fallback={ <Loading /> }>
+            { session && (
+                <h1>Admin</h1>
+            ) }
+        </Suspense>
     )
 }
 

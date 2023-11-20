@@ -4,12 +4,10 @@ import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/schemas/models.zod"
 import { ZodFormattedError } from "zod"
 
-import { IUser } from "@/types/models"
-import { defaultUser, useUser } from "@/(context)/userctx"
+import { useUser } from "@/(context)/userctx"
 import { useToaster } from "@/(context)/toasterctx"
 
 const Login = () => {
-    const { setUser } = useUser()
     const { setToast } = useToaster()
     const [ errors, setErrors ] = useState<ZodFormattedError<{ email: string; password?: string | undefined; }, string>>()
 
@@ -25,35 +23,15 @@ const Login = () => {
 
                 if ( res?.error ) {
                     setToast( {
-                        message: 'Usuário não encontrado ou senha incorreta. (Credentials Error)',
+                        message: 'Usuário não encontrado ou senha incorreta.',
                         intent: 'danger',
                         icon: 'warning-sign',
                     } );
-                } else {
-                    const response = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email`, {
-                        method: 'POST',
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify( { email: data.email, password: data.password } )
-                    } );
-
-                    const userData = await response.json();
-
-                    if ( userData.id ) {
-                        setUser( userData as unknown as IUser );
-                    } else {
-                        setUser( defaultUser )
-                        setToast( {
-                            message: 'Usuário não encontrado ou senha incorreta. (Fetch "email" error)',
-                            intent: 'danger',
-                            icon: 'warning-sign',
-                        } );
-                    }
                 }
             } catch ( error ) {
-                // Handle any errors that occurred during the async/await operations
                 console.error( error );
                 setToast( {
-                    message: 'Erro ao enviar dados. (Fetch error)',
+                    message: 'Erro ao enviar dados.',
                     intent: 'danger',
                     icon: 'warning-sign',
                 } );
