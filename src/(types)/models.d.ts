@@ -46,8 +46,9 @@ export interface IRoom {
 
 export interface IInstructor {
     id?: string;
-    studioId: number;
+    studioId?: number;
     canCreate: boolean;
+    deletedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
 }

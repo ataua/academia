@@ -14,14 +14,15 @@ export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
     },
     studioId: {
         type: INTEGER,
-        allowNull: false,
+        allowNull: true,
     },
     canCreate: {
         type: BOOLEAN,
         defaultValue: false,
     }
 }, {
-    timestamps: true
+    timestamps: true,
+    paranoid: true
 } )
 
 InstructorModel.belongsTo( UserModel, { foreignKey: 'id', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
