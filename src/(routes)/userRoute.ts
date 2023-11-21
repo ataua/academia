@@ -23,7 +23,7 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         return res.status( 500 ).json( { error: 'Could not create user' } )
 
     } catch ( error: any ) {
-        return res.status( 500 ).json( error.message )
+        return res.status( 500 ).json( error.message ?? error )
     }
 }
 
@@ -40,9 +40,9 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
         return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error: any ) {
         if ( error.code ) {
-            return res.status( error.code ).json( error.message )
+            return res.status( error.code ).json( error.message ?? error )
         }
-        return res.status( 500 ).json( error.message )
+        return res.status( 500 ).json( error.message ?? error )
     }
 }
 
@@ -60,7 +60,7 @@ export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiRespon
         }
         throw new Err( 404, 'Not Found' )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -69,7 +69,7 @@ export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse )
         const users = await getUsersService()
         return res.status( 200 ).json( users )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 
@@ -85,7 +85,7 @@ export const updateUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         }
         return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 
@@ -97,7 +97,7 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
             return res.status( 200 ).json( user )
         }
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 
@@ -110,7 +110,7 @@ export const getUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResp
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 
@@ -127,6 +127,6 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }

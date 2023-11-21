@@ -19,7 +19,7 @@ const RoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return res.status( 405 ).json( { message: 'Method not allowed' } );
         }
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message )
+        return res.status( error.code ?? 500 ).json( error.message ?? error )
     }
 }
 export default RoomsRoute;
