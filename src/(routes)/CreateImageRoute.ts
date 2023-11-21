@@ -3,8 +3,8 @@ import { createImageService } from "@/(services)/ImageService";
 import { NextApiRequest, NextApiResponse } from "next";
 import formidable, { Fields, Files } from 'formidable'
 
-export interface IFields extends Fields<"name"> { }
-export interface IFiles extends Files<"image"> { }
+export interface IFields extends Fields<'name' | 'width' | 'height'> { }
+export interface IFiles extends Files<'image'> { }
 
 export const config = {
     api: {

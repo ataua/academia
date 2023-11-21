@@ -7,15 +7,17 @@ import { IFields, IFiles } from "@/(routes)/CreateImageRoute";
 
 export const createImageService = async ( fields: IFields, files: IFiles ) => {
     try {
-        const [ name = 'Imagem.webp', img ] = [
+        const [ name = 'Imagem.webp', width, height, img ] = [
             fields?.name?.[ 0 ],
+            parseInt( fields?.width?.[ 0 ] ?? '120' ),
+            parseInt( fields?.height?.[ 0 ] ?? '120' ),
             files?.image?.[ 0 ]
         ]
         let data: Buffer | null = null
         if ( img ) {
             const fileBuffer = await fs.readFile( img.filepath );
             data = await sharp( fileBuffer )
-                .resize( { width: 120, height: 120, fit: 'outside' } )
+                .resize( { width, height, fit: 'outside' } )
                 .webp()
                 .toBuffer()
         }
