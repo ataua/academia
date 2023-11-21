@@ -28,7 +28,12 @@ const ToasterContext = ( { children }: { children: React.ReactNode } ) => {
                 className='recipe-toaster absolute'
                 position={ Position.BOTTOM }
             >
-                { toasts.map( toast => <Toast { ...toast } key={ toast.key } timeout={ 4500 } onDismiss={ () => setToasts( prev => prev.filter( t => t.key != toast.key ) ) } /> ) }
+                { toasts.map( toast => <Toast
+                    key={ toast.key }
+                    timeout={ 4500 }
+                    onDismiss={ () => setToasts( prev => prev.filter( t => t.key != toast.key ) ) }
+                    { ...toast }
+                /> ) }
             </OverlayToaster>
         </ToasterCtx.Provider>
     ) : null
