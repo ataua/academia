@@ -2,7 +2,7 @@ import { Model } from "sequelize";
 import { UserModel } from "@/(models)/UserModel";
 import { IUser } from '@/(types)/models';
 import Err from "@/lib/err";
-import { ImageModel } from "@/(db)/models/ImageModel";
+import { ImageModel } from "@/(models)/ImageModel";
 import { InstructorModel } from "@/(models)/InstructorModel";
 import { createInstructor, deleteInstructor, getInstructorById } from "./InstructorRepository";
 
