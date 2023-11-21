@@ -9,15 +9,19 @@ export interface IUser {
     id?: string;
     name: string;
     imageId?: number;
-    image?: string;
     lastName?: string;
     email: string;
     whatsapp?: string;
     password?: string;
-    role?: 'user' | 'admin' | 'instructor' | '';
+    role?: 'user' | 'admin' | 'instructor1' | 'instructor2' | 'gest';
     description?: string;
     createdAt?: Date;
     updatedAt?: Date;
+}
+
+export interface IFullUser extends IUser {
+    id: string;
+    role: 'user' | 'instructor1' | 'instructor2' | 'admin';
 }
 
 export interface IStudio {
@@ -47,7 +51,6 @@ export interface IRoom {
 export interface IInstructor {
     id?: string;
     studioId?: number;
-    canCreate: boolean;
     deletedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;

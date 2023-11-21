@@ -4,7 +4,7 @@ import { IUser } from '@/(types)/models';
 export const defaultUser: IUser = {
     name: '',
     email: '',
-    role: ''
+    role: 'gest'
 }
 
 export const UserCtx = createContext<{

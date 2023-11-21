@@ -37,13 +37,9 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: INTEGER,
             allowNull: true,
         },
-        image: { // para dados provenientes do google oauth
-            type: STRING,
-            allowNull: true,
-        },
         role: {
             type: ENUM,
-            values: [ 'admin', 'instructor', 'user' ],
+            values: [ 'user', 'instructor1', 'instructor2', 'admin' ],
             defaultValue: 'user',
         },
         description: {

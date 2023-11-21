@@ -1,6 +1,6 @@
 import WithAuth from '@/(components)/WithAuth';
 import { useUser } from '@/(context)/userctx';
-import { IUser } from '@/(types)/models'
+import { IFullUser, IUser } from '@/(types)/models'
 import {
     Button,
     Card,
@@ -15,12 +15,6 @@ import axios from 'axios';
 import type { GetServerSideProps } from 'next'
 import Image from 'next/image';
 import { useMemo, useState } from 'react'
-
-interface IFullUser extends IUser {
-    // Não é opcional ao recuperar os dados da API
-    id: string;
-    role: 'user' | 'admin' | 'instructor' | '';
-}
 
 export const getServerSideProps = ( async ( context ) => {
     const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
@@ -51,16 +45,16 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
             } )
             .filter( user => {
                 if ( filterOptions.isInstructor ) {
-                    return user.role == 'instructor'
+                    return user.role.startsWith( 'instructor' )
                 }
                 return user
             } )
         setFilteredUsers( filtered );
     }, [ users, filterOptions, inputValue ] );
 
-    const changeRole = ( id: string, role: 'user' | 'admin' | 'instructor' ) => {
-        axios.patch(
-            `${ process.env.NEXT_PUBLIC_API_URL }/users/${ id }`,
+    const changeRole = ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
+        axios.post(
+            `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
             { role }
         )
             .then( ( { data } ) => {
@@ -143,9 +137,15 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
                     </Button>
                     <Button intent='primary'
                         className='btn '
-                        disabled={ popupData.role === "instructor" }
-                        onClick={ () => changeRole( popupData.id, "instructor" ) }>
-                        Instructor
+                        disabled={ popupData.role === "instructor1" }
+                        onClick={ () => changeRole( popupData.id, "instructor1" ) }>
+                        Instrutor 1
+                    </Button>
+                    <Button intent='primary'
+                        className='btn '
+                        disabled={ popupData.role === "instructor2" }
+                        onClick={ () => changeRole( popupData.id, "instructor2" ) }>
+                        Instrutor 2
                     </Button>
                     <Button intent='primary'
                         className='btn '

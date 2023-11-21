@@ -26,11 +26,8 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
         } )
         if ( user ) {
             const instructor = await getInstructorById( id )
-            if ( userData.role == 'instructor' ) {
-                const instructor = await createInstructor( {
-                    id,
-                    canCreate: false
-                } )
+            if ( userData.role?.startsWith( 'instructor' ) ) {
+                const instructor = await createInstructor( { id } )
             } else {
                 await deleteInstructor( id )
             }

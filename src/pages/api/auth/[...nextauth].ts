@@ -2,13 +2,8 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 // import GoogleProvider from "next-auth/providers/google";
 // import EmailProvider from 'next-auth/providers/email'
-import { IUser } from "@/(types)/models";
 import axios from 'axios';
-
-interface IFullUser extends IUser {
-    id: string;
-    role: 'user' | 'admin' | 'instructor';
-}
+import { IFullUser } from "@/(types)/models";
 
 export const authOptions: NextAuthOptions = {
     providers: [

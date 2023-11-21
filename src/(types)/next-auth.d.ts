@@ -5,16 +5,16 @@ declare module "next-auth" {
     /**
      * Returned by `useSession`, `getSession` and received as a prop on the `SessionProvider` React Context
      */
-    interface Session extends DefaultSession{
+    interface Session extends DefaultSession {
         user: {
             id: string;
-            role: string;
-        } & DefaultSession["user"]
+            role: 'user' | 'instructor1' | 'instructor2' | 'admin';
+        } & DefaultSession[ "user" ]
     }
 
     interface User extends DefaultUser {
         id: string;
-        role: string
+        role: 'user' | 'instructor1' | 'instructor2' | 'admin'
     }
 }
 
@@ -22,6 +22,6 @@ declare module "next-auth/jwt" {
     /** Returned by the `jwt` callback and `getToken`, when using JWT sessions */
     interface JWT extends DefaultJWT {
         id: string
-        role: string;
+        role: 'user' | 'instructor1' | 'instructor2' | 'admin';
     }
 }

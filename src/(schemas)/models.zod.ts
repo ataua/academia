@@ -48,7 +48,7 @@ export const UserSchema = z.object( {
         .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
-    role: z.union( [ z.literal( "user" ), z.literal( "admin" ), z.literal( "instructor" ) ] )
+    role: z.union( [ z.literal( "user" ), z.literal( "admin" ), z.literal( "instructor1" ), z.literal( "instructor2" ) ] )
         .default( 'user' ),
     description: z.string()
         .optional(),
@@ -192,9 +192,8 @@ export const InstructorSchema = z.object( {
     id: z.string()
         .uuid()
         .optional(),
-    studioId: z.number(),
-    canCreate: z.boolean()
-        .default( false ),
+    studioId: z.number()
+        .optional(),
     createdAt: z.date()
         .optional(),
     updatedAt: z.date()

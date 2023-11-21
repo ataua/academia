@@ -1,6 +1,7 @@
 import { useRouter } from 'next/router';
 import { Suspense, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { useToaster } from '@/(context)/toasterctx';
 import Loading from '../Loading';
 
 const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', children: JSX.Element[] | JSX.Element } ) => {
@@ -8,24 +9,33 @@ const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', 
         required: true,
         onUnauthenticated: () => router.push( '/unauthorized' )
     } );
+    const { setToast } = useToaster()
     const router = useRouter();
 
-    const isInstructor = ( session?.user.role === 'instructor' || session?.user.role === 'admin' )
-    const isLoggedIn = session?.user.role !== ''
+    const isAdmin = session?.user.role === 'admin'
+    const isInstructor = session?.user.role.startsWith( 'instructor' ) || isAdmin
+    const isLoggedIn = isInstructor || session?.user.role === 'user'
 
     const isAuthorized = (
-        role === 'admin' ||
+        ( role === 'admin' && isAdmin ) ||
         ( role === 'instructor' && isInstructor ) ||
         ( role === 'user' && isLoggedIn )
     )
 
+    console.log( isAdmin, isInstructor, isLoggedIn, session?.user.role )
+
     useEffect( () => {
         if ( !session ) {
+            setToast( {
+                message: 'Por favor, faça o login.',
+                intent: 'warning',
+                icon: 'warning-sign'
+            } )
             router.push( '/' );
         } else if ( !isAuthorized ) {
             router.push( '/unauthorized' );
         }
-    }, [ session, isAuthorized, router ] );
+    }, [ session, isAuthorized, router, setToast ] );
 
     return (
         <Suspense fallback={ <Loading /> }>{

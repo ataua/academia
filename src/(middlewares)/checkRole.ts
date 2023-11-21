@@ -4,19 +4,18 @@ import { getSession } from "next-auth/react";
 
 const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiRequest, res: NextApiResponse ) => {
     const session = await getSession( { req } )
-    let isAuthorized = false
 
-    const isAdmin = role === 'admin' && session?.user?.role === "admin";
-    const isInstructor = role === 'instructor' && ( session?.user?.role === "instructor" || session?.user?.role === "admin" )
-    const isUser = role === 'user' && !!session?.user?.role
-    if ( isAdmin || isInstructor || isUser ) isAuthorized = true
+    const isGest = !session || !session?.user.role
+    if ( isGest ) throw new Err( 401, "Unauthenticated" )
 
-    if ( !session ) throw new Err( 401, "Unauthenticated" )
+    const isUser = role === 'user' && !!session?.user.role
+    const isAdmin = role === 'admin' && session?.user.role === "admin";
+    const isInstructor = role === 'instructor' && ( session?.user.role === "instructor1" || session?.user.role === "instructor2" || session?.user.role === "admin" )
+
+    let isAuthorized = isAdmin || isInstructor || isUser
     if ( !isAuthorized ) throw new Err( 403, "Unauthorized" )
-    return res
-    // if ( !session ) return res.status( 401 ).json( { message: "Unauthenticated" } )
-    // if ( !isAuthorized ) return res.status( 403 ).json( { message: "Unauthorized" } )
 
+    return res
 }
 
 export default checkRole
