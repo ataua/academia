@@ -45,7 +45,7 @@ const Header = () => {
                                 width={ 80 }
                                 height={ 80 }
                                 alt={ user.name }
-                                className='rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
+                                className='w-[80px] h-[80px] max-h-[80px] max-w-[80px] object-cover rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
                                 onClick={ handleShow }
                                 priority
                             />
