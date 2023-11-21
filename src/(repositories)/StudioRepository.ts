@@ -1,7 +1,7 @@
-import { StudioModel } from "@/(db)/models/StudioModel";
+import { StudioModel } from "@/(models)/StudioModel";
 import { IStudio } from '@/(types)/models';
-import { RoomModel } from "@/(db)/models/RoomModel";
-import { InstructorModel } from "@/(db)/models/InstructorModel";
+import { RoomModel } from "@/(models)/RoomModel";
+import { InstructorModel } from "@/(models)/InstructorModel";
 import Err from "@/lib/err";
 
 export const createStudio = async ( StudioData: IStudio ) => {

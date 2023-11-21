@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { ImageModel } from "@/(db)/models/ImageModel";
+import { ImageModel } from "@/(models)/ImageModel";
 import { IImage } from "@/(types)/models";
 
 export const createImage = async ( imageData: IImage ): Promise<number> => {

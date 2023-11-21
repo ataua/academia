@@ -1,10 +1,10 @@
-import db from "@/(db)/db";
+import db from "@/(models)/db";
 import { IImage } from "@/(types)/models";
 import { DataTypes, Model } from "sequelize";
-import { UserModel } from "./UserModel";
-import { StudioModel } from "./StudioModel";
-import { RoomModel } from "./RoomModel";
-import { EventModel } from "./EventModel";
+import { UserModel } from "@/(models)/UserModel";
+import { StudioModel } from "@/(models)/StudioModel";
+import { RoomModel } from "@/(models)/RoomModel";
+import { EventModel } from "@/(models)/EventModel";
 
 const { INTEGER, STRING, BLOB } = DataTypes
 

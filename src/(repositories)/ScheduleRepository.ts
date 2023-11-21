@@ -1,5 +1,5 @@
 import Err from "@/lib/err"
-import { ScheduleModel } from "@/(db)/models/ScheduleModel"
+import { ScheduleModel } from "@/(models)/ScheduleModel"
 import { ISchedule } from "@/(types)/models"
 
 export const createSchedule = async ( scheduleData: ISchedule ) => {

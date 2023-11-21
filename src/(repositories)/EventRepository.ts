@@ -1,5 +1,5 @@
 import Err from "@/lib/err";
-import { EventModel } from "@/(db)/models/EventModel";
+import { EventModel } from "@/(models)/EventModel";
 import { IEvent } from "@/(types)/models";
 
 export const createEvent = async ( eventData: IEvent ) => {

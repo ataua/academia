@@ -1,7 +1,7 @@
-import db from '@/(db)/db'
+import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
-import { EventModel } from './EventModel';
-import { RoomModel } from './RoomModel';
+import { EventModel } from '@/(models)/EventModel';
+import { RoomModel } from '@/(models)/RoomModel';
 import { ISchedule } from '@/(types)/models';
 
 const { INTEGER, DATE, TIME } = DataTypes;

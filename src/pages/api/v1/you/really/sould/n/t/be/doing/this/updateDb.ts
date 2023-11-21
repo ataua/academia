@@ -1,12 +1,12 @@
-import { AttendeeModel } from "@/(db)/models/AttendeeModel";
-import { EventModel } from "@/(db)/models/EventModel";
-import { ImageModel } from "@/(db)/models/ImageModel";
-import { InstructorModel } from "@/(db)/models/InstructorModel";
-import { InstructorRoomModel } from "@/(db)/models/InstructorRoomModel";
-import { RoomModel } from "@/(db)/models/RoomModel";
-import { ScheduleModel } from "@/(db)/models/ScheduleModel";
-import { StudioModel } from "@/(db)/models/StudioModel";
-import { UserModel } from "@/(db)/models/UserModel";
+import { AttendeeModel } from "@/(models)/AttendeeModel";
+import { EventModel } from "@/(models)/EventModel";
+import { ImageModel } from "@/(models)/ImageModel";
+import { InstructorModel } from "@/(models)/InstructorModel";
+import { InstructorRoomModel } from "@/(models)/InstructorRoomModel";
+import { RoomModel } from "@/(models)/RoomModel";
+import { ScheduleModel } from "@/(models)/ScheduleModel";
+import { StudioModel } from "@/(models)/StudioModel";
+import { UserModel } from "@/(models)/UserModel";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

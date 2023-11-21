@@ -1,13 +1,14 @@
-import { InstructorModel } from "@/(db)/models/InstructorModel";
+import { InstructorModel } from "@/(models)/InstructorModel";
 import { IInstructor } from '@/(types)/models';
 import Err from "@/lib/err";
 
 export const createInstructor = async ( InstructorData: IInstructor ) => {
     try {
-        const Instructor = await InstructorModel.create( InstructorData, {
+        const instructor = await InstructorModel.create( InstructorData, {
             returning: true,
         } );
-        return Instructor
+        if ( !instructor ) throw new Err( 500, 'Unable to create Instructor' )
+        return instructor;
     } catch ( error: any ) {
         throw new Err( 500, error.message );
     }

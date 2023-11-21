@@ -1,5 +1,5 @@
 import { Model } from "sequelize";
-import { RoomModel } from "@/(db)/models/RoomModel";
+import { RoomModel } from "@/(models)/RoomModel";
 import { IRoom } from '@/(types)/models';
 import Err from "@/lib/err";
 

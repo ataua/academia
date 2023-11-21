@@ -1,6 +1,6 @@
-import db from '@/(db)/db'
+import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
-import { StudioModel } from "./StudioModel";
+import { StudioModel } from "@/(models)/StudioModel";
 import { IRoom } from '@/(types)/models';
 
 const { INTEGER, STRING } = DataTypes

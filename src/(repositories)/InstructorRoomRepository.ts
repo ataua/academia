@@ -1,4 +1,4 @@
-import { InstructorRoomModel } from "@/(db)/models/InstructorRoomModel"
+import { InstructorRoomModel } from "@/(models)/InstructorRoomModel"
 import { getInstructorById } from "./InstructorRepository"
 import { getRoomById } from "./RoomRepository"
 import Err from "@/lib/err"

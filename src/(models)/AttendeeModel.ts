@@ -1,7 +1,7 @@
-import db from '@/(db)/db'
+import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
-import { EventModel } from './EventModel';
-import { UserModel } from './UserModel';
+import { EventModel } from '@/(models)/EventModel';
+import { UserModel } from '@/(models)/UserModel';
 import { IAttendee } from '@/(types)/models';
 
 const { INTEGER, UUID } = DataTypes

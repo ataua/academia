@@ -1,6 +1,6 @@
-import db from '@/(db)/db'
+import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
-import { UserModel } from "./UserModel";
+import { UserModel } from "@/(models)/UserModel";
 import { IStudio } from '@/(types)/models';
 
 const { INTEGER, UUID, STRING, TEXT } = DataTypes

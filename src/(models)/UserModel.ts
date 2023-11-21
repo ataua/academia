@@ -1,5 +1,5 @@
 import { IUser } from '@/(types)/models';
-import db from '@/(db)/db'
+import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
 
 const { UUID, UUIDV4, INTEGER, STRING, TEXT, ENUM } = DataTypes
