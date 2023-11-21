@@ -10,14 +10,13 @@ const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', 
     } );
     const router = useRouter();
 
-    const isAdmin = session?.user.role === 'admin'
-    const isInstructor = ( session?.user.role === 'instructor' || isAdmin )
+    const isInstructor = ( session?.user.role === 'instructor' || session?.user.role === 'admin' )
     const isLoggedIn = session?.user.role !== ''
 
     const isAuthorized = (
-        role === 'admin' && isAdmin ||
-        role === 'instructor' && isInstructor ||
-        role === 'user' && isLoggedIn
+        role === 'admin' ||
+        ( role === 'instructor' && isInstructor ) ||
+        ( role === 'user' && isLoggedIn )
     )
 
     useEffect( () => {
