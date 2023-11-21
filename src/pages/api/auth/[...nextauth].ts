@@ -45,16 +45,6 @@ export const authOptions: NextAuthOptions = {
 
                     const userData: IFullUser = response.data;
 
-                    // const data = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-                    //     method: "POST",
-                    //     headers: { "Content-Type": "application/json; charset=UTF-8" },
-                    //     body: JSON.stringify( {
-                    //         email: credentials?.email,
-                    //         password: credentials?.password
-                    //     } )
-                    // } );
-                    // const userData: IFullUser = await data.json()
-
                     if ( userData.id ) {
                         const user: User = {
                             id: userData.id,
