@@ -4,19 +4,22 @@ import { IUser } from '@/(types)/models'
 import {
     Button,
     Card,
-    CardList,
     Checkbox,
+    Dialog,
+    Elevation,
     Label,
     Section,
     SectionCard,
-    SwitchCard
 } from '@blueprintjs/core'
+import axios from 'axios';
 import type { GetServerSideProps } from 'next'
+import Image from 'next/image';
 import { useMemo, useState } from 'react'
 
 interface IFullUser extends IUser {
     // Não é opcional ao recuperar os dados da API
     id: string;
+    role: 'user' | 'admin' | 'instructor' | '';
 }
 
 export const getServerSideProps = ( async ( context ) => {
@@ -31,6 +34,7 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
     const [ filteredUsers, setFilteredUsers ] = useState( users );
     const [ inputValue, setInputValue ] = useState( '' )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
+    const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
 
     useMemo( () => {
         const filtered = users.filter( user => {
@@ -46,7 +50,6 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
                 return user
             } )
             .filter( user => {
-
                 if ( filterOptions.isInstructor ) {
                     return user.role == 'instructor'
                 }
@@ -55,17 +58,19 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
         setFilteredUsers( filtered );
     }, [ users, filterOptions, inputValue ] );
 
-    const updateUser = ( { id, field, value }: { id: string, field: string, value: any } ) => {
-
-        // TODO: ao definir user como instructor, atualizar relação de instrutores na rota de instrutores. definir studio e room para o instrutor. Definir se é autorizado.
-
-        fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/${ id }`, {
-            method: 'PATCH',
-            headers: { "Content-Type": "application/json; charset=UTF-8" },
-            body: JSON.stringify( { [ field ]: value } )
-        } )
-            .then( res => res.json )
-            .then( res => console.log( res ) )
+    const changeRole = ( id: string, role: 'user' | 'admin' | 'instructor' ) => {
+        axios.patch(
+            `${ process.env.NEXT_PUBLIC_API_URL }/users/${ id }`,
+            { role }
+        )
+            .then( ( { data } ) => {
+                console.log( data )
+                users = users.map( user => {
+                    if ( user.id === id ) {
+                        return { ...user, role }
+                    }
+                } ) as IFullUser[]
+            } )
     }
 
     return (
@@ -105,19 +110,53 @@ const AdminProfile = ( { users }: { users: IFullUser[] } ) => {
                 </div>
             </Section>
 
-            <Section title="Usuários">
+            <Section title="Usuários" className='mb-4'>
                 <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
-                    { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role } ) => (
-                        <CardList key={ id }>
-                            <Card>{ name }{ ' ' }{ lastName }</Card>
-                            <Card>{ email }</Card>
-                            <Card>{ whatsapp }</Card>
-                            <Card>{ role }</Card>
-                        </CardList>
+                    { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role, imageId } ) => (
+                        <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row justify-between">
+                            <div className="flex flex-col">
+                                <div className="text-lg font-bold">
+                                    { name } { lastName }
+                                </div>
+                                <div className="text-gray-500">{ email }</div>
+                                <div className="text-gray-500">{ whatsapp }</div>
+                                <div>Perfil: <span className="text-gray-500">{ role }</span></div>
+                            </div>
+                            <div className='grid place-content-center'>
+                                <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
+                            </div>
+                            <div className='grid place-content-center'>
+                                <Image alt='profile image' src={ `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                            </div>
+                        </Card>
                     ) ) }
                 </SectionCard>
             </Section>
-        </WithAuth>
+
+            < Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "" } ) } isOpen={ popupData.open } >
+                <div className='flex flex-row p-10 gap-5 justify-around'>
+                    <Button intent='primary'
+                        className='btn '
+                        disabled={ popupData.role === "user" }
+                        onClick={ () => changeRole( popupData.id, "user" ) }>
+                        User
+                    </Button>
+                    <Button intent='primary'
+                        className='btn '
+                        disabled={ popupData.role === "instructor" }
+                        onClick={ () => changeRole( popupData.id, "instructor" ) }>
+                        Instructor
+                    </Button>
+                    <Button intent='primary'
+                        className='btn '
+                        disabled={ popupData.role === "admin" }
+                        onClick={ () => changeRole( popupData.id, "admin" ) }>
+                        Admin
+                    </Button>
+                </div>
+            </Dialog >
+
+        </WithAuth >
     )
 }
 
