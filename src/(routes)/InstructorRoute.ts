@@ -16,7 +16,7 @@ export const createInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         return res.status( 500 ).json( { error: "Instructor could not be created" } )
     }
     catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -28,7 +28,7 @@ export const getInstructorsRoute = async ( req: NextApiRequest, res: NextApiResp
         }
         return res.status( 404 ).json( { message: "Instructors not found" } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -47,7 +47,7 @@ export const getInstructorByIdRoute = async ( req: NextApiRequest, res: NextApiR
         }
         return res.status( 404 ).json( { message: "Instructor not found" } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -66,7 +66,7 @@ export const updateInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         }
         return res.status( 404 ).json( { message: "Instructor not found" } )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -86,7 +86,7 @@ export const deleteInstructorRoute = async ( req: NextApiRequest, res: NextApiRe
         return res.status( 404 ).json( { message: "Instructor not found" } )
     }
     catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 

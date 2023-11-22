@@ -8,9 +8,9 @@ export const updateRoleService = async ( id: string, role: 'user' | 'instructor1
         const user = await getUserById( id ) as unknown as IFullUser
         if ( !user ) throw new Err( 404, 'User not found' )
         if ( user.role === role ) throw new Err( 400, 'User already has this role' )
-        const res= await updateUser( { role } as IUser, id )
+        const res = await updateUser( { role } as IUser, id )
         return res?.role === role
-        
+
         // switch ( role ) {
         //     case 'user':
         //         await anyToUser( id )
@@ -33,6 +33,6 @@ export const updateRoleService = async ( id: string, role: 'user' | 'instructor1
         //         throw new Err( 400, 'Invalid role' )
         // }
     } catch ( error: any ) {
-        throw new Err( error.code ?? 500, error.message ?? error )
+        throw new Err( error.code || 500, error.message || error )
     }
 }

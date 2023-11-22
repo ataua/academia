@@ -15,7 +15,7 @@ export const createScheduleRoute = async ( req: NextApiRequest, res: NextApiResp
         }
         return res.status( 201 ).json( schedule )
     } catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -32,7 +32,7 @@ export const getScheduleByIdRoute = async ( req: NextApiRequest, res: NextApiRes
         return res.status( 200 ).json( schedule )
     }
     catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 
@@ -42,7 +42,7 @@ export const getSchedulesRoute = async ( req: NextApiRequest, res: NextApiRespon
         return res.status( 200 ).json( schedule )
     }
     catch ( error: any ) {
-        return res.status( error.code ?? 500 ).json( error.message ?? error )
+        return res.status( error.code || 500 ).json( error.message || error )
     }
 }
 

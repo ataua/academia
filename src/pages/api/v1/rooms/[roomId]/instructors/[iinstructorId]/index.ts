@@ -20,7 +20,7 @@ const RoomInstructorRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
                 throw new Err( 405, "Method not allowed" )
         }
     } catch ( error: any ) {
-        throw new Err( error.code ?? 500, error.message )
+        throw new Err( error.code || 500, error.message )
     }
 }
 export default RoomInstructorRoute
