@@ -34,8 +34,6 @@ export const authOptions: NextAuthOptions = {
                     const response = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
                         email: credentials?.email,
                         password: credentials?.password
-                    }, {
-                        headers: { "Content-Type": "application/json; charset=UTF-8" }
                     } );
 
                     const userData: IFullUser = response.data;
@@ -80,7 +78,6 @@ export const authOptions: NextAuthOptions = {
     ],
     callbacks: {
         jwt: ( { token, user } ) => {
-            console.log( 'jwt', user, token )
             if ( user ) {
                 token.role = user.role
             }

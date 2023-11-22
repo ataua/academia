@@ -5,6 +5,7 @@ import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
 import { useToaster } from "@/(context)/toasterctx";
+import axios from "axios";
 
 interface IError {
     name?: string[];
@@ -31,12 +32,8 @@ const NewUser = () => {
         if ( !imageForm.current ) return null
         const formData = new FormData( imageForm.current )
         formData.append( 'name', 'Imagem do perfil' )
-        const imageData = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/images`, {
-            method: 'POST',
-            body: formData
-        } )
-        const imageId = await imageData.json()
-        return imageId
+        const imageData = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/images`, formData, { headers: { 'Content-Type': 'multipart/form-data' } } )
+        return imageData.data
     }
 
     const handleSubmit = async () => {
@@ -52,20 +49,25 @@ const NewUser = () => {
                 if ( imageId ) {
                     userInfo.imageId = imageId
                 }
-                const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users`, {
-                    method: 'POST',
-                    headers: { "Content-Type": "application/json; charset=UTF-8" },
-                    body: JSON.stringify( userInfo )
-                } );
-                if ( res.ok ) {
-                    const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
-                    Promise.resolve( signin );
-                } else {
-                    setToast( {
-                        message: 'Erro ao logar usuário. (Signin error)',
-                        intent: 'danger',
-                        icon: 'warning-sign',
-                    } );
+                const res = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/users`, userInfo );
+                switch ( res.status ) {
+                    case 201:
+                        const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
+                        await Promise.resolve( signin );
+                        break
+                    case 400:
+                        setToast( {
+                            message: res.data,
+                            intent: 'warning',
+                            icon: 'warning-sign',
+                        } )
+                        break
+                    default:
+                        setToast( {
+                            message: 'Erro ao criar usuário. (Signin error)',
+                            intent: 'danger',
+                            icon: 'warning-sign',
+                        } );
                 }
             } else {
                 setErrors( validation?.error?.format() )
