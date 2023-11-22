@@ -21,8 +21,8 @@ const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', 
         ( role === 'instructor' && isInstructor ) ||
         ( role === 'user' && isLoggedIn )
     )
-
     console.log( isAdmin, isInstructor, isLoggedIn, session?.user.role )
+
 
     useEffect( () => {
         if ( !session ) {
@@ -35,7 +35,7 @@ const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', 
         } else if ( !isAuthorized ) {
             router.push( '/unauthorized' );
         }
-    }, [ session, isAuthorized, router, setToast ] );
+    }, [ session, isAuthorized, router, setToast, isAdmin, isInstructor, isLoggedIn, ] );
 
     return (
         <Suspense fallback={ <Loading /> }>{
