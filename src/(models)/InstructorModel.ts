@@ -4,7 +4,7 @@ import { UserModel } from '@/(models)/UserModel';
 import { StudioModel } from '@/(models)/StudioModel';
 import { IInstructor } from '@/(types)/models';
 
-const { INTEGER, UUID, BOOLEAN } = DataTypes
+const { INTEGER, UUID } = DataTypes
 
 export const InstructorModel = db.define<Model<IInstructor>>( 'instructors', {
     id: {

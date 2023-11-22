@@ -25,12 +25,12 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
             attributes: { exclude: [ 'password' ] },
         } )
         if ( user ) {
-            const instructor = await getInstructorById( id )
-            if ( userData.role?.startsWith( 'instructor' ) ) {
-                const instructor = await createInstructor( { id } )
-            } else {
-                await deleteInstructor( id )
-            }
+            // const instructor = await getInstructorById( id )
+            // if ( userData.role?.startsWith( 'instructor' ) ) {
+            //     const instructor = await createInstructor( { id } )
+            // } else {
+            //     await deleteInstructor( id )
+            // }
             await user.update( userData )
             await user.save()
             const res = user.get( {

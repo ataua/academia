@@ -1,19 +1,30 @@
 import { updateRoleService } from "@/(services)/RoleService";
+import Err from "@/lib/err";
 import { NextApiRequest, NextApiResponse } from "next";
 
-export const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    console.log( 'roles route' )
     try {
         switch ( req.method ) {
 
             case 'OPTIONS':
                 res.setHeader( 'Allow', 'POST' )
                 return res.status( 204 ).end();
+
             case 'POST':
-                const ok = await updateRoleService( req.query.userId as string, req.body.role );
-                if ( ok ) return res.status( 200 ).end();
-                return res.status( 400 ).end();
+                const { role } = req.body
+                let { userId = '' } = req.query
+                if ( typeof userId === 'object' ) userId = userId[ 0 ]
+                const altered = await updateRoleService( userId, role );
+                if ( altered ) return res.status( 200 ).json( { message: 'Role altered' } )
+                return res.status( 500 ).json( { message: 'Role not altered' } )
+
+            default:
+                throw new Err( 405, 'Method not allowed' );
         }
     } catch ( error: any ) {
-        return res.status( error.code || 500 ).json( { error: error.message } );
+        return res.status( error.code ?? 500 ).json( error.message ?? error );
     }
 }
+
+export default rolesRoute
