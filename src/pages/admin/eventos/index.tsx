@@ -235,38 +235,36 @@ const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
                             <CardList key={ id }>
                                 <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
                                     <div className="flex flex-col">
-                                        <H3>
-                                            { name }
-                                        </H3>
+                                        <H3>{ name }</H3>
 
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { type }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { description }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { price }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { priceType }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { repeat }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { instructorId }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { roomId }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { availableSpots }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { isAuthorized }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { imageId }
                                         </div>
 

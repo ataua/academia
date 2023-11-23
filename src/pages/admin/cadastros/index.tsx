@@ -1,8 +1,12 @@
+import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import WithAuth from '@/(components)/WithAuth';
+import axios from 'axios';
+import Image from 'next/image';
+import InputMask from 'react-input-mask';
 import { useToaster } from '@/(context)/toasterctx';
 import { useUser } from '@/(context)/userctx';
 import { NewUserSchema } from '@/(schemas)/models.zod';
-import { IFullUser, IUser } from '@/(types)/models'
+import { IFullUser } from '@/(types)/models'
 import {
     Button,
     Card,
@@ -15,15 +19,13 @@ import {
     FormGroup,
     InputGroup,
     RadioGroup,
-    Radio
+    Radio,
+    H3
 } from '@blueprintjs/core'
-import axios from 'axios';
-import type { GetServerSideProps } from 'next'
-import Image from 'next/image';
-import { userInfo } from 'os';
 import { ChangeEvent, FormEvent, useMemo, useState } from 'react'
-import InputMask from 'react-input-mask';
 import { ZodFormattedError } from 'zod';
+
+import type { GetServerSideProps } from 'next'
 
 export const getServerSideProps = ( async ( context ) => {
     const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
@@ -43,7 +45,7 @@ interface IError {
 const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const { user } = useUser()
     const { setToast } = useToaster()
-
+    const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ userRole, setUserRole ] = useState( 'user' )
     const [ filteredUsers, setFilteredUsers ] = useState( users );
@@ -52,11 +54,14 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
 
     useMemo( () => {
-        const filtered = users.filter( user => {
+        const filtered = usersList.filter( user => {
             if ( inputValue === '' ) {
                 return user;
             }
-            return user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() )
+            return (
+                user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
+                user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() )
+            )
         } )
             .filter( user => {
                 if ( filterOptions.isAdmin ) {
@@ -71,7 +76,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 return user
             } )
         setFilteredUsers( filtered );
-    }, [ users, filterOptions, inputValue ] );
+    }, [ filterOptions, inputValue, usersList ] );
 
     const handleChangeRole = ( event: FormEvent<HTMLInputElement> ) => {
         const { value } = ( event as ChangeEvent<HTMLInputElement> ).target
@@ -83,14 +88,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
             { role }
         )
-            .then( ( { data } ) => {
-                users = users.map( user => {
-                    if ( user.id === id ) {
-                        return { ...user, role }
-                    }
-                    return user
-                } ) as IFullUser[]
-            } )
+            .then( ( { data } ) => setUsersList( usersList.map( user => user.id === id ? { ...user, role } : user ) ) )
+            .catch( error => console.log( error ) )
     }
 
     const handleCreateUser = ( e: FormEvent<HTMLFormElement> ) => {
@@ -100,7 +99,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
         // TODO: validar dados, setar erros
 
-        const validation = NewUserSchema.safeParse( userInfo )
+        const validation = NewUserSchema.safeParse( data )
         if ( validation.success ) {
             setErrors( undefined )
             axios.post(
@@ -210,9 +209,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role, imageId } ) => (
                         <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row justify-between">
                             <div className="flex flex-col">
-                                <div className="text-lg font-bold">
-                                    { name } { lastName }
-                                </div>
+                                <H3>{ name } { lastName }</H3>
                                 <div className="text-gray-500">{ email }</div>
                                 <div className="text-gray-500">{ whatsapp }</div>
                                 <div>Perfil: <span className="text-gray-500">{ role }</span></div>
@@ -221,7 +218,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                                 <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
                             </div>
                             <div className='grid place-content-center'>
-                                <Image alt='profile image' src={ `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                                <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage} width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
                             </div>
                         </Card>
                     ) ) }

@@ -7,6 +7,7 @@ import {
     InputGroup,
     Section,
     SectionCard,
+    H3,
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
 import { IStudio } from "@/(types)/models"
@@ -155,27 +156,25 @@ const AdminStudioComponent = ( { studios }: { studios: IFullStudio[] } ) => {
                             <CardList key={ id }>
                                 <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
                                     <div className="flex flex-col">
-                                        <div className="text-lg font-bold">
-                                            { name }
-                                        </div>
-                                        <div className="text-lg font-bold">
+                                        <H3>{ name }, IUser</H3>
+                                        <div className="text-gray-500">
                                             { address }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { phone }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { email }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { website }
                                         </div>
                                     </div>
                                     <div className="flex flex-col text-left">
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { description }
                                         </div>
-                                        <div className="text-lg font-bold">
+                                        <div className="text-gray-500">
                                             { adminId }
                                         </div>
                                     </div>

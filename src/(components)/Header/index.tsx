@@ -41,7 +41,6 @@ const Header = () => {
                         <li className="flex z-10">
                             <Image
                                 src={ user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user.imageId }` : DefaultUserImage }
-                                // src={ DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
                                 alt={ user.name }
