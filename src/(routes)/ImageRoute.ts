@@ -16,7 +16,7 @@ export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         return res.status( 404 ).json( { message: 'Not found' } )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }
@@ -35,7 +35,7 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
         }
         throw new Err( 404, 'Not Found' )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }
@@ -49,7 +49,7 @@ export const updateImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         const imageData = req.body
         return await updateImageService( parseInt( imageId ), imageData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }

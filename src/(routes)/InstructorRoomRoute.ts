@@ -22,8 +22,8 @@ export const createInstructorRoomRoute = async ( req: NextApiRequest, res: NextA
         }
         return res.status( 201 ).json( { message: 'Relationship instructor - room established' } )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -39,8 +39,8 @@ export const getInstructorsByRoomRoute = async ( req: NextApiRequest, res: NextA
         }
         throw new Err( 404, 'Not found' )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -56,8 +56,8 @@ export const getRoomsByInstructorRoute = async ( req: NextApiRequest, res: NextA
         }
         throw new Err( 404, 'Not found' )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -76,7 +76,7 @@ export const deleteInstructorRoomRoute = async ( req: NextApiRequest, res: NextA
         }
         throw new Err( 404, 'Not found' )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }

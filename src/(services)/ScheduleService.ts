@@ -12,8 +12,8 @@ export const createScheduleService = async ( scheduleData: ISchedule ) => {
     try {
         return await createSchedule( scheduleData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -21,8 +21,8 @@ export const getSchedulesService = async () => {
     try {
         return await getSchedules()
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -32,8 +32,8 @@ export const getScheduleByIdService = async ( scheduleId: string ) => {
         if ( !schedule ) throw new Err( 404, "Schedule not found" )
         return schedule
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -43,8 +43,8 @@ export const updateScheduleService = async ( scheduleId: string, scheduleData: I
         if ( !schedule ) throw new Err( 500, 'Schedule could not be updated' )
         return schedule
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -52,7 +52,7 @@ export const deleteScheduleService = async ( scheduleId: string ) => {
     try {
         return await deleteSchedule( parseInt( scheduleId ) )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }

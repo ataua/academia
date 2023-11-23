@@ -8,8 +8,8 @@ export const createEvent = async ( eventData: IEvent ) => {
         if ( !created ) throw new Err( 500, "Event creation failed" )
         return created
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -18,8 +18,8 @@ export const getEvents = async () => {
         const events = await EventModel.findAll()
         return events
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -29,8 +29,8 @@ export const getEventById = async ( eventId: number ) => {
         if ( !event ) throw new Err( 404, 'Not Found' )
         return event
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -42,8 +42,8 @@ export const updateEvent = async ( eventId: number, eventData: IEvent ) => {
         await event.save()
         return event.get( { plain: true } )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -51,8 +51,8 @@ export const deleteEvent = async ( eventId: number ) => {
     try {
         return await EventModel.destroy( { where: { id: eventId } } )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 

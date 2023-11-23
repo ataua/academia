@@ -18,7 +18,7 @@ const userImageRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 throw new Err( 405, 'Method not allowed.' )
         }
     } catch ( error: any ) {
-        return res.status( error.code || 500 ).json( error.message || error );
+        return res.status( error?.code || 500 ).json( error?.message || error );
     }
 }
 

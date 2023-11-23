@@ -6,8 +6,8 @@ export const createEventService = async ( eventData: IEvent ) => {
     try {
         return await createEvent( eventData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -15,8 +15,8 @@ export const getEventsService = async () => {
     try {
         return await getEvents()
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -26,8 +26,8 @@ export const getEventByIdService = async ( eventId: string ) => {
         if ( !event ) throw new Err( 404, 'Not Found' )
         return event
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -35,8 +35,8 @@ export const updateEventService = async ( eventId: string, eventData: IEvent ) =
     try {
         return await updateEvent( parseInt( eventId ), eventData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -46,7 +46,7 @@ export const deleteEventService = async ( eventId: string ) => {
         if ( deleted === 0 ) throw new Err( 404, 'Not Found' )
         return deleted
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }

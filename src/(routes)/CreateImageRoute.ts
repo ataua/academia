@@ -33,7 +33,7 @@ export const createImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         throw new Err( 500, 'Internal server error' )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }

@@ -19,8 +19,8 @@ export const createUserService = async ( userData: IUser ): Promise<Model<IUser>
         }
         return await createUser( userData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -28,8 +28,8 @@ export const getUsersService = async () => {
     try {
         return await getUsers()
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -47,8 +47,8 @@ export const updateUserService = async ( userData: IUser, id: string ): Promise<
         const updatedUser = await updateUser( userData, id )
         return updatedUser
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -56,8 +56,8 @@ export const getUserService = async ( id: string ): Promise<Model<IUser> | null>
     try {
         return await getUserById( id )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -65,8 +65,8 @@ export const getUserImageService = async ( id: string ) => {
     try {
         return await getUserImage( id )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 interface IFullUser extends IUser {
@@ -85,8 +85,8 @@ export const getUserByEmailAndPasswordService = async ( email: string, password:
         } else throw new Err( 401, 'Invalid credentials (No password)' )
         return user
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -97,8 +97,8 @@ export const getUserByEmailService = async ( email: string ): Promise<IUser | nu
         delete user.password
         return user
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -106,7 +106,7 @@ export const deleteUserService = async ( id: string ): Promise<number> => {
     try {
         return await deleteUser( id )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }

@@ -10,7 +10,7 @@ export const createRoom = async ( RoomData: IRoom ): Promise<Model<IRoom>> => {
         } );
         return room
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -19,7 +19,7 @@ export const getRoomById = async ( id: number ): Promise<Model<IRoom> | null> =>
         const room = await RoomModel.findByPk( id );
         return room;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -28,7 +28,7 @@ export const getRooms = async (): Promise<Model<IRoom>[]> => {
         const rooms = await RoomModel.findAll();
         return rooms;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -43,7 +43,7 @@ export const updateRoom = async ( id: number, RoomData: IRoom ): Promise<IRoom |
         }
         return null;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -51,7 +51,7 @@ export const deleteRoom = async ( id: number ): Promise<number> => {
     try {
         return await RoomModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 

@@ -9,8 +9,8 @@ export const createSchedule = async ( scheduleData: ISchedule ) => {
         } )
     }
     catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -18,8 +18,8 @@ export const getSchedules = async () => {
     try {
         return ScheduleModel.findAll()
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -27,8 +27,8 @@ export const getScheduleById = async ( scheduleId: number ) => {
     try {
         return await ScheduleModel.findByPk( scheduleId )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -39,8 +39,8 @@ export const updateSchedule = async ( scheduleId: number, scheduleData: ISchedul
         await schedule.update( scheduleData )
         return await ( schedule.get( { plain: true } ) )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -48,7 +48,7 @@ export const deleteSchedule = async ( scheduleId: number ) => {
     try {
         return await ScheduleModel.destroy( { where: { id: scheduleId }, truncate: false } )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }

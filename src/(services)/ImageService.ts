@@ -29,7 +29,7 @@ export const createImageService = async ( fields: IFields, files: IFiles ) => {
         }
         return imageId
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Error creating image' )
     }
 }
@@ -38,7 +38,7 @@ export const getImageService = async ( imageId: number ) => {
     try {
         return await getImageById( imageId )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }
@@ -47,7 +47,7 @@ export const deleteImageService = async ( imageId: number ) => {
     try {
         return await deleteImage( imageId )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }
@@ -56,7 +56,7 @@ export const updateImageService = async ( imageId: number, imageData: IImage ) =
     try {
         return await updateImage( imageId, imageData )
     } catch ( error: any ) {
-        if ( error.code ) throw error
+        if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )
     }
 }

@@ -33,6 +33,6 @@ export const updateRoleService = async ( id: string, role: 'user' | 'instructor1
         //         throw new Err( 400, 'Invalid role' )
         // }
     } catch ( error: any ) {
-        throw new Err( error.code || 500, error.message || error )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }

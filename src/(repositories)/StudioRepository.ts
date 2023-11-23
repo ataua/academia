@@ -10,7 +10,7 @@ export const createStudio = async ( StudioData: IStudio ) => {
             returning: true,
         } );
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -26,7 +26,7 @@ export const getStudioById = async ( id: number ) => {
         );
         return studio;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -41,7 +41,7 @@ export const getStudios = async () => {
         } );
         return studios;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -56,7 +56,7 @@ export const updateStudio = async ( id: number, StudioData: IStudio ) => {
         }
         return null;
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 
@@ -64,7 +64,7 @@ export const deleteStudio = async ( id: number ) => {
     try {
         return await StudioModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
-        throw new Err( 500, error.message );
+        throw new Err( 500, error?.message );
     }
 }
 

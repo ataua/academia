@@ -11,8 +11,8 @@ export const createInstructorRoomService = async ( instructorId: string, roomId:
     try {
         return await createInstructorRoomRelationship( instructorId, roomId )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -21,8 +21,8 @@ export const getRoomsByInstructorService = async ( instructorId: string ) => {
         const rooms = await getRoomsByInstructor( instructorId )
         return rooms
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -31,8 +31,8 @@ export const getInstructorsByRoomService = async ( roomId: number ) => {
         const instructors = await getInstructorsByRoom( roomId )
         return instructors
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
 
@@ -40,7 +40,7 @@ export const deleteInstructorRoomService = async ( instructorId: string, roomId:
     try {
         return await deleteInstructorRoomRelationship( instructorId, roomId )
     } catch ( error: any ) {
-        if ( error.code ) throw error
-        throw new Err( 500, error.message )
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
     }
 }
