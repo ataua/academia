@@ -1,20 +1,46 @@
+import {
+    Elevation,
+    H5,
+    H6,
+    Button,
+    Card,
+    CardList,
+    FormGroup,
+    InputGroup,
+    Section,
+    SectionCard,
+} from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
 import { IStudio } from "@/(types)/models"
-import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
 import { FormEvent } from "react"
 
 interface IFullStudio extends IStudio {
     id: number;
-    name: string;
-    admin: string;
 }
 
 export const getServerSideProps = ( async ( context ) => {
+
+    const studios = [ {
+        id: 1,
+        name: 'Studio 1',
+        imageId: null,
+        address: 'R dos bobos, 0',
+        phone: '(41) 91234-4567',
+        email: 'faleco@nosco.com',
+        website: 'https://yoga.health',
+        description: 'Um estúdio bacana',
+        adminId: 'a1a1a1aa1',
+        createdAt: null,
+        updatedAt: null,
+    } ]
+
     // const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/studios` )
     // const studios = await res.json()
-    const studios: IFullStudio[] = []
+    // const studios: IFullStudio[] = []
+
     return { props: { studios } }
+    // @ts-ignore FIXME: set data from api
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
 const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
@@ -118,21 +144,44 @@ const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
             </Section>
 
             <Section title="Estúdios" collapsible>
-                <SectionCard padded={ true } className='w-full' >
-                    { studios
-                        ? studios.map( ( { id, name, address, phone, email, website, description, admin }: IFullStudio ) => (
+                <SectionCard padded={ true } className="w-full">
+                    { studios ? (
+                        studios.map( ( { id, name, address, phone, email, website, description, adminId }: IFullStudio ) => (
                             <CardList key={ id }>
-                                <Card>{ name }</Card>
-                                <Card>{ address }</Card>
-                                <Card>{ phone }</Card>
-                                <Card>{ email }</Card>
-                                <Card>{ website }</Card>
-                                <Card>{ description }</Card>
-                                <Card>{ admin }</Card>
+                                <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
+                                    <div className="flex flex-col">
+                                        <div className="text-lg font-bold">
+                                            { name }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { address }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { phone }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { email }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { website }
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col text-left">
+                                        <div className="text-lg font-bold">
+                                            { description }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { adminId }
+                                        </div>
+                                    </div>
+                                </Card>
                             </CardList>
                         ) )
-                        : <CardList><Card>Não há estúdios cadastrados.</Card></CardList>
-                    }
+                    ) : (
+                        <CardList>
+                            <Card>Não há estúdios cadastrados.</Card>
+                        </CardList>
+                    ) }
                 </SectionCard>
             </Section>
         </WithAuth>
