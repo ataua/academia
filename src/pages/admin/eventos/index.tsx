@@ -1,6 +1,17 @@
 import WithAuth from "@/(components)/WithAuth";
+import { useToaster } from "@/(context)/toasterctx";
 import { IEvent } from "@/(types)/models"
-import { Button, Card, CardList, FormGroup, InputGroup, Section, SectionCard } from "@blueprintjs/core"
+import {
+    Button,
+    Card,
+    CardList,
+    Elevation,
+    FormGroup,
+    H3,
+    InputGroup,
+    Section,
+    SectionCard
+} from "@blueprintjs/core"
 import { GetServerSideProps } from "next"
 import { FormEvent, useState } from "react"
 
@@ -15,17 +26,53 @@ interface IFullEvent extends IEvent {
     instructorId: string;
     roomId: number;
     availableSpots: number;
+    imageId: number;
     isAuthorized: boolean;
 }
 
 export const getServerSideProps = ( async ( context ) => {
-    const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
-    const events: IFullEvent[] = await res.json()
+
+    const events = [
+        {
+            id: 3,
+            name: 'Pranayamas',
+            type: 'meeting',
+            description: 'Exercícios de respiração pra fazer em casa',
+            price: 8000,
+            priceType: 'once',
+            repeat: 4,
+            instructorId: 'alalala',
+            roomId: 14,
+            availableSpots: 12,
+            imageId: 3,
+            isAuthorized: false,
+        },
+        {
+            id: 8,
+            name: 'Kephalasanas',
+            type: 'meeting',
+            description: 'Exercícios que vão virar seu mundo de cabeça para baixo',
+            price: 16000,
+            priceType: 'once',
+            repeat: 4,
+            instructorId: 'Patanjali',
+            roomId: 6,
+            availableSpots: 26,
+            imageId: null,
+            isAuthorized: true,
+        },
+    ]
+
+    // const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
+    // const events: IFullEvent[] = await res.json()
     return { props: { events } }
+
+    //  @ts-ignore FIXME: passar dados da api
 } ) satisfies GetServerSideProps<{ events: IFullEvent[] }>
 
-const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
+const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
     const [ filteredEvents, setFilteredEvents ] = useState<IFullEvent[]>( events )
+    const { setToast } = useToaster()
 
     console.log( events )
 
@@ -35,11 +82,16 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
         const data = Object.fromEntries( formData )
         // validate -- admin should be able to create event on the desired studio
         console.log( data )
+        setToast( {
+            message: 'Não implementado...',
+            intent: 'warning',
+            icon: 'warning-sign',
+        } )
         // send to backend
     }
 
     return (
-        <WithAuth role='admin'>
+        <>
             <h1>Gerenciamento de Eventos</h1>
 
             <Section title="Criar Novo Evento" className='mb-4' collapsible>
@@ -179,26 +231,61 @@ const AdminEvent = ( { events }: { events: IFullEvent[] } ) => {
             <Section title="Eventos" collapsible>
                 <SectionCard padded={ true } className='w-full' >
                     { filteredEvents.length
-                        ? filteredEvents.map( ( { id, name, type, description, price, priceType, repeat, instructorId, roomId, availableSpots, isAuthorized, } ) => (
+                        ? filteredEvents.map( ( { id, name, type, description, price, priceType, repeat, instructorId, roomId, availableSpots, isAuthorized, imageId } ) => (
                             <CardList key={ id }>
-                                <Card>{ name }</Card>
-                                <Card>{ type }</Card>
-                                <Card>{ description }</Card>
-                                <Card>{ price }</Card>
-                                <Card>{ priceType }</Card>
-                                <Card>{ repeat }</Card>
-                                <Card>{ instructorId }</Card>
-                                <Card>{ roomId }</Card>
-                                <Card>{ availableSpots }</Card>
-                                <Card>{ isAuthorized }</Card>
+                                <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
+                                    <div className="flex flex-col">
+                                        <H3>
+                                            { name }
+                                        </H3>
+
+                                        <div className="text-lg font-bold">
+                                            { type }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { description }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { price }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { priceType }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { repeat }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { instructorId }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { roomId }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { availableSpots }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { isAuthorized }
+                                        </div>
+                                        <div className="text-lg font-bold">
+                                            { imageId }
+                                        </div>
+
+                                    </div>
+                                </Card>
                             </CardList>
                         ) )
                         : <CardList><Card>Não há eventos cadastrados.</Card></CardList>
                     }
                 </SectionCard>
             </Section>
-        </WithAuth>
+        </>
     )
 }
+
+const AdminEvent = ( { events }: { events: IFullEvent[] } ) => (
+    <WithAuth role='admin'>
+        <AdminEventContent events={ events } />
+    </WithAuth>
+)
 
 export default AdminEvent

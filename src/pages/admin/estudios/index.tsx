@@ -1,7 +1,5 @@
 import {
     Elevation,
-    H5,
-    H6,
     Button,
     Card,
     CardList,
@@ -14,6 +12,7 @@ import WithAuth from "@/(components)/WithAuth";
 import { IStudio } from "@/(types)/models"
 import { GetServerSideProps } from "next"
 import { FormEvent } from "react"
+import { useToaster } from "@/(context)/toasterctx";
 
 interface IFullStudio extends IStudio {
     id: number;
@@ -43,7 +42,8 @@ export const getServerSideProps = ( async ( context ) => {
     // @ts-ignore FIXME: set data from api
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
-const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
+const AdminStudioComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+    const { setToast } = useToaster()
 
     const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
@@ -51,12 +51,17 @@ const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
         const data = Object.fromEntries( formData )
         // validate
         console.log( data )
+        setToast( {
+            message: 'Não implementado...',
+            intent: 'warning',
+            icon: 'warning-sign',
+        } )
         // send to backend
 
     }
 
     return (
-        <WithAuth role='admin'>
+        <>
             <h1>Gerenciamento de Estúdios</h1>
 
             <Section title="Inserir Novo Estúdio" className='mb-4' collapsible>
@@ -184,8 +189,14 @@ const AdminStudium = ( { studios }: { studios: IFullStudio[] } ) => {
                     ) }
                 </SectionCard>
             </Section>
-        </WithAuth>
+        </>
     )
 }
 
-export default AdminStudium
+const AdminStudio = ( { studios }: { studios: IFullStudio[] } ) => (
+    <WithAuth role='admin'>
+        <AdminStudioComponent studios={ studios } />
+    </WithAuth>
+)
+
+export default AdminStudio

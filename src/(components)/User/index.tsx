@@ -16,27 +16,27 @@ const User = ( { user = { name: '', email: '', role: 'gest' } as IUser } ) => {
             <Section title='Menu Admin' icon={ <RiAdminFill size={ 25 } /> } collapsible className='bg-cyan-200'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>
-                        <Link href='/admin/cadastro'>
+                        <Link href='/admin/cadastros'>
                             <Card
                                 className='flex items-center gap-2 justify-center'
-                            ><FaCircleUser size={ 25 } />Gerir cadastro</Card>
+                            ><FaCircleUser size={ 25 } />Gerir cadastros</Card>
                         </Link>
-                        <Link href='/admin/estudio'>
+                        <Link href='/admin/estudios'>
                             <Card
                                 className='flex items-center gap-2 justify-center'
-                            ><FaHouseCircleCheck size={ 25 } />Gerir estúdio</Card>
+                            ><FaHouseCircleCheck size={ 25 } />Gerir estúdios</Card>
                         </Link>
-                        <Link href='/admin/evento'>
+                        <Link href='/admin/eventos'>
                             <Card
                                 className='flex items-center gap-2 justify-center'
-                            ><FaCalendarCheck size={ 25 } />Gerir evento</Card>
+                            ><FaCalendarCheck size={ 25 } />Gerir eventos</Card>
                         </Link>
                     </CardList>
                 </SectionCard>
             </Section>
         ) }
 
-        { ( user?.role?.startsWith('instructor') || user?.role === 'admin' ) && (
+        { ( user?.role?.startsWith( 'instructor' ) || user?.role === 'admin' ) && (
             <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>
