@@ -1,3 +1,4 @@
+"use client";
 import { OverlayToaster, Position, Toast } from "@blueprintjs/core";
 import { useEffect, useState } from 'react';
 import { IToast, ToasterCtx } from "./toasterctx";

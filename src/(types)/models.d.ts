@@ -5,6 +5,8 @@ export interface IImage {
     data: Buffer;
 }
 
+type IRole = 'user' | 'admin' | 'instructor1' | 'instructor2' | 'gest';
+
 export interface IUser {
     id?: string;
     name: string;
@@ -13,7 +15,7 @@ export interface IUser {
     email: string;
     whatsapp?: string;
     password?: string;
-    role?: 'user' | 'admin' | 'instructor1' | 'instructor2' | 'gest';
+    role?: IRole;
     description?: string;
     createdAt?: Date;
     updatedAt?: Date;

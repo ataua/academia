@@ -1,45 +1,41 @@
-import { useRouter } from 'next/router';
-import { Suspense, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { Suspense, useEffect, useState } from 'react';
 import { useToaster } from '@/(context)/toasterctx';
 import Loading from '../Loading';
+import Unauthorized from '../Unauthorized';
+import { useUser } from '@/(context)/userctx';
 
-const WithAuth = ( { role, children }: { role: 'user' | 'admin' | 'instructor', children: JSX.Element[] | JSX.Element } ) => {
-    const { data: session, status } = useSession( {
-        required: true,
-        onUnauthenticated: () => router.push( '/unauthorized' )
-    } );
+const WithAuth = (
+    { role, children }: {
+        role: 'user' | 'admin' | 'instructor',
+        children: JSX.Element[] | JSX.Element
+    }
+) => {
     const { setToast } = useToaster()
-    const router = useRouter();
+    const { user } = useUser()
 
-    const isAdmin = session?.user.role === 'admin'
-    const isInstructor = session?.user.role.startsWith( 'instructor' ) || isAdmin
-    const isLoggedIn = isInstructor || session?.user.role === 'user'
+    const isAdmin = user!.role as string === 'admin'
+    const isInstructor = ( user.role as string ).startsWith( 'instructor' ) || isAdmin
+    const isLoggedIn = isInstructor || user!.role as string === 'user'
+    const [ toasted, setToasted ] = useState( false )
 
-    const isAuthorized = (
+    const isAuthorized = !user || !user.role ||
         ( role === 'admin' && isAdmin ) ||
         ( role === 'instructor' && isInstructor ) ||
         ( role === 'user' && isLoggedIn )
-    )
 
-    useEffect( () => {
-        if ( !session ) {
-            setToast( {
-                message: 'Por favor, faça o login.',
-                intent: 'warning',
-                icon: 'warning-sign'
-            } )
-            router.push( '/' );
-        } else if ( !isAuthorized ) {
-            router.push( '/unauthorized' );
-        }
-    }, [ session, isAuthorized, router, setToast ] );
+    if ( !isAuthorized && !toasted ) {
+        setToasted( true )
+        setToast( {
+            message: 'Por favor, faça o login.',
+            intent: 'warning',
+            icon: 'warning-sign'
+        } )
+    }
 
     return (
-        <Suspense fallback={ <Loading /> }>{
-            status === 'loading' && <Loading /> ||
-            isAuthorized && children
-        }</Suspense>
+        <Suspense fallback={ <Loading /> }>
+            { isAuthorized ? children : <Unauthorized role={ user.role as string } /> }
+        </Suspense>
     )
 };
 
