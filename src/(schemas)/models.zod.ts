@@ -23,7 +23,8 @@ export const UserSchema = z.object( {
         .optional(),
     name: z.string( { required_error: 'Favor fornecer um nome.' } )
         .trim()
-        .regex( /^(?!\s)[A-Za-z]{2,50}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú]{1}[A-Za-zÀ-ú1-9]{1,49}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú][A-Za-zÀ-ú1-9]{1,50}$/, "Nome deve começar com uma letra." )
         .min( 2, 'Forneça ao menos 2 caracteres' ),
     lastName: z.string()
         .trim()
@@ -61,7 +62,8 @@ export const UserSchema = z.object( {
 export const UpdateUserSchema = z.object( {
     name: z.string( { required_error: 'Favor fornecer um nome.' } )
         .trim()
-        .regex( /^(?!\s)[A-Za-z]{2,50}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú]{1}[A-Za-zÀ-ú1-9]{1,49}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú][A-Za-zÀ-ú1-9]{1,50}$/, "Nome deve começar com uma letra." )
         .min( 2, 'Forneça ao menos 2 caracteres' ),
     lastName: z.string( { required_error: 'Favor fornecer um sobrenome.' } )
         .trim()
@@ -96,7 +98,8 @@ export const UpdateUserSchema = z.object( {
 export const NewUserSchema = z.object( {
     name: z.string( { required_error: 'Favor fornecer um nome.' } )
         .trim()
-        .regex( /^(?!\s)[A-Za-z]{2,50}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú]{1}[A-Za-zÀ-ú1-9]{1,49}$/, "Utilize apenas letras, sem espaços." )
+        .regex( /^(?!\s)[A-Za-zÀ-ú][A-Za-zÀ-ú1-9]{1,50}$/, "Nome deve começar com uma letra." )
         .min( 2, 'Forneça ao menos 2 caracteres' ),
     lastName: z.string( { required_error: 'Favor fornecer um sobrenome.' } )
         .trim()
@@ -105,7 +108,7 @@ export const NewUserSchema = z.object( {
         .trim()
         .email( 'Formato de e-mail inválido' ),
     whatsapp: z.string( { required_error: 'Favor fornecer um número de celular.' } )
-        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" ),
+        .regex( /^\(\d{2}\)\s[89]\d{4}-\d{4}$/, "Formato: (00) 90000-0000" ),
     password: z.string( { required_error: 'Favor fornecer uma senha.' } )
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
