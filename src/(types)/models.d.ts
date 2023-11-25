@@ -39,6 +39,9 @@ export interface IStudio {
     createdAt?: Date;
     updatedAt?: Date;
 }
+    export interface IFullStudio extends IStudio {
+        id: number;
+    }
 
 export interface IRoom {
     id?: number;

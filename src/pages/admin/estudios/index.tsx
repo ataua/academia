@@ -8,16 +8,18 @@ import {
     Section,
     SectionCard,
     H3,
+    TextArea,
+    Dialog
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
-import { IStudio } from "@/(types)/models"
 import { GetServerSideProps } from "next"
-import { FormEvent } from "react"
+import { FormEvent, useState, useEffect } from "react"
 import { useToaster } from "@/(context)/toasterctx";
-
-interface IFullStudio extends IStudio {
-    id: number;
-}
+import { StudioSchema } from "@/(schemas)/models.zod";
+import { ZodFormattedError } from "zod";
+import { IFullStudio, IFullUser } from "@/(types)/models";
+import ReactInputMask from "react-input-mask";
+import axios from "axios";
 
 export const getServerSideProps = ( async ( context ) => {
 
@@ -35,30 +37,65 @@ export const getServerSideProps = ( async ( context ) => {
         updatedAt: null,
     } ]
 
-    // const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/studios` )
-    // const studios = await res.json()
-    // const studios: IFullStudio[] = []
+    const adminList = await axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
+        .then( ( { data }: { data: IFullUser[] } ) => data.filter( user => user.role === 'admin' ) )
 
-    return { props: { studios } }
+    // const studios = await axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/studios` ).data
+
+    return { props: { studios, adminList } }
     // @ts-ignore FIXME: set data from api
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
-const AdminStudioComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+interface IError {
+    id: string[];
+    name: string[];
+    address: string[];
+    phone: string[];
+    email: string[];
+    website: string[];
+    description: string[];
+    adminId: string[];
+}
+
+const AdminStudioComponent = ( { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] } ) => {
     const { setToast } = useToaster()
+    const [ studiosList, setStudiosList ] = useState<IFullStudio[]>( studios )
+    const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
+    // const [ adminList, setAdminList ] = useState<IFullUser[]>()
+    const [ studioAdmin, setStudioAdmin ] = useState<IFullUser>()
+    const [ studioAdminPpopupData, setStudioAdminPopupData ] = useState( { open: false, id: '', name: '' } )
+
+    // useEffect( () => {
+    //     axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
+    //         .then( ( { data }: { data: IFullUser[] } ) => {
+    //             const list = data.filter( user => user.role === 'admin' )
+    //             setAdminList( list )
+    //         } )
+    // }, [] )
+
+    const handleSetStudioAdmin = async () => {
+        console.log( adminList )
+    }
 
     const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
-        const data = Object.fromEntries( formData )
+        const studioData = Object.fromEntries( formData )
         // validate
-        console.log( data )
-        setToast( {
-            message: 'Não implementado...',
-            intent: 'warning',
-            icon: 'warning-sign',
-        } )
-        // send to backend
 
+        const validation = StudioSchema.safeParse( studioData )
+        if ( validation.success ) {
+            // send to backend
+            setToast( {
+                message: 'Não implementado...',
+                intent: 'warning',
+                icon: 'warning-sign',
+                key: Date.now()
+            } )
+        } else {
+            console.log( validation.error )
+            setErrors( validation?.error?.format() )
+        }
     }
 
     return (
@@ -71,88 +108,107 @@ const AdminStudioComponent = ( { studios }: { studios: IFullStudio[] } ) => {
                     className=''
                 >
                     <Card>
-                        <form onSubmit={ handleSubmit }>
-                            <FormGroup fill inline
-                                labelFor="name"
-                                label="Nome"
+                        <form onSubmit={ handleSubmit }
+                            className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
+                        >
+                            <label
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
-                                    name='name' id='name'
+                                <span className='min-w-[150px]'>Nome</span>
+                                <input id="name" name='name'
                                     placeholder="Nome"
+                                    className='w-full'
                                 />
-                            </FormGroup>
+                            </label>
+                            { errors?.name?._errors?.map( error => (
+                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                            ) ) }
 
-                            <FormGroup fill inline
-                                labelFor="image"
-                                label="Imagem"
+                            <label
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
-                                    name='image' id='image'
-                                    placeholder="Imagem"
+                                <span className='min-w-[150px]'>Imagem</span>
+                                <input id="image" name='image'
+                                    placeholder="imagem"
+                                    className='w-full'
                                 />
-                            </FormGroup>
+                            </label>
 
-                            <FormGroup fill inline
-                                labelFor="address"
-                                label="Endereço"
+                            <label
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
-                                    name='address' id='address'
-                                    placeholder="R. X, número... CEP XXXX-XXX"
+                                <span className='min-w-[150px]'>Endereço</span>
+                                <input id="address" name='address'
+                                    placeholder="Endereço"
+                                    className='w-full'
                                 />
-                            </FormGroup>
+                            </label>
 
-                            <FormGroup fill inline
-                                labelFor="phone"
-                                label="Telefone"
+                            <label
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
-                                    name='phone' id='phone'
-                                    placeholder="(41) 99999-9999"
-                                />
-                            </FormGroup>
+                                <span className='min-w-[150px]'>Telefone</span>
+                                <ReactInputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
+                            </label>
 
-                            <FormGroup fill inline
-                                labelFor="email"
-                                label="E-mail"
+                            <label
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
-                                    name='email' id='email'
+                                <span className='min-w-[150px]'>E-mail</span>
+                                <input id="email" name='email'
                                     placeholder="exemplo@email.com"
+                                    className='w-full'
                                 />
-                            </FormGroup>
+                            </label>
 
-                            <FormGroup fill inline
-                                labelFor="description"
-                                label="Descriçao"
+                            <div
+                                className='w-full flex flex-row gap-6'
                             >
-                                <InputGroup fill
+                                <span className='min-w-[150px]'>Responsável</span>
+                                { studioAdmin && <span>{ studioAdmin.name } { studioAdmin.lastName }</span> }
+                                <Button
+                                    text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
+                                    type="button"
+                                    onClick={ () => setStudioAdminPopupData( ( data ) => ( { ...data, open: true } ) ) }
+                                    intent='primary'
+                                    className='btn'
+                                />
+                            </div>
+
+                            <label
+                                className='w-full flex flex-row gap-6'
+                            >
+                                <span className='min-w-[150px]'>Descriçao</span>
+                                <TextArea fill
                                     name='description' id='description'
                                     placeholder="Dados do estúdio"
                                 />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="admin"
-                                label="Responsável"
-                            >
-                                <InputGroup fill
-                                    name='admin' id='admin'
-                                    placeholder="Responsável pelo estúdio"
-                                />
-                            </FormGroup>
+                            </label>
 
                             <Button className='ml-[auto]' text="Atualizar" type="submit" />
                         </form>
                     </Card>
-
                 </SectionCard>
+                <Dialog
+                    title="Selecionar responsável"
+                    onClose={ () => setStudioAdminPopupData( ( data ) => ( {
+                        ...data,
+                        open: false,
+                    } ) ) }
+                    isOpen={ studioAdminPpopupData.open }
+                >
+                    { adminList?.map( admin => <Button
+                        key={ admin.id }
+                        text={ admin.name + ' ' + admin.lastName }
+                        onClick={ () => { setStudioAdmin( admin ); setStudioAdminPopupData( ( data ) => ( { ...data, open: false } ) ) } }
+                    /> ) }
+                </Dialog>
             </Section>
 
             <Section title="Estúdios" collapsible>
                 <SectionCard padded={ true } className="w-full">
-                    { studios ? (
-                        studios.map( ( { id, name, address, phone, email, website, description, adminId }: IFullStudio ) => (
+                    { studiosList ? (
+                        studiosList.map( ( { id, name, address, phone, email, website, description, adminId }: IFullStudio ) => (
                             <CardList key={ id }>
                                 <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
                                     <div className="flex flex-col">
@@ -192,9 +248,9 @@ const AdminStudioComponent = ( { studios }: { studios: IFullStudio[] } ) => {
     )
 }
 
-const AdminStudio = ( { studios }: { studios: IFullStudio[] } ) => (
+const AdminStudio = ( { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] } ) => (
     <WithAuth role='admin'>
-        <AdminStudioComponent studios={ studios } />
+        <AdminStudioComponent studios={ studios } adminList={ adminList } />
     </WithAuth>
 )
 
