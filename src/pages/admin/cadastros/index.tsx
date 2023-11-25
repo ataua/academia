@@ -18,7 +18,8 @@ import {
     SectionCard,
     RadioGroup,
     Radio,
-    H3
+    H3,
+    Divider
 } from '@blueprintjs/core'
 import { ChangeEvent, FormEvent, useMemo, useState } from 'react'
 import { ZodFormattedError } from 'zod';
@@ -132,7 +133,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             <h1>Gerenciamento de Cadastros</h1>
             <p>Olá, { user.name }</p>
 
-            <Section title="Inserir Novo Usuário"
+            <Section title="Inserir Novo Usuário" collapsible
                 className='w-full mb-4'
             >
                 <form onSubmit={ handleCreateUser }
@@ -141,7 +142,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>Nome</span>
+                    >
+                        <span className='min-w-[150px]'>Nome</span>
                         <input id="name" name='name'
                             placeholder="Nome"
                             className='w-full'
@@ -251,25 +253,32 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             <Section title="Usuários" className='mb-4'>
                 <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
                     { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role, imageId } ) => (
-                        <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row justify-between">
-                            <div className="flex flex-col">
-                                <H3>{ name } { lastName }</H3>
-                                <div className="text-gray-500">{ email }</div>
-                                <div className="text-gray-500">{ whatsapp }</div>
-                                <div>Perfil: <span className="text-gray-500">{ role }</span></div>
-                            </div>
-                            <div className='grid place-content-center'>
-                                <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
-                            </div>
-                            <div className='grid place-content-center'>
-                                <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                        <Card key={ id } elevation={ Elevation.TWO }
+                            className="mb-4 gap-4 flex flex-col justify-between min-[400px]:flex-row"
+                        >
+                            <div className="flex flex-col w-full">
+                                <H3 className="truncate">{ name } { lastName }</H3>
+                                <Divider />
+                                <div className="flex flex-col min-[540px]:flex-row gap-4 w-full">
+                                    <div className="flex flex-col w-full">
+                                        <div className="text-gray-500 truncate">{ email }</div>
+                                        <div className="text-gray-500">{ whatsapp }</div>
+                                        <div>Perfil: <span className="text-gray-500">{ role }</span></div>
+                                    </div>
+                                    <div className='grid place-content-center w-full'>
+                                        <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
+                                    </div>
+                                    <div className='grid place-content-center max-sm:hidden'>
+                                        <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                                    </div>
+                                </div>
                             </div>
                         </Card>
                     ) ) }
                 </SectionCard>
             </Section>
 
-            < Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "" } ) } isOpen={ popupData.open } >
+            <Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "" } ) } isOpen={ popupData.open } >
                 <div className='flex flex-row p-10 gap-5 justify-around'>
                     <Button intent='primary'
                         className='btn '
