@@ -51,7 +51,7 @@ const nextConfig = {
                     },
                     {
                         key: 'Content-Security-Policy',
-                        value: `default-src 'self' ${ process.env.NEXTAUTH_URL } 'data:image' http://www.w3.org https://*.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.vercel.app https://vercel.live https://vitals.vercel-insights.com http://casadeelo.com.br http://www.casadedelo.com.br https://casadeelo.com.br https://www.casadedelo.com.br; style-src 'self' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://fonts.googleapis.com; script-src 'self' 'unsafe-eval' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://*.vercel.app https://vercel.live https://vitals.vercel-insights.com;`,
+                        value: `default-src 'self' ${ process.env.NEXTAUTH_URL } http://www.w3.org https://*.googleusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.vercel.app https://vercel.live https://vitals.vercel-insights.com http://casadeelo.com.br http://www.casadedelo.com.br https://casadeelo.com.br https://www.casadedelo.com.br; style-src 'self' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://fonts.googleapis.com; script-src 'self' 'unsafe-eval' 'unsafe-inline' ${ process.env.NEXTAUTH_URL } https://*.vercel.app https://vercel.live https://vitals.vercel-insights.com;`,
                     },
                 ],
             },
