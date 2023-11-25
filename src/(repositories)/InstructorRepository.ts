@@ -7,7 +7,7 @@ export const createInstructor = async ( InstructorData: IInstructor ) => {
         const instructor = await InstructorModel.create( InstructorData, {
             returning: true,
         } );
-        if ( !instructor ) throw new Err( 500, 'Unable to create Instructor' )
+        if ( !instructor ) throw new Err( 500, 'Erro ao criar instrutor' )
         return instructor;
     } catch ( error: any ) {
         throw new Err( 500, error?.message );
@@ -18,7 +18,7 @@ export const updateInstructor = async ( id: string, InstructorData: IInstructor 
     try {
         const instructor = await InstructorModel.findByPk( id, {
         } )
-        if ( !instructor ) throw new Err( 404, 'Not Found' )
+        if ( !instructor ) throw new Err( 404, 'Não encontrado' )
         await instructor.update( InstructorData )
         await instructor.save()
         return instructor.get( { plain: true } )

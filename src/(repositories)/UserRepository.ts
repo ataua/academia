@@ -77,9 +77,9 @@ export const getUserImage = async ( id: string ) => {
         const user = await UserModel.findByPk(
             id, { include: [ { model: ImageModel, as: 'userImage' } ], }
         );
-        if ( !user ) throw new Err( 404, 'Not Found' )
+        if ( !user ) throw new Err( 404, 'Não encontrado' )
         const image = user.get( 'userImage' );
-        if ( !image ) throw new Err( 404, 'Not Found' )
+        if ( !image ) throw new Err( 404, 'Não encontrado' )
         return image
     } catch ( error: any ) {
         if ( error?.code ) throw error

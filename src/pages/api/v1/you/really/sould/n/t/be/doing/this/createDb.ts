@@ -8,9 +8,12 @@ import { StudioModel } from "@/(models)/StudioModel";
 import { UserModel } from "@/(models)/UserModel";
 import { ImageModel } from "@/(models)//ImageModel";
 import { NextApiRequest, NextApiResponse } from "next";
+import checkRole from "@/(middlewares)/checkRole";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
+        checkRole( 'admin', req, res )
+
         await UserModel.drop( { cascade: true } )
         await StudioModel.drop( { cascade: true } )
         await RoomModel.drop( { cascade: true } )

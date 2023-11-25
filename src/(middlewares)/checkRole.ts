@@ -8,14 +8,14 @@ const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiReq
         const session = await getSession( { req } )
 
         const isGest = !session || !session?.user.role
-        if ( isGest ) throw new Err( 401, "Unauthenticated" )
+        if ( isGest ) throw new Err( 401, "Não autenticado" )
 
         const isUser = role === 'user' && !!session?.user.role
         const isAdmin = role === 'admin' && session?.user.role === "admin";
         const isInstructor = role === 'instructor' && ( session?.user.role === "instructor1" || session?.user.role === "instructor2" || session?.user.role === "admin" )
 
         let isAuthorized = isAdmin || isInstructor || isUser
-        if ( !isAuthorized ) throw new Err( 403, "Unauthorized" )
+        if ( !isAuthorized ) throw new Err( 403, "Não autorizado" )
         return NextResponse.next()
 
     } catch ( error: any ) {

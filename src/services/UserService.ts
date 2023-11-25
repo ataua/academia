@@ -38,7 +38,7 @@ export const updateUserService = async ( userData: IUser, id: string ): Promise<
         if ( userData.email ) {
             const userByEmail = await getUserByEmail( userData.email )
             if ( userByEmail && userByEmail.id !== id ) {
-                throw new Err( 400, 'Email already in use' )
+                throw new Err( 400, 'Já existe um usuário com o e-mail informado.' )
             }
         }
         if ( userData.password ) {
@@ -75,14 +75,14 @@ interface IFullUser extends IUser {
 export const getUserByEmailAndPasswordService = async ( email: string, password: string ): Promise<IUser | null> => {
     try {
         const user = await getUserByEmail( email )
-        if ( !user ) throw new Err( 404, 'User not Found' )
+        if ( !user ) throw new Err( 404, 'Não encontrado' )
         if ( user?.password ) {
             const passwordIsCorrect = await comparePassword( password, user.password )
             if ( !passwordIsCorrect ) {
-                throw new Err( 401, 'Invalid credentials' )
+                throw new Err( 401, 'Credenciais inválidas' )
             }
             delete user.password
-        } else throw new Err( 401, 'Invalid credentials (No password)' )
+        } else throw new Err( 401, 'Credenciais inválidas' )
         return user
     } catch ( error: any ) {
         if ( error?.code ) throw error
@@ -93,7 +93,7 @@ export const getUserByEmailAndPasswordService = async ( email: string, password:
 export const getUserByEmailService = async ( email: string ): Promise<IUser | null> => {
     try {
         const user = await getUserByEmail( email )
-        if ( !user ) throw new Err( 404, 'User not Found' )
+        if ( !user ) throw new Err( 404, 'Não encontrado' )
         delete user.password
         return user
     } catch ( error: any ) {

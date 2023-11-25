@@ -16,8 +16,6 @@ import {
     Label,
     Section,
     SectionCard,
-    FormGroup,
-    InputGroup,
     RadioGroup,
     Radio,
     H3
@@ -48,7 +46,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ userRole, setUserRole ] = useState( 'user' )
-    const [ filteredUsers, setFilteredUsers ] = useState( users );
+    const [ filteredUsers, setFilteredUsers ] = useState( usersList );
     const [ inputValue, setInputValue ] = useState( '' )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
     const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
@@ -95,24 +93,33 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const handleCreateUser = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
-        const data = Object.fromEntries( formData )
+        const userData = Object.fromEntries( formData )
 
-        // TODO: validar dados, setar erros
-
-        const validation = NewUserSchema.safeParse( data )
+        const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             setErrors( undefined )
             axios.post(
-                `${ process.env.NEXT_PUBLIC_API_URL }/users`, data )
+                `${ process.env.NEXT_PUBLIC_API_URL }/users`, userData )
                 .then( ( { data, status } ) => {
-                    console.log( status )
-                    console.log( data )
-                    users = [ ...users, data ] as IFullUser[]
+                    if ( status === 201 || status === 200 ) {
+                        setUsersList( [ ...usersList, data ] as IFullUser[] )
+                        setToast( {
+                            message: 'Usuário criado com sucesso',
+                            intent: 'success',
+                            icon: 'tick',
+                            key: Date.now()
+                        } )
+                    }
+                } )
+                .catch( ( error ) => {
                     setToast( {
-                        message: 'Usuário criado com sucesso',
-                        intent: 'success',
-                        icon: 'tick'
+                        message: `Erro ao criar o usuário: ...`,
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
                     } )
+
+                    console.log( error )
                 } )
         } else {
             console.log( validation.error )
@@ -125,47 +132,78 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             <h1>Gerenciamento de Cadastros</h1>
             <p>Olá, { user.name }</p>
 
-            <Section title="Inserir Novo Usuário" className='mb-4'>
-                <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
-                    <form onSubmit={ handleCreateUser }>
-                        <FormGroup label="Nome" labelFor="name" inline>
-                            <InputGroup id="name" name='name' placeholder="Nome" />
-                            { errors?.name?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </FormGroup>
-                        <FormGroup label="Sobrenome" labelFor="lastname" inline>
-                            <InputGroup id="lastname" name='lastName' placeholder="Sobrenome" />
-                            { errors?.lastName?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </FormGroup>
-                        <FormGroup label="Email" labelFor="email" inline>
-                            <InputGroup id="email" name='email' placeholder="exemplo@email.com" />
-                        </FormGroup>
-                        { errors?.email?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
-                        <FormGroup label="WhatsApp" labelFor="whatsapp" inline>
-                            <InputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
-                            { errors?.whatsapp?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </FormGroup>
-                        <FormGroup label="Senha" labelFor="password" inline>
-                            <InputGroup id="password" name='password' placeholder="Aa12!@" />
-                            { errors?.password?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </FormGroup>
-                        <FormGroup label="Confirmar senha" labelFor="password_confirmation" inline>
-                            <InputGroup id="password_confirmation" name='password_confirmation' placeholder="Aa12!@" />
-                            { errors?.password_confirmation?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </FormGroup>
+            <Section title="Inserir Novo Usuário"
+                className='w-full mb-4'
+            >
+                <form onSubmit={ handleCreateUser }
+                    className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
+                >
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>Nome</span>
+                        <input id="name" name='name'
+                            placeholder="Nome"
+                            className='w-full'
+                        />
+                    </label>
+                    { errors?.name?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>Sobrenome</span>
+                        <input id="lastname" name='lastName'
+                            placeholder="Sobrenome"
+                            className='w-full'
+                        />
+                    </label>
+                    { errors?.lastName?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>Email</span>
+                        <input id="email" name='email'
+                            placeholder="exemplo@email.com"
+                            className='w-full'
+                        />
+                    </label>
+                    { errors?.email?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>WhatsApp</span>
+                        <InputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
+                    </label>
+                    { errors?.whatsapp?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>Password</span>
+                        <input id="password" name='password' placeholder="Aa12!@" className='w-full' />
+                    </label>
+                    { errors?.password?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    ><span className='min-w-[150px]'>Confirmar senha</span>
+                        <input id="password_confirmation" name='password_confirmation' placeholder="Aa12!@" className='w-full' />
+                    </label>
+                    { errors?.password_confirmation?._errors?.map( error => (
+                        <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                    ) ) }
+
+                    <div className="flex flex-row border rounded-md border-gray-300 p-2 gap-6 items-center"><span className='min-w-[150px]'>Perfil</span>
                         <RadioGroup
-                            label="Perfil"
                             name='role'
                             inline
                             selectedValue={ userRole }
@@ -176,16 +214,22 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                             <Radio label="Instrutor 2" value="instructor2" />
                             <Radio label="Admin" value="admin" />
                         </RadioGroup>
-                        <Button type='submit' intent='primary' className='ml-[auto]' text="Inserir Novo Usuário" />
-                    </form>
-                </SectionCard>
-            </Section>
+                    </div>
+
+                    <Button type='submit' intent='primary'
+                        className='btn ml-[auto]' text="Inserir Novo Usuário"
+                    />
+
+                </form>
+            </Section >
 
             <Section title="Filtros" className='mb-4'>
                 <div className='flex flex-row gap-2 p-2 rounded-md w-full items-center'>
                     <Label htmlFor='name' className='min-w-[280px] w-full'>
-                        <span>Nome</span>
-                        <input name='name' type="text" placeholder="Nome" value={ inputValue } onChange={ e => setInputValue( e.target.value ) } />
+                        <span className='min-w-[150px]'>Nome</span>
+                        <input name='name' type="text" placeholder="Nome ou Sobrenome" value={ inputValue } onChange={ e => setInputValue( e.target.value ) }
+                            className='rouded rounded-md'
+                        />
                     </Label>
                     <Checkbox
                         checked={ filterOptions.isAdmin }
@@ -218,7 +262,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                                 <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
                             </div>
                             <div className='grid place-content-center'>
-                                <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage} width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                                <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
                             </div>
                         </Card>
                     ) ) }

@@ -33,7 +33,7 @@ export const getImageRoute = async ( req: NextApiRequest, res: NextApiResponse )
             res.setHeader( 'Content-Disposition', `inline; filename="${ image?.get( 'name' ) ? image?.get( 'name' ) : 'image' }.webp"` )
             return res.send( image?.get( 'data' ) )
         }
-        throw new Err( 404, 'Not Found' )
+        throw new Err( 404, 'Não encontrado' )
     } catch ( error: any ) {
         if ( error?.code ) throw error
         throw new Err( 500, 'Internal server error' )

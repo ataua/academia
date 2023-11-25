@@ -1,3 +1,4 @@
+import checkRole from "@/(middlewares)/checkRole";
 import { updateRoleService } from "@/(services)/RoleService";
 import Err from "@/lib/err";
 import { NextApiRequest, NextApiResponse } from "next";
@@ -12,6 +13,7 @@ const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return res.status( 204 ).end();
 
             case 'POST':
+                await checkRole( 'admin', req, res )
                 const { role } = req.body
                 let { userId = '' } = req.query
                 if ( typeof userId === 'object' ) userId = userId[ 0 ]
@@ -20,7 +22,7 @@ const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return res.status( 500 ).json( { message: 'Role not altered' } )
 
             default:
-                throw new Err( 405, 'Method not allowed' );
+                throw new Err( 405, 'Método inválido' );
         }
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error );

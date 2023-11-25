@@ -25,7 +25,7 @@ export const createImageRoute = async ( req: NextApiRequest, res: NextApiRespons
             } );
         } );
         if ( !files?.image?.length ) {
-            return res.status( 400 ).json( { message: 'Nenhuma imagem fornecida' } )
+            throw new Err( 400, 'Nenhuma imagem fornecida' )
         }
         const imageId = await createImageService( fields, files )
         if ( imageId ) {
@@ -33,7 +33,6 @@ export const createImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         throw new Err( 500, 'Internal server error' )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, 'Internal server error' )
+        throw new Err( error?.code ||500, error?.message || 'Internal server error' )
     }
 }

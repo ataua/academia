@@ -13,7 +13,7 @@ const RoomInstructorsRoute = async ( req: NextApiRequest, res: NextApiResponse )
                 return res.status( 204 ).end()
 
             default:
-                throw new Err( 405, 'Method not allowed' )
+                throw new Err( 405, 'Método inválido' )
         }
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )

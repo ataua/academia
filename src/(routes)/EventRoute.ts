@@ -12,16 +12,14 @@ export const createEventRoute = async ( req: NextApiRequest, res: NextApiRespons
     try {
         return await createEventService( req.body )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code|| 500, error?.message || error )
     }
 }
 export const getEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         return await getEventsService()
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code|| 500, error?.message || error )
     }
 }
 export const getEventByIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -32,8 +30,7 @@ export const getEventByIdRoute = async ( req: NextApiRequest, res: NextApiRespon
         }
         return await getEventByIdService( eventId )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code|| 500, error?.message || error )
     }
 }
 export const updateEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -45,8 +42,7 @@ export const updateEventRoute = async ( req: NextApiRequest, res: NextApiRespons
         const updated = await updateEventService( eventId, req.body )
         return res.status( 200 ).json( updated )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code|| 500, error?.message || error )
     }
 }
 export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -57,11 +53,10 @@ export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         const deleted = await deleteEventService( eventId )
         if ( deleted === 0 ) {
-            throw new Err( 404, 'Not Found' )
+            throw new Err( 404, 'Não encontrado' )
         }
         return res.status( 204 ).json( { message: 'No content' } )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code|| 500, error?.message || error )
     }
 }

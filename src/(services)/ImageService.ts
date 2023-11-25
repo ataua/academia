@@ -25,12 +25,12 @@ export const createImageService = async ( fields: IFields, files: IFiles ) => {
 
         const imageId = await createImage( imageData as IImage )
         if ( imageId === 0 ) {
-            throw new Err( 500, 'Error creating image (0)' )
+            throw new Err( 500, 'Erro ao criar imagem' )
         }
         return imageId
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, 'Error creating image' )
+        throw new Err( 500, 'Erro ao criar imagem' )
     }
 }
 

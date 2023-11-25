@@ -35,7 +35,7 @@ export const getScheduleById = async ( scheduleId: number ) => {
 export const updateSchedule = async ( scheduleId: number, scheduleData: ISchedule ) => {
     try {
         const schedule = await ScheduleModel.findByPk( scheduleId )
-        if ( !schedule ) throw new Err( 404, 'Schedule not found' )
+        if ( !schedule ) throw new Err( 404, 'Não encontrado' )
         await schedule.update( scheduleData )
         return await ( schedule.get( { plain: true } ) )
     } catch ( error: any ) {

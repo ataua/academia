@@ -1,3 +1,4 @@
+import checkRole from "@/(middlewares)/checkRole";
 import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
 import { ImageModel } from "@/(models)/ImageModel";
@@ -11,6 +12,8 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
+        checkRole( 'admin', req, res )
+
         await ImageModel.sync( { alter: true, force: false } )
         await UserModel.sync( { alter: true, force: false } )
         await StudioModel.sync( { alter: true, force: false } )

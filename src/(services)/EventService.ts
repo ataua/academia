@@ -23,7 +23,7 @@ export const getEventsService = async () => {
 export const getEventByIdService = async ( eventId: string ) => {
     try {
         const event = await getEventById( parseInt( eventId ) )
-        if ( !event ) throw new Err( 404, 'Not Found' )
+        if ( !event ) throw new Err( 404, 'Não encontrado' )
         return event
     } catch ( error: any ) {
         if ( error?.code ) throw error
@@ -43,7 +43,7 @@ export const updateEventService = async ( eventId: string, eventData: IEvent ) =
 export const deleteEventService = async ( eventId: string ) => {
     try {
         const deleted = await deleteEvent( parseInt( eventId ) )
-        if ( deleted === 0 ) throw new Err( 404, 'Not Found' )
+        if ( deleted === 0 ) throw new Err( 404, 'Não encontrado' )
         return deleted
     } catch ( error: any ) {
         if ( error?.code ) throw error

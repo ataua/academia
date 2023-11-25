@@ -12,18 +12,13 @@ import {
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
 import Err from '@/lib/err';
-import checkRole from '@/(middlewares)/checkRole';
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         const user = await createUserService( req.body )
-        if ( user ) {
-            return res.status( 201 ).json( user )
-        }
-        return res.status( 500 ).json( { error: 'Could not create user' } )
-
+        return res.status( 201 ).json( user )
     } catch ( error: any ) {
-        return res.status( 500 ).json( error?.message || error )
+        return res.status( error?.code || 500 ).json( error?.message || error )
     }
 }
 
@@ -39,10 +34,7 @@ export const getUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
         }
         return res.status( 404 ).json( { message: 'User not Found' } )
     } catch ( error: any ) {
-        if ( error?.code ) {
-            return res.status( error?.code ).json( error?.message || error )
-        }
-        return res.status( 500 ).json( error?.message || error )
+        return res.status( error?.code || 500 ).json( error?.message || error )
     }
 }
 
@@ -58,14 +50,14 @@ export const getUserImageRoute = async ( req: NextApiRequest, res: NextApiRespon
             res.setHeader( 'Content-Disposition', 'inline; filename="profile.webp"' )
             return res.send( image.get( 'data' ) )
         }
-        throw new Err( 404, 'Not Found' )
+        throw new Err( 404, 'Não encontrado' )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )
     }
 }
+
 export const getUsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        checkRole( 'admin', req, res )
         const users = await getUsersService()
         return res.status( 200 ).json( users )
     } catch ( error: any ) {

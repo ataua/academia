@@ -29,7 +29,7 @@ export const getSchedulesService = async () => {
 export const getScheduleByIdService = async ( scheduleId: string ) => {
     try {
         const schedule = await getScheduleById( parseInt( scheduleId ) )
-        if ( !schedule ) throw new Err( 404, "Schedule not found" )
+        if ( !schedule ) throw new Err( 404, "Não encontrado" )
         return schedule
     } catch ( error: any ) {
         if ( error?.code ) throw error
@@ -40,7 +40,7 @@ export const getScheduleByIdService = async ( scheduleId: string ) => {
 export const updateScheduleService = async ( scheduleId: string, scheduleData: ISchedule ) => {
     try {
         const schedule = await updateSchedule( parseInt( scheduleId ), scheduleData )
-        if ( !schedule ) throw new Err( 500, 'Schedule could not be updated' )
+        if ( !schedule ) throw new Err( 500, 'Erro ao atualizar compromisso' )
         return schedule
     } catch ( error: any ) {
         if ( error?.code ) throw error

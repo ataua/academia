@@ -10,7 +10,7 @@ const ToasterContext = ( { children }: { children: React.ReactNode } ) => {
     const [ isClient, setIsClient ] = useState( false );
 
     const setToast = ( toast: IToast ) => {
-        const key = Date.now()
+        const { key = Date.now() } = toast
         const newToasts = [ ...toasts, { ...toast, key } ]
         if ( newToasts.length > MAX_TOASTS ) {
             newToasts.shift()

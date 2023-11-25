@@ -17,7 +17,7 @@ const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
                 if ( !!user ) {
                     return res.status( 200 ).json( user );
                 } else {
-                    throw new Err( 404, 'User not found' );
+                    throw new Err( 404, 'Não encontrado' );
                 }
 
             case 'OPTIONS':
@@ -25,7 +25,7 @@ const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
                 return res.status( 204 ).end()
 
             default:
-                throw new Err( 405, 'Method not allowed' )
+                throw new Err( 405, 'Método inválido' )
         }
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )

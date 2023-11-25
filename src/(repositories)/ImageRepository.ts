@@ -17,7 +17,7 @@ export const deleteImage = async ( imageId: number ) => {
 
 export const updateImage = async ( imageId: number, imageData: IImage ): Promise<number> => {
     const image = await ImageModel.findByPk( imageId )
-    if ( !image ) throw new Err( 404, 'Not found' )
+    if ( !image ) throw new Err( 404, 'Não encontrado' )
     await image.update( imageData )
     await image.save()
     return ( image.get( 'id' ) as number ) || 0
