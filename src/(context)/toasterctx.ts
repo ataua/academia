@@ -8,7 +8,7 @@ export interface IToast extends ToastProps {
 export const ToasterCtx = createContext<{
     setToast: ( toast: IToast ) => void
 }>( {
-    setToast: ( toast: IToast ) => { },
+    setToast: () => { },
 } );
 
 export const useToaster = () => useContext( ToasterCtx )

@@ -1,8 +1,9 @@
-import { Suspense, useEffect, useState } from 'react';
+"use client"
+import { Suspense, memo, useEffect, useMemo, useState } from 'react';
 import { useToaster } from '@/(context)/toasterctx';
+import { useUser } from '@/(context)/userctx';
 import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
-import { useUser } from '@/(context)/userctx';
 
 const WithAuth = (
     { role, children }: {
@@ -10,27 +11,32 @@ const WithAuth = (
         children: JSX.Element[] | JSX.Element
     }
 ) => {
-    const { setToast } = useToaster()
     const { user } = useUser()
+    const { setToast } = useToaster()
+    const [ toasted, setToasted ] = useState( false );
 
-    const isAdmin = user!.role as string === 'admin'
-    const isInstructor = ( user.role as string ).startsWith( 'instructor' ) || isAdmin
-    const isLoggedIn = isInstructor || user!.role as string === 'user'
-    const [ toasted, setToasted ] = useState( false )
+    const isAuthorized = useMemo( () => {
+        const isAdmin = user!.role as string === 'admin'
+        const isInstructor = ( user.role as string ).startsWith( 'instructor' ) || isAdmin
+        const isLoggedIn = isInstructor || user!.role as string === 'user'
 
-    const isAuthorized = !user || !user.role ||
-        ( role === 'admin' && isAdmin ) ||
-        ( role === 'instructor' && isInstructor ) ||
-        ( role === 'user' && isLoggedIn )
+        return !user || !user.role ||
+            ( role === 'admin' && isAdmin ) ||
+            ( role === 'instructor' && isInstructor ) ||
+            ( role === 'user' && isLoggedIn )
+    }, [ user, role ] )
 
-    if ( !isAuthorized && !toasted ) {
-        setToasted( true )
-        setToast( {
-            message: 'Por favor, faça o login.',
-            intent: 'warning',
-            icon: 'warning-sign'
-        } )
-    }
+    useEffect( () => {
+        if ( !isAuthorized && !toasted ) {
+            setToast( {
+                message: 'Por favor, faça o login.',
+                intent: 'warning',
+                icon: 'warning-sign',
+                key: Date.now()
+            } )
+            setToasted( true );
+        }
+    }, [ isAuthorized, toasted, setToast ] );
 
     return (
         <Suspense fallback={ <Loading /> }>
@@ -39,4 +45,4 @@ const WithAuth = (
     )
 };
 
-export default WithAuth;
+export default memo( WithAuth );

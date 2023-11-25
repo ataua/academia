@@ -1,6 +1,6 @@
 "use client";
 import { OverlayToaster, Position, Toast } from "@blueprintjs/core";
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { IToast, ToasterCtx } from "./toasterctx";
 
 const MAX_TOASTS = 4
@@ -9,14 +9,16 @@ const ToasterContext = ( { children }: { children: React.ReactNode } ) => {
     const [ toasts, setToasts ] = useState<IToast[]>( [] )
     const [ isClient, setIsClient ] = useState( false );
 
-    const setToast = ( toast: IToast ) => {
-        const { key = Date.now() } = toast
-        const newToasts = [ ...toasts, { ...toast, key } ]
-        if ( newToasts.length > MAX_TOASTS ) {
-            newToasts.shift()
+    const setToast = useCallback( ( toast: IToast ) => {
+        toast.key = toast.key ?? Date.now()
+        if ( !toasts.some( t => t.key === toast.key ) ) {
+            const newToasts = [ ...toasts, toast ]
+            if ( newToasts.length > MAX_TOASTS ) {
+                newToasts.shift()
+            }
+            setToasts( newToasts )
         }
-        setToasts( newToasts )
-    }
+    }, [ toasts ] )
 
     useEffect( () => {
         setIsClient( true );
