@@ -1,5 +1,6 @@
 import NextAuth, { DefaultSession, DefaultUser } from "next-auth"
 import { JWT, DefaultJWT } from "next-auth/jwt"
+import { IRole } from "./models";
 
 declare module "next-auth" {
     /**
@@ -8,13 +9,13 @@ declare module "next-auth" {
     interface Session extends DefaultSession {
         user: {
             id: string;
-            role: 'user' | 'instructor1' | 'instructor2' | 'admin';
+            role: IRole;
         } & DefaultSession[ "user" ]
     }
 
     interface User extends DefaultUser {
         id: string;
-        role: 'user' | 'instructor1' | 'instructor2' | 'admin'
+        role: IRole
     }
 }
 
@@ -22,6 +23,6 @@ declare module "next-auth/jwt" {
     /** Returned by the `jwt` callback and `getToken`, when using JWT sessions */
     interface JWT extends DefaultJWT {
         id: string
-        role: 'user' | 'instructor1' | 'instructor2' | 'admin';
+        role: IRole;
     }
 }

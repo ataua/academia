@@ -1,6 +1,6 @@
 import WithAuth from "@/(components)/WithAuth";
 import { useToaster } from "@/(context)/toasterctx";
-import { IEvent } from "@/(types)/models"
+import { IFullEvent } from "@/(types)/models"
 import {
     Button,
     Card,
@@ -12,27 +12,14 @@ import {
     Section,
     SectionCard
 } from "@blueprintjs/core"
+import axios from "axios";
 import { GetServerSideProps } from "next"
 import { FormEvent, useState } from "react"
 
-interface IFullEvent extends IEvent {
-    id: number;
-    name: string;
-    type: 'class' | 'meeting';
-    description?: string;
-    price: number;
-    priceType: 'monthly' | 'once';
-    repeat: number;
-    instructorId: string;
-    roomId: number;
-    availableSpots: number;
-    imageId: number;
-    isAuthorized: boolean;
-}
 
 export const getServerSideProps = ( async ( context ) => {
 
-    const events = [
+    const events: IFullEvent[] = [
         {
             id: 3,
             name: 'Pranayamas',
@@ -58,13 +45,13 @@ export const getServerSideProps = ( async ( context ) => {
             instructorId: 'Patanjali',
             roomId: 6,
             availableSpots: 26,
-            imageId: null,
+            imageId: undefined,
             isAuthorized: true,
         },
     ]
 
-    // const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
-    // const events: IFullEvent[] = await res.json()
+    // const { data: events } = await axios.get<IFullEvent[]>( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
+
     return { props: { events } }
 
     //  @ts-ignore FIXME: passar dados da api
@@ -80,7 +67,9 @@ const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const data = Object.fromEntries( formData )
+
         // validate -- admin should be able to create event on the desired studio
+
         console.log( data )
         setToast( {
             message: 'Não implementado...',

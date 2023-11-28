@@ -20,8 +20,8 @@ interface IError {
 const NewUser = () => {
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ username, setUsername ] = useState( '' )
-    const imageForm = useRef<HTMLFormElement | null>( null )
-    const userForm = useRef<HTMLFormElement | null>( null )
+    const imageForm = useRef<HTMLFormElement>( null )
+    const userForm = useRef<HTMLFormElement>( null )
     const { setToast } = useToaster()
 
     const handleChangeUserName = ( e: React.ChangeEvent<HTMLInputElement> ) => {
@@ -80,7 +80,7 @@ const NewUser = () => {
         } catch ( error ) {
             console.log( error )
             setToast( {
-                message: 'Erro ao criar usuário. (Fetch error)',
+                message: 'Erro ao criar usuário.',
                 intent: 'danger',
                 icon: 'warning-sign',
             } );

@@ -1,8 +1,11 @@
-
 export interface IImage {
     id?: number;
     name?: string;
     data: Buffer;
+}
+
+export interface IFullImage extends IImage {
+    id: number;
 }
 
 type IRole = 'user' | 'admin' | 'instructor1' | 'instructor2' | 'gest';
@@ -23,7 +26,7 @@ export interface IUser {
 
 export interface IFullUser extends IUser {
     id: string;
-    role: 'user' | 'instructor1' | 'instructor2' | 'admin';
+    role: IRole;
 }
 
 export interface IStudio {
@@ -39,9 +42,10 @@ export interface IStudio {
     createdAt?: Date;
     updatedAt?: Date;
 }
-    export interface IFullStudio extends IStudio {
-        id: number;
-    }
+
+export interface IFullStudio extends IStudio {
+    id: number;
+}
 
 export interface IRoom {
     id?: number;
@@ -53,12 +57,21 @@ export interface IRoom {
     updatedAt?: Date;
 }
 
+export interface IFullRoom extends IRoom {
+    id: number;
+}
+
 export interface IInstructor {
     id?: string;
     studioId?: number;
     deletedAt?: Date;
     createdAt?: Date;
     updatedAt?: Date;
+}
+
+export interface IFullInstructor {
+    id: string;
+    studioId: number;
 }
 
 export interface IInstructorRoom {
@@ -85,6 +98,11 @@ export interface IEvent {
     updatedAt?: Date;
 }
 
+interface IFullEvent extends IEvent {
+    id: number;
+    price: number;
+}
+
 export interface ISchedule {
     id?: number
     date: Date;
@@ -96,9 +114,17 @@ export interface ISchedule {
     updatedAt?: Date;
 }
 
+export interface IFullSchedule extends ISchedule {
+    id: number;
+}
+
 export interface IAttendee {
     userId: string;
     eventId: number;
     createdAt?: Date;
     updatedAt?: Date;
+}
+
+export interface IFullAttendee extends IAttendee {
+    id: number;
 }
