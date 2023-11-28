@@ -5,6 +5,7 @@ import {
     updateUserRoute
 } from '@/(routes)/userRoute'
 import Err from '@/lib/err'
+import checkRole from '@/(middlewares)/checkRole'
 
 const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -13,9 +14,11 @@ const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return await getUserRoute( req, res )
 
             case 'PATCH':
+                checkRole( 'user', req, res )
                 return await updateUserRoute( req, res )
 
             case 'DELETE':
+                checkRole( 'user', req, res )
                 return await deleteUserRoute( req, res )
 
             case 'OPTIONS':
