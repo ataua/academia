@@ -2,14 +2,14 @@ import { useSession } from 'next-auth/react';
 import { Suspense } from 'react';
 import useSWR from 'swr';
 import Loading from '@/(components)/Loading';
+import axios from 'axios';
 
 const Calendar = () => {
     const { data: session } = useSession();
     const { data: events, isLoading, error } = useSWR( `/api/v1/users/${ session?.user?.id }/events`, ( url ) => {
-        const response = fetch( url )
-            .then( data => data.json() )
-            .then( events => {
-                console.log( events )
+        const response = axios.get( url )
+            .then( ( { data } ) => {
+                console.log( data )
             } )
     } )
 

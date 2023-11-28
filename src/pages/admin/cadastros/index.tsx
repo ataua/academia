@@ -27,8 +27,8 @@ import { ZodFormattedError } from 'zod';
 import type { GetServerSideProps } from 'next'
 
 export const getServerSideProps = ( async ( context ) => {
-    const res = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
-    const users = await res.json()
+    const res = await axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
+    const users = res.data
     return { props: { users } }
 } ) satisfies GetServerSideProps<{ users: IFullUser[] }>
 
@@ -85,10 +85,33 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const changeRole = ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
         axios.post(
             `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
-            { role }
+            role
         )
-            .then( ( { data } ) => setUsersList( usersList.map( user => user.id === id ? { ...user, role } : user ) ) )
-            .catch( error => console.log( error ) )
+            .then( ( status ) => {
+                if ( status.status === 200 ) {
+                    setUsersList(
+                        usersList.map( ( user ) => (
+                            user.id === id ? { ...user, role } : user
+                        ) )
+                    )
+                    setToast( {
+                        message: 'Cargo alterado com sucesso',
+                        intent: 'success',
+                        icon: 'tick',
+                        key: Date.now()
+                    } )
+                    setPopupData( { ...popupData, role } )
+                }
+            } )
+            .catch( error => {
+                setToast( {
+                    message: 'Erro ao alterar cargo',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                console.log( error )
+            } )
     }
 
     const handleCreateUser = ( e: FormEvent<HTMLFormElement> ) => {
@@ -119,12 +142,16 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         icon: 'error',
                         key: Date.now()
                     } )
-
                     console.log( error )
                 } )
         } else {
-            console.log( validation.error )
             setErrors( validation?.error?.format() )
+            setToast( {
+                message: `Verifique os dados digitados`,
+                intent: 'warning',
+                icon: 'error',
+                key: Date.now()
+            } )
         }
     }
 
