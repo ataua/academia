@@ -1,6 +1,9 @@
 ### Update DB
 GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updateDb
 
+### HOMOLOG
+GET https://agendamento-delta.vercel.app/api/v1/you/really/sould/n/t/be/doing/this/updateDb
+
 ## ! ! ! ! ! ! ! ##
 ##  D A N G E R  ##
 ## ! ! ! ! ! ! ! ##
@@ -8,6 +11,9 @@ GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/updateDb
 ### DROP and RECREATE DB
 
 GET http://localhost:3000/api/v1/you/really/sould/n/t/be/doing/this/createDb
+
+### HOMOLOG
+GET https://agendamento-delta.vercel.app/api/v1/you/really/sould/n/t/be/doing/this/createDb
 
 
 
