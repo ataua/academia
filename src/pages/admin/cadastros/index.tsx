@@ -136,6 +136,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 `${ process.env.NEXT_PUBLIC_API_URL }/users`, userData )
                 .then( ( { data, status } ) => {
                     if ( status === 201 || status === 200 ) {
+                        ( e.target as HTMLFormElement ).reset()
                         setUsersList( [ ...usersList, data ] )
                         setToast( {
                             message: 'Usuário criado com sucesso',
@@ -143,12 +144,12 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                             icon: 'tick',
                             key: Date.now()
                         } )
-                        e.target.reset()
+                        setUserRole( 'user' )
                     }
                 } )
                 .catch( ( error ) => {
                     setToast( {
-                        message: `Erro ao criar o usuário: ...`,
+                        message: `Erro ao criar o usuário: ${ error }`,
                         intent: 'danger',
                         icon: 'error',
                         key: Date.now()
