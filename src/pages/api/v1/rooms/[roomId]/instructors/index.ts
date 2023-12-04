@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { getInstructorsByRoomRoute } from "@/(routes)/InstructorRoomRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 

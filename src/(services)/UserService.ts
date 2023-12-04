@@ -9,8 +9,8 @@ import {
     getUserImage
 } from "@/(repositories)/UserRepository";
 import { IUser } from "@/(types)/models";
-import { comparePassword, hashPassword } from "@/lib/hash";
-import Err from "@/lib/err";
+import { comparePassword, hashPassword } from "@/(lib)/hash";
+import Err from "@/(lib)/err";
 
 export const createUserService = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {

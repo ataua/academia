@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { createScheduleRoute, getSchedulesRoute } from "@/(routes)/ScheduleRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 import checkRole from "@/(middlewares)/checkRole";

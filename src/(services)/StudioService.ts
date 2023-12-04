@@ -1,7 +1,7 @@
 import { IStudio } from "@/(types)/models";
 import { Model } from "sequelize";
 import { createStudio, deleteStudio, getStudioById, getStudios, updateStudio } from '@/(repositories)/StudioRepository';
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 
 export const createStudioService = async ( studioData: IStudio ) => {
     try {

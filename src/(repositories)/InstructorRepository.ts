@@ -1,6 +1,6 @@
 import { InstructorModel } from "@/(models)/InstructorModel";
 import { IInstructor } from '@/(types)/models';
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 
 export const createInstructor = async ( InstructorData: IInstructor ) => {
     try {

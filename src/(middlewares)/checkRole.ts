@@ -1,18 +1,19 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { NextApiRequest, NextApiResponse } from "next";
-import { getSession } from "next-auth/react";
+import { getToken } from "next-auth/jwt";
+import { GetSessionParams, getSession } from "next-auth/react";
 import { NextResponse } from "next/server";
 
 const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const session = await getSession( { req } )
+        const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
 
-        const isGest = !session || !session?.user.role
+        const isGest = !token || !token?.role
         if ( isGest ) throw new Err( 401, "Não autenticado" )
 
-        const isUser = role === 'user' && !!session?.user.role
-        const isAdmin = role === 'admin' && session?.user.role === "admin";
-        const isInstructor = role === 'instructor' && ( session?.user.role === "instructor1" || session?.user.role === "instructor2" || session?.user.role === "admin" )
+        const isUser = role === 'user' && !!token?.role
+        const isAdmin = role === 'admin' && token?.role === "admin";
+        const isInstructor = role === 'instructor' && ( token?.role === "instructor1" || token?.role === "instructor2" || token?.role === "admin" )
 
         let isAuthorized = isAdmin || isInstructor || isUser
         if ( !isAuthorized ) throw new Err( 403, "Não autorizado" )

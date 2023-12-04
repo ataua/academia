@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { createImageRoute } from "@/(routes)/CreateImageRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 

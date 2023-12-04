@@ -27,7 +27,7 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
                 <UserContext>
                     <ToasterContext>
                         <Header />
-                        <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto'>
+                        <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto py-8'>
                             <Component { ...pageProps } />
                         </main>
                         <Footer />

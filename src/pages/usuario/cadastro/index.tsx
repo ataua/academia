@@ -1,8 +1,8 @@
 import { useToaster } from "@/(context)/toasterctx";
 import { useUser } from "@/(context)/userctx";
-import { NewUserSchema } from "@/(schemas)/models.zod";
+import { UpdateUserSchema } from "@/(schemas)/models.zod";
 import { useSession } from "next-auth/react";
-import { useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { ZodFormattedError } from "zod";
 import axios from "axios";
 import WithAuth from "@/(components)/WithAuth";
@@ -14,6 +14,7 @@ import {
     Section,
     Dialog
 } from "@blueprintjs/core";
+import Loading from "@/(components)/Loading";
 
 interface IError {
     name?: string[];
@@ -84,7 +85,7 @@ const ProfileComponent = () => {
         if ( !userForm.current ) return
         const formData = new FormData( userForm.current )
         const userInfo = Object.fromEntries( formData )
-        const validation = NewUserSchema.safeParse( userInfo )
+        const validation = UpdateUserSchema.safeParse( userInfo )
         if ( validation.success ) {
             setErrors( undefined )
             delete userInfo?.password_confirmation;
@@ -124,7 +125,7 @@ const ProfileComponent = () => {
     }
 
     return (
-        <>
+        <Suspense fallback={ <Loading /> }>
             <h1>Cadastro</h1>
 
             <Section title="Alterar Imagem" className='w-full mb-4'>
@@ -151,6 +152,7 @@ const ProfileComponent = () => {
                                     src={ selectedImage }
                                     alt="Selected Image"
                                     width={ 250 } height={ 250 }
+                                    priority={ false }
                                     className='mx-auto object-cover bg-white my-2 rounded-sm border-slate-200 border-1'
                                 />
                             ) : (
@@ -256,38 +258,43 @@ const ProfileComponent = () => {
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                         ) ) }
                     </div>
-
-                    <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
-                        <label
-                            className='capitalize block pt-2 w-100'
-                            htmlFor='password'
-                        >Senha</label>
-                        <input
-                            name='password'
-                            type='password'
-                            autoComplete='password'
-                            placeholder='Abc123#'
-                        />
+                    <Section
+                        title="Alterar Senha"
+                        className='w-full mb-4 p-4'
+                        collapsible collapseProps={ { defaultIsOpen: false } }
+                    >
+                        <div className='mx-auto mb-4 w-full flex flex-row content-stretch  bg-sky-500'>
+                            <label
+                                className='capitalize block pt-2 w-100'
+                                htmlFor='password'
+                            >Senha</label>
+                            <input
+                                name='password'
+                                type='password'
+                                autoComplete='password'
+                                placeholder='Abc123#'
+                            />
+                        </div>
                         { errors?.password?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                         ) ) }
-                    </div>
 
-                    <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
-                        <label
-                            className='capitalize block pt-2 w-100'
-                            htmlFor='password_confirmation'
-                        >Senha</label>
-                        <input
-                            name='password_confirmation'
-                            type='password'
-                            autoComplete='password_confirmation'
-                            placeholder='Abc123#'
-                        />
+                        <div className='mx-auto w-full flex flex-row content-stretch bg-sky-500'>
+                            <label
+                                className='capitalize block pt-2 w-100'
+                                htmlFor='password_confirmation'
+                            >Confirme a Senha</label>
+                            <input
+                                name='password_confirmation'
+                                type='password'
+                                autoComplete='password_confirmation'
+                                placeholder='Abc123#'
+                            />
+                        </div>
                         { errors?.password_confirmation?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                         ) ) }
-                    </div>
+                    </Section>
 
                     <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
                         <label className='capitalize block pt-2 w-100' htmlFor='description'>
@@ -315,7 +322,7 @@ const ProfileComponent = () => {
                 </form >
             </Section>
 
-        </>
+        </Suspense>
     )
 }
 

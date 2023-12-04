@@ -1,10 +1,8 @@
 import { Model } from "sequelize";
 import { UserModel } from "@/(models)/UserModel";
 import { IUser } from '@/(types)/models';
-import Err from "@/lib/err";
 import { ImageModel } from "@/(models)/ImageModel";
-import { InstructorModel } from "@/(models)/InstructorModel";
-import { createInstructor, deleteInstructor, getInstructorById } from "./InstructorRepository";
+import Err from "@/(lib)/err";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -25,12 +23,6 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
             attributes: { exclude: [ 'password' ] },
         } )
         if ( user ) {
-            // const instructor = await getInstructorById( id )
-            // if ( userData.role?.startsWith( 'instructor' ) ) {
-            //     const instructor = await createInstructor( { id } )
-            // } else {
-            //     await deleteInstructor( id )
-            // }
             await user.update( userData )
             await user.save()
             const res = user.get( {

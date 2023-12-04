@@ -13,9 +13,9 @@ const User = ( { user = { name: '', email: '', role: 'gest' } as IUser } ) => {
         <p>Escolha uma opção abaixo:</p>
 
         { user.role === 'admin' && (
-            <Section title='Menu Admin' icon={ <RiAdminFill size={ 25 } /> } collapsible className='bg-cyan-200'>
+            <Section title='Menu Admin' icon={ <RiAdminFill size={ 25 } /> } collapsible className='rounded-md'>
                 <SectionCard padded className='bg-cyan-100'>
-                    <CardList>
+                    <CardList className='gap-2'>
                         <Link href='/admin/cadastros'>
                             <Card
                                 className='flex items-center gap-2 justify-center'
@@ -37,7 +37,7 @@ const User = ( { user = { name: '', email: '', role: 'gest' } as IUser } ) => {
         ) }
 
         { ( user?.role?.startsWith( 'instructor' ) || user?.role === 'admin' ) && (
-            <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
+            <Section title='Menu Instrutor' icon={ <FaHouseUser size={ 25 } /> } collapsible className='bg-cyan-200 mt-4 rounded-md'>
                 <SectionCard padded className='bg-cyan-100'>
                     <CardList>
                         <Link href='/instrutor/agenda'>
@@ -60,7 +60,7 @@ const User = ( { user = { name: '', email: '', role: 'gest' } as IUser } ) => {
             </Section>
         ) }
 
-        <Section title='Menu Aluno' icon={ <PiStudentFill size={ 25 } /> } collapsible className='bg-cyan-200 mt-4'>
+        <Section title='Menu Aluno' icon={ <PiStudentFill size={ 25 } /> } collapsible className='bg-cyan-200 mt-4 rounded-md'>
             <SectionCard padded className='bg-cyan-100'>
                 <CardList>
                     <Link href='/usuario/agenda'>

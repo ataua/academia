@@ -9,7 +9,17 @@ const config: Config = {
     theme: {
         fontFamily: {
             mooli: [ 'Mooli', 'sans-serif' ],
+            exo: [ 'Exo', 'sans-serif' ],
         },
+        extend: {
+            colors: {
+                'b1': '#531cb3',
+                'b2': '#9e5d2ee',
+                'a1': '#eca400',
+                'a2': '#f9c64d',
+                'c1': '#ffe900',
+            },
+        }
     },
     plugins: [
         require( '@tailwindcss/forms' )( {

@@ -45,6 +45,7 @@ export interface IStudio {
 
 export interface IFullStudio extends IStudio {
     id: number;
+    rooms?: IFullRoom[];
 }
 
 export interface IRoom {

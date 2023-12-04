@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import useSWR from 'swr';
 import Loading from '@/(components)/Loading';
 import axios from 'axios';
+import type { GetServerSideProps } from 'next'
 
 const Calendar = () => {
     const { data: session } = useSession();

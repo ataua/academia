@@ -1,5 +1,5 @@
 
-import Err from '@/lib/err';
+import Err from '@/(lib)/err';
 import {
     createInstructorRoomRelationship,
     getInstructorsByRoom,

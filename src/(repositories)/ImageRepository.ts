@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { ImageModel } from "@/(models)/ImageModel";
 import { IImage } from "@/(types)/models";
 

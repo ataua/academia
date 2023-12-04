@@ -1,7 +1,7 @@
-import { adminToInstructor, anyToUser, changeInstructor, instructorToAdmin, userToAdmin, userToInstructor } from "@/(repositories)/RoleRepository"
+
 import { getUserById, updateUser } from "@/(repositories)/UserRepository"
 import { IFullUser, IUser } from "@/(types)/models"
-import Err from "@/lib/err"
+import Err from "@/(lib)/err"
 
 export const updateRoleService = async ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
     try {

@@ -10,19 +10,22 @@ declare module "next-auth" {
         user: {
             id: string;
             role: IRole;
-        } & DefaultSession[ "user" ]
+        } & DefaultSession[ "user" ];
+        accessToken?: string;
     }
 
     interface User extends DefaultUser {
         id: string;
-        role: IRole
+        role: IRole;
+        accessToken?: string
     }
 }
 
 declare module "next-auth/jwt" {
     /** Returned by the `jwt` callback and `getToken`, when using JWT sessions */
     interface JWT extends DefaultJWT {
-        id: string
+        id: string;
         role: IRole;
+        accessToken?: string
     }
 }

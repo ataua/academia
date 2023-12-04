@@ -1,4 +1,4 @@
-import Err from "@/lib/err"
+import Err from "@/(lib)/err"
 import { createInstructor, deleteInstructor, getInstructorById, getInstructors, updateInstructor } from "@/(repositories)/InstructorRepository"
 import { IInstructor } from "@/(types)/models"
 

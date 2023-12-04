@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { EventModel } from "@/(models)/EventModel";
 import { IEvent } from "@/(types)/models";
 
@@ -8,8 +8,7 @@ export const createEvent = async ( eventData: IEvent ) => {
         if ( !created ) throw new Err( 500, "Erro ao criar evento" )
         return created
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -18,8 +17,15 @@ export const getEvents = async () => {
         const events = await EventModel.findAll()
         return events
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const getEventsByInstructorId = ( instructorId: string ) => {
+    try {
+        return EventModel.findAll( { where: { instructorId } } )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -29,8 +35,7 @@ export const getEventById = async ( eventId: number ) => {
         if ( !event ) throw new Err( 404, 'Não encontrado' )
         return event
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -42,8 +47,7 @@ export const updateEvent = async ( eventId: number, eventData: IEvent ) => {
         await event.save()
         return event.get( { plain: true } )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -51,8 +55,7 @@ export const deleteEvent = async ( eventId: number ) => {
     try {
         return await EventModel.destroy( { where: { id: eventId } } )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 

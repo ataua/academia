@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { createImageService } from "@/(services)/ImageService";
 import { NextApiRequest, NextApiResponse } from "next";
 import formidable, { Fields, Files } from 'formidable'
@@ -33,6 +33,6 @@ export const createImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         throw new Err( 500, 'Internal server error' )
     } catch ( error: any ) {
-        throw new Err( error?.code ||500, error?.message || 'Internal server error' )
+        throw new Err( error?.code || 500, error?.message || 'Internal server error' )
     }
 }

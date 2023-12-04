@@ -1,13 +1,19 @@
-import Err from "@/lib/err";
-import { createEvent, deleteEvent, getEventById, getEvents, updateEvent } from "@/(repositories)/EventRepository";
+import Err from "@/(lib)/err";
+import {
+    createEvent,
+    deleteEvent,
+    getEventById,
+    getEvents,
+    updateEvent,
+    getEventsByInstructorId
+} from "@/(repositories)/EventRepository";
 import { IEvent } from "@/(types)/models";
 
 export const createEventService = async ( eventData: IEvent ) => {
     try {
         return await createEvent( eventData )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -15,8 +21,7 @@ export const getEventsService = async () => {
     try {
         return await getEvents()
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -26,8 +31,7 @@ export const getEventByIdService = async ( eventId: string ) => {
         if ( !event ) throw new Err( 404, 'Não encontrado' )
         return event
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -35,8 +39,7 @@ export const updateEventService = async ( eventId: string, eventData: IEvent ) =
     try {
         return await updateEvent( parseInt( eventId ), eventData )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -46,7 +49,14 @@ export const deleteEventService = async ( eventId: string ) => {
         if ( deleted === 0 ) throw new Err( 404, 'Não encontrado' )
         return deleted
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const getEventsByInstructorIdService = async ( instructorId: string ) => {
+    try {
+        return await getEventsByInstructorId( instructorId )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }

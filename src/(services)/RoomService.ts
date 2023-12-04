@@ -1,4 +1,4 @@
-import Err from "@/lib/err"
+import Err from "@/(lib)/err"
 import { createRoom, deleteRoom, getRoomById, getRooms, updateRoom } from "@/(repositories)/RoomRepository"
 import { IRoom } from "@/(types)/models"
 

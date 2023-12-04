@@ -1,7 +1,7 @@
 import { Model } from "sequelize";
 import { RoomModel } from "@/(models)/RoomModel";
 import { IRoom } from '@/(types)/models';
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 
 export const createRoom = async ( RoomData: IRoom ): Promise<Model<IRoom>> => {
     try {

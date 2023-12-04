@@ -11,7 +11,7 @@ import {
 } from '@/(services)/UserService';
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
-import Err from '@/lib/err';
+import Err from '@/(lib)/err';
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {

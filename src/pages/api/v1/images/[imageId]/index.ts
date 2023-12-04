@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { deleteImageRoute, getImageRoute, updateImageRoute } from "@/(routes)/ImageRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 import checkRole from "@/(middlewares)/checkRole";

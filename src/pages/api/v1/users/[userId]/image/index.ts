@@ -1,5 +1,5 @@
 
-import Err from '@/lib/err';
+import Err from '@/(lib)/err';
 import { getUserImageRoute } from '@/(routes)/userRoute';
 import { NextApiRequest } from 'next';
 import { NextApiResponse } from 'next';

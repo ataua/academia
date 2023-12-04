@@ -4,7 +4,7 @@ import {
     deleteUserRoute,
     updateUserRoute
 } from '@/(routes)/userRoute'
-import Err from '@/lib/err'
+import Err from '@/(lib)/err'
 import checkRole from '@/(middlewares)/checkRole'
 
 const UsersIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {

@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { deleteImageService, getImageService, updateImageService } from "@/(services)/ImageService";
 import { IImage } from "@/(types)/models";
 import { NextApiRequest, NextApiResponse } from "next";

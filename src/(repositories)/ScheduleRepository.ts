@@ -1,4 +1,4 @@
-import Err from "@/lib/err"
+import Err from "@/(lib)/err"
 import { ScheduleModel } from "@/(models)/ScheduleModel"
 import { ISchedule } from "@/(types)/models"
 

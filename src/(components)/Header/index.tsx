@@ -2,11 +2,11 @@ import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
 import Link from 'next/link';
-import { useState } from 'react';
 import { signOut } from 'next-auth/react'
 import { ImExit } from 'react-icons/im'
-import { Button } from '@blueprintjs/core';
+import { Button, H1 } from '@blueprintjs/core';
 import { useUser } from '@/(context)/userctx';
+import { useState } from 'react';
 
 const Header = () => {
     const { user } = useUser()
@@ -21,60 +21,69 @@ const Header = () => {
     }
 
     return (
-        <>
-            <header className='bg-gradient-to-br from-sky-700 to-purple-500 sticky top-0 z-50'>
-                <ul className="p-4 w-100 flex flex-row gap-8 align-middle text-center list-none uppercase font-bold bg-gradient-to-br from-sky-700 to-purple-500 z-100">
-                    <li className="mr-auto">
-                        <Link href="/">
+        <div className='mb-[120px]'>
+            { user.id && (
+                <ul className={ `fixed end-2 w-[120px] flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-tr from-b1 to-slate-400 transition-all ease-in-out duration-[280ms] z-40 right-4 ${ show ? 'top-[120px]' : 'top-0' }` }
+                >
+                    <li className='w-100 text-center'>
+                        <Link
+                            href='/recursos'
+                            className='w-100 text-center text-white hover:text-lime-200'
+                        >Recursos</Link>
+                    </li>
+                    <hr className='my-1' />
+                    <li>
+                        <Button
+                            onClick={ handleSignOut }
+                            icon={ <ImExit /> }
+                            type='button'
+                            fill large
+                            intent='danger'
+                            className='rounded-md'
+                        >Sair</Button>
+                    </li>
+                </ul>
+            ) }
+            <header className='pb-[4px] bg-gradient-to-br from-b1 to-slate-400 fixed top-0 z-50'>
+
+                <ul className="p-4 w-full flex gap-8 list-none items-center z-20">
+                    <li className="content-center items-center w-[80px] grow-0">
+                        <Link href="/" className='w-[80px]'>
                             <Image
                                 src={ Om }
                                 width={ 80 }
                                 height={ 80 }
                                 alt="logo"
-                                className='rounded-md'
+                                className='rounded-md shrink-0'
                                 priority
                             />
                         </Link>
                     </li>
 
-                    { user.id &&
-                        <li className="flex z-10">
+                    <li className='text-a1 w-fit whitespace-nowrap grow text-center content-center'>
+                        <H1 className='text-a1'>Agendamento Yoga</H1>
+                        <small className='font-bold'>Casa de Elo / Yoga Mudras</small>
+                    </li>
+
+                    <li className="flex gap-8 items-center">
+                        { user.id && <>
                             <Image
                                 src={ user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user.imageId }` : DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
                                 alt={ user.name }
                                 className='w-[80px] h-[80px] max-h-[80px] max-w-[80px] object-cover rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
-                                onClick={ handleShow }
                                 priority
+                                onClick={ handleShow }
                             />
-                        </li>
-                    }
+                        </> }
+                    </li>
                 </ul>
-                { user.id && (
-                    <ul className={ `absolute end-2 flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-br from-sky-700 to-purple-500 transition-all ease-in-out duration-[280ms] -z-10 ${ show ? 'top-[100%]' : '-top-[100%]' }` }
-                    >
-                        <li className='w-100 text-center'>
-                            <Link
-                                href='/recursos'
-                                className='w-100 text-center text-white hover:text-lime-200'
-                            >Recursos</Link>
-                        </li>
-                        <hr className='my-1' />
-                        <li>
-                            <Button
-                                onClick={ handleSignOut }
-                                icon={ <ImExit /> }
-                                type='button'
-                                fill large
-                                intent='danger'
-                                className='rounded-md'
-                            >Sair</Button>
-                        </li>
-                    </ul>
-                ) }
+
+
+                <div className='h-[4px] bg-a2 w-screen' />
             </header>
-        </>
+        </div>
     )
 }
 

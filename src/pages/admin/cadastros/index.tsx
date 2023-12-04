@@ -21,16 +21,10 @@ import {
     H3,
     Divider
 } from '@blueprintjs/core'
-import { ChangeEvent, FormEvent, useMemo, useState } from 'react'
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { ZodFormattedError } from 'zod';
-
 import type { GetServerSideProps } from 'next'
-
-export const getServerSideProps = ( async ( context ) => {
-    const res = await axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
-    const users = res.data
-    return { props: { users } }
-} ) satisfies GetServerSideProps<{ users: IFullUser[] }>
+import { getSession, useSession } from 'next-auth/react'
 
 interface IError {
     name: string[];
@@ -41,7 +35,16 @@ interface IError {
     password_confirmation: string[];
 }
 
+
+export const getServerSideProps = ( async ( context ) => {
+    const { data: users } = await axios.get(
+        `${ process.env.NEXT_PUBLIC_API_URL }/users`
+    )
+    return { props: { users } }
+} ) satisfies GetServerSideProps<{ users: IFullUser[] }>
+
 const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
+    const session = useSession()
     const { user } = useUser()
     const { setToast } = useToaster()
     const [ usersList, setUsersList ] = useState( users );
@@ -82,10 +85,12 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
         setUserRole( value );
     };
 
-    const changeRole = ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
+    const changeRole = useCallback( ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
+        // const token = getSession().then( data => console.log( data ) )
         axios.post(
             `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
-            role
+            { role },
+            // { headers: { Authorization: `Bearer ${ token }` } }
         )
             .then( ( status ) => {
                 if ( status.status === 200 ) {
@@ -101,20 +106,27 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         key: Date.now()
                     } )
                     setPopupData( { ...popupData, role } )
+                } else {
+                    setToast( {
+                        message: 'Erro ao alterar perfil',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
                 }
             } )
             .catch( error => {
                 setToast( {
-                    message: 'Erro ao alterar cargo',
+                    message: 'Erro ao alterar perfil',
                     intent: 'danger',
                     icon: 'error',
                     key: Date.now()
                 } )
                 console.log( error )
             } )
-    }
+    }, [ setToast, setUsersList, usersList, popupData, setPopupData ] )
 
-    const handleCreateUser = ( e: FormEvent<HTMLFormElement> ) => {
+    const handleCreateUser = useCallback( ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
@@ -153,7 +165,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 key: Date.now()
             } )
         }
-    }
+    }, [ setToast, setUsersList, usersList ] )
 
     return (
         <>

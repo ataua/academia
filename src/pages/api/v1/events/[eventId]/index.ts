@@ -1,5 +1,5 @@
 
-import Err from '@/lib/err';
+import Err from '@/(lib)/err';
 import { updateEvent } from '@/(repositories)/EventRepository';
 import { deleteEventRoute, getEventByIdRoute, updateEventRoute } from '@/(routes)/EventRoute';
 import { NextApiRequest, NextApiResponse } from 'next';

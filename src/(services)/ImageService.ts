@@ -1,4 +1,4 @@
-import Err from "@/lib/err";
+import Err from "@/(lib)/err";
 import { createImage, deleteImage, getImageById, updateImage } from "@/(repositories)/ImageRepository";
 import { IImage } from "@/(types)/models";
 import sharp from 'sharp';

@@ -1,49 +1,66 @@
-@import url('https://fonts.googleapis.com/css2?family=Mooli&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Mooli&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@700&family=Mooli&display=swap");
 @import "@blueprintjs/core/lib/css/blueprint.css";
+@import "react-big-calendar/lib/css/react-big-calendar.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer components {
-    .btn {
-        @apply form-input p-4 text-white bg-blue-500 rounded-md hover:bg-blue-400 font-bold;
-    }
 
-    a {
-        @apply text-blue-700 hover:text-blue-950;
-    }
-
-    input {
-        @apply form-input rounded-md w-[100%];
-    }
-
-    textarea {
-        @apply form-textarea rounded-md w-[100%];
+    #__next {
+        min-height: 100vh;
+        padding-bottom: 4rem;
+        position: relative;
     }
 
     body {
         font-family: 'Mooli', 'sans-serif';
         font-size: 18px;
-        color: rgb(var(--foreground-rgb));
-        background: linear-gradient(to bottom, transparent,
-                rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
         min-height: 100vh;
         height: fit-content;
         overflow-x: auto;
         z-index: 0;
+        @apply bg-gradient-to-br from-orange-200 via-green-50 to-amber-100;
+    }
+
+    .btn {
+        @apply form-input p-4 rounded-md font-bold;
+    }
+
+    input {
+        @apply form-input rounded-md w-full;
+    }
+
+    textarea {
+        @apply form-textarea rounded-md w-full;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: 'exo 2', 'sans-serif';
+        font-weight: 700;
+        @apply text-b1 leading-10;
     }
 
     h1 {
-        font-size: 2rem;
-        font-weight: 800;
-        padding: 2rem;
+        font-size: 3.4rem;
+        padding: 3.4rem;
     }
 
     h2 {
-        font-size: 1.2rem;
-        font-weight: 600;
-        padding: 1.2rem;
+        font-size: 2.6rem;
+        padding: 2.6rem;
+    }
+
+    h3 {
+        font-size: 1.6rem;
+        padding: 1.6rem;
     }
 
     pre {
@@ -63,23 +80,4 @@
         vertical-align: middle;
     }
 
-    :root {
-        --foreground-rgb: 0, 0, 0;
-        --background-start-rgb: 255, 225, 230;
-        --background-end-rgb: 240, 240, 255;
-    }
-
-    /* @media (prefers-color-scheme: dark) {
-        :root {
-            --foreground-rgb: 250, 255, 250;
-            --background-start-rgb: 0, 0, 0;
-            --background-end-rgb: 0, 0, 0;
-        }
-    } */
-
-    #__next {
-        min-height: 100vh;
-        padding-bottom: 4rem;
-        position: relative;
-    }
 }
