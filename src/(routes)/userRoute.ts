@@ -12,10 +12,16 @@ import {
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
 import Err from '@/(lib)/err';
+import { getToken } from "next-auth/jwt";
 
 export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const user = await createUserService( req.body )
+        const userData = req.body
+        const token = await getToken( { req, secret: process.env.NEXTAUTH_SECRET } )
+        if ( token?.role !== 'admin' ) {
+            userData.role = 'user'
+        }
+        const user = await createUserService( userData )
         return res.status( 201 ).json( user )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )

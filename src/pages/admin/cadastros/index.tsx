@@ -80,17 +80,10 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
         setFilteredUsers( filtered );
     }, [ filterOptions, inputValue, usersList ] );
 
-    const handleChangeRole = ( event: FormEvent<HTMLInputElement> ) => {
-        const { value } = ( event as ChangeEvent<HTMLInputElement> ).target
-        setUserRole( value );
-    };
-
     const changeRole = useCallback( ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
-        // const token = getSession().then( data => console.log( data ) )
         axios.post(
             `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
             { role },
-            // { headers: { Authorization: `Bearer ${ token }` } }
         )
             .then( ( status ) => {
                 if ( status.status === 200 ) {
@@ -126,11 +119,16 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             } )
     }, [ setToast, setUsersList, usersList, popupData, setPopupData ] )
 
+    const handleChangeRole = ( event: FormEvent<HTMLInputElement> ) => {
+        const { value } = ( event as ChangeEvent<HTMLInputElement> ).target
+        setUserRole( value );
+    };
+
     const handleCreateUser = useCallback( ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
-
+        console.log( userData )
         const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             setErrors( undefined )
@@ -138,13 +136,14 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 `${ process.env.NEXT_PUBLIC_API_URL }/users`, userData )
                 .then( ( { data, status } ) => {
                     if ( status === 201 || status === 200 ) {
-                        setUsersList( [ ...usersList, data ] as IFullUser[] )
+                        setUsersList( [ ...usersList, data ] )
                         setToast( {
                             message: 'Usuário criado com sucesso',
                             intent: 'success',
                             icon: 'tick',
                             key: Date.now()
                         } )
+                        e.target.reset()
                     }
                 } )
                 .catch( ( error ) => {
@@ -170,7 +169,6 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     return (
         <>
             <h1>Gerenciamento de Cadastros</h1>
-            <p>Olá, { user.name }</p>
 
             <Section title="Inserir Novo Usuário" collapsible
                 className='w-full mb-4'
@@ -257,9 +255,15 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         </RadioGroup>
                     </div>
 
-                    <Button type='submit' intent='primary'
-                        className='btn ml-[auto]' text="Inserir Novo Usuário"
-                    />
+                    <div className='flex gap-6'>
+                        <Button type='reset' intent='danger'
+                            className='btn ml-[auto]' text="Limpar"
+                        />
+
+                        <Button type='submit' intent='primary'
+                            className='btn' text="Inserir Novo Usuário"
+                        />
+                    </div>
 
                 </form>
             </Section >
