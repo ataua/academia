@@ -42,6 +42,7 @@ next-README.md
 logs.txt
 credentials.json
 *secret*.*
+.vscode
 
 !.env.example
 

@@ -10,9 +10,11 @@ export const defaultUser: IUser = {
 export const UserCtx = createContext<{
     user: IUser;
     setUser: Dispatch<SetStateAction<IUser>>;
+    loading: boolean
 }>( {
     user: defaultUser,
     setUser: () => { },
+    loading: true
 } );
 
 export const useUser = () => useContext( UserCtx )
