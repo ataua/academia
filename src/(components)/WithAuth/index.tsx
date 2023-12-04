@@ -11,9 +11,8 @@ const WithAuth = (
         children: JSX.Element[] | JSX.Element
     }
 ) => {
-    const { user } = useUser()
+    const { user, loading } = useUser()
     const { setToast } = useToaster()
-    const [ toasted, setToasted ] = useState( false );
 
     const isAuthorized = useMemo( () => {
         const isAdmin = user!.role as string === 'admin'
@@ -27,22 +26,18 @@ const WithAuth = (
     }, [ user, role ] )
 
     useEffect( () => {
-        if ( !isAuthorized && !toasted ) {
+        if ( !isAuthorized && !loading ) {
             setToast( {
                 message: 'Por favor, faça o login.',
                 intent: 'warning',
                 icon: 'warning-sign',
                 key: Date.now()
             } )
-            setToasted( true );
         }
-    }, [ isAuthorized, toasted, setToast ] );
+    }, [ isAuthorized, setToast, loading ] );
 
-    return (
-        <Suspense fallback={ <Loading /> }>
-            { isAuthorized ? children : <Unauthorized role={ user.role as string } /> }
-        </Suspense>
-    )
+    return loading ? <Loading /> : isAuthorized ? children : <Unauthorized role={ user.role as string } />
+
 };
 
 export default memo( WithAuth );
