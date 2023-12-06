@@ -13,13 +13,14 @@ import {
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
 import { GetServerSideProps } from "next"
-import { FormEvent, useState, useEffect } from "react"
+import { FormEvent, useState, useEffect, useRef } from "react"
 import { useToaster } from "@/(context)/toasterctx";
 import { StudioSchema } from "@/(schemas)/models.zod";
 import { ZodFormattedError } from "zod";
 import { IFullStudio, IFullUser } from "@/(types)/models";
 import ReactInputMask from "react-input-mask";
 import axios from "axios";
+import ImageForm from "@/(components)/ImageForm";
 
 export const getServerSideProps = ( async ( context ) => {
 
@@ -47,7 +48,6 @@ export const getServerSideProps = ( async ( context ) => {
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
 interface IError {
-    id: string[];
     name: string[];
     address: string[];
     phone: string[];
@@ -57,21 +57,15 @@ interface IError {
     adminId: string[];
 }
 
-const AdminStudioComponent = ( { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] } ) => {
+const AdminStudioComponent = (
+    { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] }
+) => {
     const { setToast } = useToaster()
     const [ studiosList, setStudiosList ] = useState<IFullStudio[]>( studios )
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
-    // const [ adminList, setAdminList ] = useState<IFullUser[]>()
     const [ studioAdmin, setStudioAdmin ] = useState<IFullUser>()
     const [ studioAdminPpopupData, setStudioAdminPopupData ] = useState( { open: false, id: '', name: '' } )
-
-    // useEffect( () => {
-    //     axios.get( `${ process.env.NEXT_PUBLIC_API_URL }/users` )
-    //         .then( ( { data }: { data: IFullUser[] } ) => {
-    //             const list = data.filter( user => user.role === 'admin' )
-    //             setAdminList( list )
-    //         } )
-    // }, [] )
+    const [ imageId, setImageId ] = useState<number | undefined>( undefined )
 
     const handleSetStudioAdmin = async () => {
         console.log( adminList )
@@ -80,12 +74,16 @@ const AdminStudioComponent = ( { studios, adminList }: { studios: IFullStudio[],
     const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
+        if ( imageId ) {
+            formData.append( 'imageId', imageId.toString() )
+        }
         const studioData = Object.fromEntries( formData )
-        // validate
-
         const validation = StudioSchema.safeParse( studioData )
         if ( validation.success ) {
+            setErrors( undefined )
             // send to backend
+
+
             setToast( {
                 message: 'Não implementado...',
                 intent: 'warning',
@@ -103,92 +101,102 @@ const AdminStudioComponent = ( { studios, adminList }: { studios: IFullStudio[],
             <h1>Gerenciamento de Estúdios</h1>
 
             <Section title="Inserir Novo Estúdio" className='mb-4' collapsible>
-                <SectionCard
-                    padded={ true }
-                    className=''
+
+                <SectionCard padded={ true }
+                    className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
                 >
-                    <Card>
-                        <form onSubmit={ handleSubmit }
-                            className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
-                        >
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Nome</span>
-                                <input id="name" name='name'
-                                    placeholder="Nome"
-                                    className='w-full'
-                                />
-                            </label>
-                            { errors?.name?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
 
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Imagem</span>
-                                <input id="image" name='image'
-                                    placeholder="imagem"
-                                    className='w-full'
-                                />
-                            </label>
-
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Endereço</span>
-                                <input id="address" name='address'
-                                    placeholder="Endereço"
-                                    className='w-full'
-                                />
-                            </label>
-
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Telefone</span>
-                                <ReactInputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
-                            </label>
-
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>E-mail</span>
-                                <input id="email" name='email'
-                                    placeholder="exemplo@email.com"
-                                    className='w-full'
-                                />
-                            </label>
-
-                            <div
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Responsável</span>
-                                { studioAdmin && <span>{ studioAdmin.name } { studioAdmin.lastName }</span> }
-                                <Button
-                                    text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
-                                    type="button"
-                                    onClick={ () => setStudioAdminPopupData( ( data ) => ( { ...data, open: true } ) ) }
-                                    intent='primary'
-                                    className='btn'
-                                />
-                            </div>
-
-                            <label
-                                className='w-full flex flex-row gap-6'
-                            >
-                                <span className='min-w-[150px]'>Descriçao</span>
-                                <TextArea fill
-                                    name='description' id='description'
-                                    placeholder="Dados do estúdio"
-                                />
-                            </label>
-
-                            <Button className='ml-[auto]' text="Atualizar" type="submit" />
-                        </form>
-                    </Card>
+                    <ImageForm
+                        label='Imagem'
+                        title='Imagem do Estúdio'
+                        show={ true }
+                        width={ 800 }
+                        height={ 600 }
+                        setImageId={ setImageId }
+                    />
                 </SectionCard>
+
+                <SectionCard padded={ true }
+                    className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
+                >
+                    <form onSubmit={ handleSubmit }
+                        className='flex flex-col gap-2'
+                    >
+                        <label
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>Nome</span>
+                            <input id="name" name='name'
+                                placeholder="Nome"
+                                className='w-full'
+                            />
+                        </label>
+                        { errors?.name?._errors?.map( error => (
+                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                        ) ) }
+
+
+                        <label
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>Endereço</span>
+                            <input id="address" name='address'
+                                placeholder="Endereço"
+                                className='w-full'
+                            />
+                        </label>
+
+                        <label
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>Telefone</span>
+                            <ReactInputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
+                        </label>
+
+                        <label
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>E-mail</span>
+                            <input id="email" name='email'
+                                placeholder="exemplo@email.com"
+                                className='w-full'
+                            />
+                        </label>
+
+                        <div
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>Responsável</span>
+                            { studioAdmin && <span>{ studioAdmin.name } { studioAdmin.lastName }</span> }
+                            <Button
+                                text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
+                                type="button"
+                                onClick={ () => setStudioAdminPopupData( ( data ) => ( { ...data, open: true } ) ) }
+                                intent='primary'
+                                className='btn'
+                            />
+                        </div>
+
+                        <label
+                            className='w-full flex flex-row gap-6'
+                        >
+                            <span className='min-w-[150px]'>Descriçao</span>
+                            <TextArea fill
+                                name='description' id='description'
+                                placeholder="Dados do estúdio"
+                            />
+                        </label>
+
+                        <Button
+                            className='btn ml-[auto]'
+                            text="Atualizar"
+                            type="submit"
+                            intent='primary'
+                        />
+                    </form>
+
+                </SectionCard>
+
                 <Dialog
                     title="Selecionar responsável"
                     onClose={ () => setStudioAdminPopupData( ( data ) => ( {
@@ -200,9 +208,13 @@ const AdminStudioComponent = ( { studios, adminList }: { studios: IFullStudio[],
                     { adminList?.map( admin => <Button
                         key={ admin.id }
                         text={ admin.name + ' ' + admin.lastName }
-                        onClick={ () => { setStudioAdmin( admin ); setStudioAdminPopupData( ( data ) => ( { ...data, open: false } ) ) } }
+                        onClick={ () => {
+                            setStudioAdmin( admin );
+                            setStudioAdminPopupData( ( data ) => ( { ...data, open: false } ) )
+                        } }
                     /> ) }
                 </Dialog>
+
             </Section>
 
             <Section title="Estúdios" collapsible>

@@ -174,6 +174,28 @@ export const StudioSchema = z.object( {
         .optional(),
 } );
 
+export const NewStudioSchema = z.object( {
+    name: z.string( { required_error: 'Favor fornecer um nome.' } )
+        .trim(),
+    address: z.string( { required_error: 'Favor fornecer um endereço.' } )
+        .trim(),
+    phone: z.string({ required_error: 'Favor fornecer um telefone.' })
+        .regex( /^\(\d{2}\)\d{5}-\d{3,4}$/, "Formato: (00) 00000-0000" ),
+    email: z.string()
+        .trim()
+        .email( 'Formato de e-mail inválido.' )
+        .optional(),
+    website: z.string()
+        .trim()
+        .regex( /^(?!\s)+(https?:\/\/)?[a-z]+(\.[a-z]+)+$/, "Informe uma URL válida." )
+        .optional(),
+    description: z.string()
+        .optional(),
+    adminId: z.string()
+        .uuid()
+        .optional()
+} );
+
 export const RoomSchema = z.object( {
     id: z.number()
         .optional(),
