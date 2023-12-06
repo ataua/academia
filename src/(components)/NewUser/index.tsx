@@ -28,6 +28,7 @@ const NewUser = () => {
         e.preventDefault
         setUsername( e.target.value.trim() )
     }
+    
     const createImage = async () => {
         if ( !imageForm.current ) return null
         const formData = new FormData( imageForm.current )
