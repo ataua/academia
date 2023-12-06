@@ -60,12 +60,12 @@ const Header = () => {
                         </Link>
                     </li>
 
-                    <li className='text-a1 w-fit whitespace-nowrap grow text-center content-center'>
+                    <li className='hidden sm:inline-block w-fit whitespace-nowrap grow text-center content-center'>
                         <H1 className='text-a1'>Agendamento Yoga</H1>
-                        <small className='font-bold'>Casa de Elo / Yoga Mudras</small>
+                        <small className='text-a1 font-bold'>Casa de Elo / Yoga Mudras</small>
                     </li>
 
-                    <li className="flex gap-8 items-center">
+                    <li className="flex gap-8 items-center ml-auto mr-6">
                         { user.id && <>
                             <Image
                                 src={ user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user.imageId }` : DefaultUserImage }
