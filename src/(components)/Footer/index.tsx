@@ -14,6 +14,7 @@ const Footer = () => {
                     width={ 632 }
                     height={ 320 }
                     className='mx-auto pt-10 '
+                    loading='lazy'
                 />
             </div>
 
