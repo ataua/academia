@@ -3,7 +3,6 @@ import '@/styles/globals.css'
 import { SessionProvider, useSession } from "next-auth/react";
 import { AppProps } from "next/app";
 
-import UserContext from '@/(context)/UserContext';
 import ToasterContext from '@/(context)/ToasterContext';
 
 import Head from 'next/head';
@@ -24,15 +23,13 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
                 <meta name='viewport' content='width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no' />
             </Head>
             <SessionProvider session={ session }>
-                <UserContext>
-                    <ToasterContext>
-                        <Header />
-                        <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto py-8'>
-                            <Component { ...pageProps } />
-                        </main>
-                        <Footer />
-                    </ToasterContext>
-                </UserContext>
+                <ToasterContext>
+                    <Header />
+                    <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto py-8'>
+                        <Component { ...pageProps } />
+                    </main>
+                    <Footer />
+                </ToasterContext>
             </SessionProvider>
         </>
     );

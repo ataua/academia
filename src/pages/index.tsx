@@ -1,18 +1,18 @@
 import Loading from '@/(components)/Loading';
-
-import { useUser } from '@/(context)/userctx';
-import { Suspense } from 'react';
-
 import Welcome from '@/(components)/Welcome';
 import User from '@/(components)/User';
+import { Suspense } from 'react';
+import { useSession } from 'next-auth/react';
+import { IFullUser } from '@/(types)/models';
 
 const Home = () => {
-    const { user } = useUser()
+    const { data: session } = useSession()
 
     return (
         <Suspense fallback={ <Loading /> }>
-            { user?.name
-                ? <User user={ user } />
+            <pre>{ JSON.stringify( session?.user, null, 2 ) }</pre>
+            { session?.user?.id
+                ? <User user={ session?.user as IFullUser } />
                 : <Welcome />
             }
         </Suspense>

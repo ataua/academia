@@ -1,9 +1,9 @@
 "use client"
 import { Suspense, memo, useEffect, useMemo, useState } from 'react';
 import { useToaster } from '@/(context)/toasterctx';
-import { useUser } from '@/(context)/userctx';
 import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
+import { useSession } from 'next-auth/react';
 
 const WithAuth = (
     { role, children }: {
@@ -11,22 +11,21 @@ const WithAuth = (
         children: JSX.Element[] | JSX.Element
     }
 ) => {
-    const { user, loading } = useUser()
+    const { data: session, status } = useSession()
     const { setToast } = useToaster()
-
     const isAuthorized = useMemo( () => {
-        const isAdmin = user!.role as string === 'admin'
-        const isInstructor = ( user.role as string ).startsWith( 'instructor' ) || isAdmin
-        const isLoggedIn = isInstructor || user!.role as string === 'user'
+        const isAdmin = session?.user!.role as string === 'admin'
+        const isInstructor = ( session?.user.role as string ).startsWith( 'instructor' ) || isAdmin
+        const isLoggedIn = isInstructor || session?.user!.role as string === 'user'
 
-        return !user || !user.role ||
+        return !session?.user || !session?.user.role ||
             ( role === 'admin' && isAdmin ) ||
             ( role === 'instructor' && isInstructor ) ||
             ( role === 'user' && isLoggedIn )
-    }, [ user, role ] )
+    }, [ session?.user, role ] )
 
     useEffect( () => {
-        if ( !isAuthorized && !loading ) {
+        if ( !isAuthorized && status !== 'loading' ) {
             setToast( {
                 message: 'Por favor, faça o login.',
                 intent: 'warning',
@@ -34,9 +33,9 @@ const WithAuth = (
                 key: Date.now()
             } )
         }
-    }, [ isAuthorized, setToast, loading ] );
+    }, [ isAuthorized, setToast, status ] );
 
-    return loading ? <Loading /> : isAuthorized ? children : <Unauthorized role={ user.role as string } />
+    return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user.role as string } />
 
 };
 

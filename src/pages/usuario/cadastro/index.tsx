@@ -1,5 +1,4 @@
 import { useToaster } from "@/(context)/toasterctx";
-import { useUser } from "@/(context)/userctx";
 import { UpdateUserSchema } from "@/(schemas)/models.zod";
 import { useSession } from "next-auth/react";
 import { Suspense, useRef, useState } from 'react';
@@ -28,10 +27,9 @@ interface IError {
 }
 
 const ProfileComponent = () => {
-    const { user } = useUser()
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
-    const { update } = useSession()
-    const [ username, setUsername ] = useState( user.name )
+    const { data: session, update } = useSession()
+    const [ username, setUsername ] = useState( session?.user.name )
     const { setToast } = useToaster()
     const [ openImagePopup, setOpenImagePopup ] = useState( false )
     const [ selectedImage, setSelectedImage ] = useState<string>();
@@ -55,7 +53,7 @@ const ProfileComponent = () => {
         event.preventDefault();
         const body = new FormData( event.target as HTMLFormElement );
         api.client.patch(
-            `/images/${ user?.imageId }`,
+            `/images/${ session?.user?.imageId }`,
             body,
             { headers: { 'Content-Type': 'multipart/form-data' } }
         )
@@ -91,7 +89,7 @@ const ProfileComponent = () => {
             setErrors( undefined )
             delete userInfo?.password_confirmation;
             api.client.patch(
-                `/users/${ user.id }`,
+                `/users/${ session?.user.id }`,
                 userInfo
             )
                 .then( ( { data, status } ) => {
@@ -132,7 +130,7 @@ const ProfileComponent = () => {
             <Section title="Alterar Imagem" className='w-full mb-4'>
 
                 <div className="flex flex-row align-center justify-evenly p-4">
-                    <Image src={ user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user.imageId }` : DefaultUserImage } alt='imagem do perfil' width={ 200 } height={ 200 } />
+                    <Image src={ session?.user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ session?.user.imageId }` : DefaultUserImage } alt='imagem do perfil' width={ 200 } height={ 200 } />
 
                     <Button intent='primary' className='btn self-center' onClick={ () => setOpenImagePopup( true ) }>Alterar</Button>
                 </div>
@@ -200,7 +198,7 @@ const ProfileComponent = () => {
                             type='text'
                             autoComplete='name'
                             placeholder='Nome'
-                            value={ username }
+                            value={ username || '' }
                             onChange={ handleChangeUserName }
                         />
                         { errors?.name?._errors?.map( error => (
@@ -218,7 +216,7 @@ const ProfileComponent = () => {
                             type='text'
                             autoComplete='lastName'
                             placeholder='Sobrenome'
-                            defaultValue={ user.lastName }
+                            defaultValue={ session?.user.lastName }
                         />
                         { errors?.lastName?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -235,7 +233,7 @@ const ProfileComponent = () => {
                             type='email'
                             autoComplete='email'
                             placeholder='meu@email.example'
-                            defaultValue={ user.email }
+                            defaultValue={ session?.user.email }
                         />
                         { errors?.email?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -253,7 +251,7 @@ const ProfileComponent = () => {
                             mask='(99) 99999-9999'
                             autoComplete='whatsapp'
                             placeholder='(00) 00000-0000'
-                            defaultValue={ user.whatsapp }
+                            defaultValue={ session?.user.whatsapp }
                         />
                         { errors?.whatsapp?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -306,7 +304,7 @@ const ProfileComponent = () => {
                             cols={ 30 }
                             rows={ 10 }
                             placeholder='Sobre mim'
-                            defaultValue={ user.description }
+                            defaultValue={ session?.user.description }
                         ></textarea>
                     </div>
 

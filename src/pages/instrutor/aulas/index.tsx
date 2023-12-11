@@ -3,7 +3,6 @@ import WithAuth from "@/(components)/WithAuth"
 import axios from "axios"
 import useSWR from "swr"
 import type { GetServerSideProps } from 'next'
-import { useUser } from "@/(context)/userctx"
 import { IFullEvent, IFullRoom, IFullStudio } from "@/(types)/models"
 import {
     H1,
@@ -100,7 +99,6 @@ const testEventsList = [
 ]
 
 const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) => {
-    const { user } = useUser()
     const { setToast } = useToaster()
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )

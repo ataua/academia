@@ -3,7 +3,6 @@ import WithAuth from '@/(components)/WithAuth';
 import Image from 'next/image';
 import InputMask from 'react-input-mask';
 import { useToaster } from '@/(context)/toasterctx';
-import { useUser } from '@/(context)/userctx';
 import { NewUserSchema } from '@/(schemas)/models.zod';
 import { IFullUser } from '@/(types)/models'
 import {
@@ -42,8 +41,7 @@ export const getServerSideProps = ( async ( context ) => {
 } ) satisfies GetServerSideProps<{ users: IFullUser[] }>
 
 const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
-    const session = useSession()
-    const { user } = useUser()
+    const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()

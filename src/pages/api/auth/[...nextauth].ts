@@ -37,15 +37,10 @@ export const authOptions: NextAuthOptions = {
                     } );
 
                     const userData: IFullUser = response.data;
+                    delete userData.password;
 
                     if ( userData.id ) {
-                        const user: User = {
-                            id: userData.id,
-                            name: userData.name,
-                            email: userData.email,
-                            role: userData.role
-                        }
-                        return user
+                        return userData
                     }
                     return null
                 } catch ( error ) {
@@ -85,7 +80,7 @@ export const authOptions: NextAuthOptions = {
             }
         },
         session: async ( { session, token } ) => {
-            session.user = token
+            session.user = token as IFullUser
             return session
         }
     },
