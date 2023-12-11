@@ -2,18 +2,20 @@ import axios from "axios";
 import { GetServerSidePropsContext, PreviewData } from "next";
 import { ParsedUrlQuery } from "querystring";
 
-const ssaxios = ( context: GetServerSidePropsContext<ParsedUrlQuery, PreviewData> ) => axios.create( {
+const server = ( context: GetServerSidePropsContext<ParsedUrlQuery, PreviewData> ) => axios.create( {
     baseURL: process.env.NEXT_PUBLIC_API_URL,
     headers: context.req.headers,
     withCredentials: true,
 } )
 
+const client = axios.create( {
+    baseURL: process.env.NEXT_PUBLIC_API_URL,
+    withCredentials: true,
+} )
+
 const api = {
-    server: ssaxios,
-    client: axios.create( {
-        baseURL: process.env.NEXT_PUBLIC_API_URL,
-        withCredentials: true,
-    } )
+    server,
+    client
 }
 
 export default api
