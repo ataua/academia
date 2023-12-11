@@ -21,7 +21,7 @@ const Header = () => {
 
     return (
         <div className='mb-[120px]'>
-            { session?.user.id && (
+            { session?.user?.id && (
                 <ul className={ `fixed end-2 w-[120px] flex flex-col rounded-b-2xl py-3 px-6 bg-gradient-to-tr from-b1 to-slate-400 transition-all ease-in-out duration-[280ms] z-40 right-4 ${ show ? 'top-[120px]' : 'top-0' }` }
                 >
                     <li className='w-100 text-center'>
@@ -65,12 +65,12 @@ const Header = () => {
                     </li>
 
                     <li className="flex gap-8 items-center ml-auto mr-6">
-                        { session?.user.id && <>
+                        { session?.user?.id && <>
                             <Image
-                                src={ session?.user.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ session?.user.imageId }` : DefaultUserImage }
+                                src={ session?.user?.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ session?.user?.imageId }` : DefaultUserImage }
                                 width={ 80 }
                                 height={ 80 }
-                                alt={ session?.user.name || 'Imagem do usuário' }
+                                alt={ session?.user?.name || 'Imagem do usuário' }
                                 className='w-[80px] h-[80px] max-h-[80px] max-w-[80px] object-cover rounded-full drop-shadow-[2px_3px_0_rgb(255_165_0)] hover:cursor-pointer'
                                 priority
                                 onClick={ handleShow }

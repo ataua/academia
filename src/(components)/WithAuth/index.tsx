@@ -14,11 +14,11 @@ const WithAuth = (
     const { data: session, status } = useSession()
     const { setToast } = useToaster()
     const isAuthorized = useMemo( () => {
-        const isAdmin = session?.user!.role as string === 'admin'
-        const isInstructor = ( session?.user.role as string ).startsWith( 'instructor' ) || isAdmin
-        const isLoggedIn = isInstructor || session?.user!.role as string === 'user'
+        const isAdmin = session?.user?.role === 'admin'
+        const isInstructor = session?.user?.role.startsWith( 'instructor' ) || isAdmin
+        const isLoggedIn = isInstructor || session?.user?.role === 'user'
 
-        return !session?.user || !session?.user.role ||
+        return !session?.user || !session?.user?.role ||
             ( role === 'admin' && isAdmin ) ||
             ( role === 'instructor' && isInstructor ) ||
             ( role === 'user' && isLoggedIn )
@@ -35,7 +35,7 @@ const WithAuth = (
         }
     }, [ isAuthorized, setToast, status ] );
 
-    return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user.role as string } />
+    return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user?.role as string } />
 
 };
 
