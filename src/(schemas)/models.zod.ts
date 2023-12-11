@@ -179,21 +179,18 @@ export const NewStudioSchema = z.object( {
         .trim(),
     address: z.string( { required_error: 'Favor fornecer um endereço.' } )
         .trim(),
-    phone: z.string({ required_error: 'Favor fornecer um telefone.' })
-        .regex( /^\(\d{2}\)\d{5}-\d{3,4}$/, "Formato: (00) 00000-0000" ),
-    email: z.string()
+    phone: z.string( { required_error: 'Favor fornecer um telefone.' } )
+        .regex( /^\(\d{2}\)\s\d{4,5}-\d{3,4}_*$/, "Formato: (00) 00000-0000" ),
+    email: z.string( { required_error: 'Favor fornecer um e-mail.' } )
         .trim()
-        .email( 'Formato de e-mail inválido.' )
-        .optional(),
+        .email( 'Formato de e-mail inválido.' ),
     website: z.string()
         .trim()
         .regex( /^(?!\s)+(https?:\/\/)?[a-z]+(\.[a-z]+)+$/, "Informe uma URL válida." )
         .optional(),
     description: z.string()
         .optional(),
-    adminId: z.string()
-        .uuid()
-        .optional()
+    adminId: z.string( { required_error: 'Selecione um responsável.' } )
 } );
 
 export const RoomSchema = z.object( {
