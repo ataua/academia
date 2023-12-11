@@ -1,4 +1,5 @@
 import { IUser } from '@/(types)/models';
+import { Button } from '@blueprintjs/core';
 import { useRef, useState } from 'react';
 import InputMask from 'react-input-mask'
 import { ZodFormattedError } from 'zod';
@@ -158,12 +159,14 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
             </div>
 
             <div className='flex flex-row w-100 gap-2 p-2'>
-                <button type="submit"
+                <Button type="submit"
+                    intent='primary'
                     className="btn"
-                >Enviar</button>
-                <button type="reset"
+                >Enviar</Button>
+                <Button type="reset"
+                    intent='danger'
                     className="btn"
-                >Limpar</button>
+                >Limpar</Button>
             </div>
 
         </form >

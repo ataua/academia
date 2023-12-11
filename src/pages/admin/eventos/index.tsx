@@ -210,7 +210,12 @@ const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
                                 />
                             </FormGroup>
 
-                            <Button className='ml-[auto]' text="Atualizar" type="submit" />
+                            <Button
+                                text="Atualizar"
+                                type="submit"
+                                intent="primary"
+                                className='btn ml-[auto]'
+                            />
                         </form>
                     </Card>
 

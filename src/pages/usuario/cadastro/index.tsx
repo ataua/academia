@@ -309,13 +309,15 @@ const ProfileComponent = () => {
                     </div>
 
                     <div className='flex flex-row w-100 gap-2 p-2'>
-                        <button type="button"
+                        <Button type="button"
+                            intent="primary"
                             onClick={ handleSubmit }
                             className="btn"
-                        >Enviar</button>
-                        <button type="reset"
+                        >Enviar</Button>
+                        <Button type="reset"
+                            intent='danger'
                             className="btn"
-                        >Limpar</button>
+                        >Limpar</Button>
                     </div>
 
                 </form >

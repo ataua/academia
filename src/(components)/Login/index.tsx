@@ -4,6 +4,7 @@ import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/(schemas)/models.zod"
 import { ZodFormattedError } from "zod"
 import { useToaster } from "@/(context)/toasterctx"
+import { Button } from "@blueprintjs/core"
 
 const Login = () => {
     const { setToast } = useToaster()
@@ -67,22 +68,24 @@ const Login = () => {
 
             <div className='flex flex-row w-100 gap-2 p-2'>
 
-                {/* <button
+                {/* <Button
                     type="button"
                     className="btn"
                     onClick={ () => signIn( 'email' ) }
-                >Esqueci a senha</button> */}
+                >Esqueci a senha</Button> */}
 
-                <button
+                <Button
                     type="submit"
+                    intent='primary'
                     className="btn"
-                >Enviar</button>
+                >Enviar</Button>
 
-                <button
+                <Button
                     type="reset"
+                    intent='danger'
                     onClick={ () => setErrors( undefined ) }
                     className="btn"
-                >Limpar</button>
+                >Limpar</Button>
 
             </div>
         </form >

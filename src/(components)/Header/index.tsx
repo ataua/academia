@@ -38,7 +38,7 @@ const Header = () => {
                             type='button'
                             fill large
                             intent='danger'
-                            className='rounded-md'
+                            className='btn'
                         >Sair</Button>
                     </li>
                 </ul>

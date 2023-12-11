@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Login from '@/(components)/Login';
 import NewUser from '@/(components)/NewUser';
+import { Button } from '@blueprintjs/core';
 
 const Welcome = () => {
     const [ option, setOption ] = useState<string>( '' )
@@ -17,20 +18,22 @@ const Welcome = () => {
         <h2>Seja bem-vindo(a)</h2>
         <div className='flex flex-row w-100 gap-2 p-2'>
 
-            <button
+            <Button
                 className='btn'
+                intent='primary'
                 onClick={ () => setOption( 'login' ) }
-            >Entrar</button>
+            >Entrar</Button>
 
-            <button
+            <Button
                 className='btn'
+                intent='danger'
                 onClick={ () => setOption( 'signin' ) }
-            >Novo usuário</button>
+            >Novo usuário</Button>
 
-            {/* <button
+            {/* <Button
                 onClick={ () => signIn( 'google', {}, '/' ) }
                 className="btn hover:bg-white hover:text-blue-500"
-            > Signin com Google </button> */}
+            > Signin com Google </Button> */}
 
         </div>
         { option === '' && (
