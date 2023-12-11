@@ -2,8 +2,8 @@ import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 // import GoogleProvider from "next-auth/providers/google";
 // import EmailProvider from 'next-auth/providers/email'
-import axios from 'axios';
 import { IFullUser } from "@/(types)/models";
+import api from "@/(lib)/axios";
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -31,7 +31,7 @@ export const authOptions: NextAuthOptions = {
                         return null
                     };
 
-                    const response = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
+                    const response = await api.client.post( `/users/email/`, {
                         email: credentials?.email,
                         password: credentials?.password
                     } );
