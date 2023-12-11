@@ -12,10 +12,11 @@ import {
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { RiAdminFill } from "react-icons/ri"
-import { useCallback, useMemo, useState } from "react"
+import { useState } from "react"
 import { Calendar } from 'react-big-calendar';
 import { end, localizer, messages, start, tomorrow } from "@/(lib)/calendar"
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+import api from "@/(lib)/axios"
 
 interface IError {
     name: string;
@@ -26,9 +27,7 @@ interface IError {
 
 export const getServerSideProps = ( async ( context ) => {
 
-    const response = await axios.get(
-        `${ process.env.NEXT_PUBLIC_API_URL }/studios`,
-    )
+    const response = await api.server( context ).get( `/studios` )
 
     // const studios: IFullStudio[] = response.data
     const studios: IFullStudio[] = [
@@ -108,9 +107,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
     // const { data: eventsList, isLoading, error } = useSWR<any>(
     //     null,
-    //     () => axios.get(
-    //         `${ process.env.NEXT_PUBLIC_API_URL }/instructors/${ user.id }/events`
-    //     )
+    //     () => api.client.get(`/instructors/${ user.id }/events`)
     //     .then( ( { data } ) => data )
     //         .catch( error => {
     //         setToast( {

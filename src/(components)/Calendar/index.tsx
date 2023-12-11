@@ -2,13 +2,13 @@ import { useSession } from 'next-auth/react';
 import { Suspense } from 'react';
 import useSWR from 'swr';
 import Loading from '@/(components)/Loading';
-import axios from 'axios';
 import type { GetServerSideProps } from 'next'
+import api from '@/(lib)/axios';
 
 const Calendar = () => {
     const { data: session } = useSession();
-    const { data: events, isLoading, error } = useSWR( `/api/v1/users/${ session?.user?.id }/events`, ( url ) => {
-        const response = axios.get( url )
+    const { data: events, isLoading, error } = useSWR( `/users/${ session?.user?.id }/events`, ( url ) => {
+        const response = api.client.get( url )
             .then( ( { data } ) => {
                 console.log( data )
             } )

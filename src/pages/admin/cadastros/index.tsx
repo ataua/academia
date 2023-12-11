@@ -1,6 +1,5 @@
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import WithAuth from '@/(components)/WithAuth';
-import axios from 'axios';
 import Image from 'next/image';
 import InputMask from 'react-input-mask';
 import { useToaster } from '@/(context)/toasterctx';
@@ -24,7 +23,8 @@ import {
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { ZodFormattedError } from 'zod';
 import type { GetServerSideProps } from 'next'
-import { getSession, useSession } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
+import api from '@/(lib)/axios';
 
 interface IError {
     name: string[];
@@ -37,9 +37,7 @@ interface IError {
 
 
 export const getServerSideProps = ( async ( context ) => {
-    const { data: users } = await axios.get(
-        `${ process.env.NEXT_PUBLIC_API_URL }/users`
-    )
+    const { data: users } = await api.server( context ).get( `/users` )
     return { props: { users } }
 } ) satisfies GetServerSideProps<{ users: IFullUser[] }>
 
@@ -81,8 +79,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     }, [ filterOptions, inputValue, usersList ] );
 
     const changeRole = useCallback( ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
-        axios.post(
-            `${ process.env.NEXT_PUBLIC_API_URL }/roles/${ id }`,
+        api.client.post(
+            `/roles/${ id }`,
             { role },
         )
             .then( ( status ) => {
@@ -132,8 +130,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
         const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             setErrors( undefined )
-            axios.post(
-                `${ process.env.NEXT_PUBLIC_API_URL }/users`, userData )
+            api.client.post( `/users`, userData )
                 .then( ( { data, status } ) => {
                     if ( status === 201 || status === 200 ) {
                         ( e.target as HTMLFormElement ).reset()

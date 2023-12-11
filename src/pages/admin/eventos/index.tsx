@@ -1,5 +1,6 @@
 import WithAuth from "@/(components)/WithAuth";
 import { useToaster } from "@/(context)/toasterctx";
+import api from "@/(lib)/axios";
 import { IFullEvent } from "@/(types)/models"
 import {
     Button,
@@ -12,7 +13,6 @@ import {
     Section,
     SectionCard
 } from "@blueprintjs/core"
-import axios from "axios";
 import { GetServerSideProps } from "next"
 import { FormEvent, useState } from "react"
 
@@ -50,7 +50,7 @@ export const getServerSideProps = ( async ( context ) => {
         },
     ]
 
-    // const { data: events } = await axios.get<IFullEvent[]>( `${ process.env.NEXT_PUBLIC_API_URL }/events` )
+    // const { data: events } = await api.server(context).get<IFullEvent[]>( `/events` )
 
     return { props: { events } }
 

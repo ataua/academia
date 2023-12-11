@@ -1,7 +1,7 @@
 import { signOut, useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { UserCtx, defaultUser } from './userctx';
-import axios from 'axios';
+import api from '@/(lib)/axios';
 
 const UserContext = ( { children }: { children: React.ReactNode } ) => {
     const [ user, setUser ] = useState( defaultUser )
@@ -10,8 +10,8 @@ const UserContext = ( { children }: { children: React.ReactNode } ) => {
 
     useEffect( () => {
         if ( !!session?.user?.email && ( session?.user?.email !== user.email ) ) {
-            axios.post(
-                `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`,
+            api.client.post(
+                `/users/email/`,
                 { email: session?.user?.email }
             )
                 .then( ( { data: userData } ) => {

@@ -1,5 +1,5 @@
 import { useToaster } from "@/(context)/toasterctx";
-import axios from "axios"
+import api from "@/(lib)/axios";
 import Image from "next/image";
 import { Dispatch, SetStateAction, useRef, useState } from "react"
 
@@ -34,8 +34,8 @@ const ImageForm = (
         if ( !imageForm.current ) return null
         const formData = new FormData( imageForm.current )
         formData.append( 'name', title )
-        axios.post(
-            `${ process.env.NEXT_PUBLIC_API_URL }/images`,
+        api.client.post(
+            `/images`,
             formData,
             { headers: { 'Content-Type': 'multipart/form-data' } }
         )

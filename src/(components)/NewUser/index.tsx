@@ -5,7 +5,7 @@ import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
 import { useToaster } from "@/(context)/toasterctx";
-import axios from "axios";
+import api from "@/(lib)/axios";
 
 interface IError {
     name?: string[];
@@ -28,12 +28,12 @@ const NewUser = () => {
         e.preventDefault
         setUsername( e.target.value.trim() )
     }
-    
+
     const createImage = async () => {
         if ( !imageForm.current ) return null
         const formData = new FormData( imageForm.current )
         formData.append( 'name', 'Imagem do perfil' )
-        const imageData = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/images`, formData, { headers: { 'Content-Type': 'multipart/form-data' } } )
+        const imageData = await api.client.post( `/images`, formData, { headers: { 'Content-Type': 'multipart/form-data' } } )
         return imageData.data
     }
 
@@ -50,7 +50,7 @@ const NewUser = () => {
                 if ( imageId ) {
                     userInfo.imageId = imageId
                 }
-                const res = await axios.post( `${ process.env.NEXT_PUBLIC_API_URL }/users`, userInfo );
+                const res = await api.client.post( `/users`, userInfo );
                 switch ( res.status ) {
                     case 201:
                         const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );

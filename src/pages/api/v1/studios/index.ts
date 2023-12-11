@@ -8,6 +8,7 @@ const StudioRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
         switch ( req.method ) {
 
             case 'GET':
+                await checkRole( 'user', req, res )
                 return await getStudiosRoute( req, res )
 
             case 'POST':

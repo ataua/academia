@@ -15,6 +15,7 @@ import {
     Dialog
 } from "@blueprintjs/core";
 import Loading from "@/(components)/Loading";
+import api from "@/(lib)/axios";
 
 interface IError {
     name?: string[];
@@ -53,8 +54,8 @@ const ProfileComponent = () => {
     const updateImage = ( event: React.FormEvent<HTMLFormElement> ) => {
         event.preventDefault();
         const body = new FormData( event.target as HTMLFormElement );
-        axios.patch(
-            `${ process.env.NEXT_PUBLIC_API_URL }/images/${ user?.imageId }`,
+        api.client.patch(
+            `/images/${ user?.imageId }`,
             body,
             { headers: { 'Content-Type': 'multipart/form-data' } }
         )
@@ -89,8 +90,8 @@ const ProfileComponent = () => {
         if ( validation.success ) {
             setErrors( undefined )
             delete userInfo?.password_confirmation;
-            axios.patch(
-                `${ process.env.NEXT_PUBLIC_API_URL }/users/${ user.id }`,
+            api.client.patch(
+                `/users/${ user.id }`,
                 userInfo
             )
                 .then( ( { data, status } ) => {
