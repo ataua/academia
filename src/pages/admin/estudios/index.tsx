@@ -13,12 +13,13 @@ import { FormEvent, useState, useEffect, useRef } from "react"
 import { useToaster } from "@/(context)/toasterctx";
 import { NewStudioSchema } from "@/(schemas)/models.zod";
 import { ZodFormattedError } from "zod";
-import { IFullRoom, IFullStudio, IFullUser } from "@/(types)/models";
+import { IFullRoom, IFullStudio, IFullUser, IStudio } from "@/(types)/models";
 import ReactInputMask from "react-input-mask";
 import axios from "axios";
 import ImageForm from "@/(components)/ImageForm";
 import Link from "next/link";
 import api from "@/(lib)/axios";
+import StudioForm from "@/(components)/StudioForm";
 
 export const getServerSideProps = ( async ( context ) => {
     const adminListReq = await api.server( context ).get( `/users` )
@@ -44,66 +45,58 @@ const AdminStudioComponent = (
 ) => {
     const { setToast } = useToaster()
     const [ studiosList, setStudiosList ] = useState<IFullStudio[]>( studios )
-    const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
-    const [ studioAdmin, setStudioAdmin ] = useState<IFullUser>()
-    const [ studioAdminPopupData, setStudioAdminPopupData ] = useState( { open: false, id: '', name: '' } )
     const [ roomPopupData, setRoomPopupData ] = useState<{ open: boolean, rooms: IFullRoom[] | undefined }>( { open: false, rooms: undefined } )
     const [ imageId, setImageId ] = useState<number | undefined>( undefined )
     const [ studioPopupData, setStudioPopupData ] = useState<{ open: boolean, studio: IFullStudio | undefined }>( { open: false, studio: undefined } )
 
-    const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
-        e.preventDefault()
-        const formData = new FormData( e.target as HTMLFormElement )
-        if ( imageId ) {
-            formData.append( 'imageId', imageId.toString() )
-        }
-        const studioData = Object.fromEntries( formData )
-        const validation = NewStudioSchema.safeParse( studioData )
-        if ( validation.success ) {
-            setErrors( undefined )
-            api.client.post(
-                `/studios`,
-                studioData
-            )
-                .then( ( { data } ) => {
-                    if ( data.id ) {
-                        setStudiosList( [ ...studiosList, data ] )
-                        setToast( {
-                            message: 'Estúdio criado com sucesso.',
-                            intent: 'success',
-                            icon: 'tick',
-                            key: Date.now()
-                        } );
-                        ( e.target as HTMLFormElement ).reset();
-                    } else {
-                        setToast( {
-                            message: 'Erro ao criar estúdio.',
-                            intent: 'danger',
-                            icon: 'cross',
-                            key: Date.now()
-                        } );
-                    }
-                } )
-                .catch( error => {
-                    console.log( error )
+
+    const createStudio = ( studioData: IStudio ) => {
+        const res = api.client.post(
+            `/studios`,
+            studioData
+        )
+            .then( ( { data } ) => {
+                if ( data.id ) {
+                    setStudiosList( [ ...studiosList, data ] )
+                    setToast( {
+                        message: 'Estúdio criado com sucesso.',
+                        intent: 'success',
+                        icon: 'tick',
+                        key: Date.now()
+                    } );
+                    return true
+                } else {
                     setToast( {
                         message: 'Erro ao criar estúdio.',
                         intent: 'danger',
                         icon: 'cross',
                         key: Date.now()
-                    } )
+                    } );
+                    return false
+                }
+            } )
+            .catch( error => {
+                console.log( error )
+                setToast( {
+                    message: 'Erro ao criar estúdio.',
+                    intent: 'danger',
+                    icon: 'cross',
+                    key: Date.now()
                 } )
-        } else {
-            console.log( validation )
-
-            console.log( validation.error )
-            setErrors( validation?.error?.format() )
-        }
+                return false
+            } )
+        return res
     }
 
-    const handleEditStudio = () => {
+    const updateStudio = ( studioData: IStudio ) => {
+        console.log( studioData )
 
         setStudioPopupData( { open: false, studio: undefined } )
+
+        const res = new Promise<boolean>( ( resolve, reject ) => {
+            return true
+        } )
+        return res
     }
 
 
@@ -111,153 +104,12 @@ const AdminStudioComponent = (
         <>
             <h1>Gerenciamento de Estúdios</h1>
 
-            <Section title="Inserir Novo Estúdio" className='mb-4' collapsible>
-
-                <SectionCard padded={ true }
-                    className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
-                >
-
-                    <ImageForm
-                        label='Imagem'
-                        title='Imagem do Estúdio'
-                        show={ true }
-                        width={ 800 }
-                        height={ 600 }
-                        setImageId={ setImageId }
-                    />
-                </SectionCard>
-
-                <SectionCard padded={ true }
-                    className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
-                >
-                    <form onSubmit={ handleSubmit }
-                        onChange={ () => { setErrors( undefined ) } }
-                        className='flex flex-col gap-2'
-                    >
-                        <label
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <span className='min-w-[150px]'>Nome</span>
-                            <input name='name'
-                                placeholder="Nome"
-                                className='w-full'
-                            />
-                        </label>
-                        { errors?.name?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
-
-
-                        <label
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <span className='min-w-[150px]'>Endereço</span>
-                            <input name='address'
-                                placeholder="Endereço"
-                                className='w-full'
-                            />
-                        </label>
-                        { errors?.address?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
-
-                        <label
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <span className='min-w-[150px]'>Telefone</span>
-                            <ReactInputMask type='tel' mask="(99) 99999-9999" name='phone' placeholder="(41) 00000-0000" />
-                        </label>
-                        { errors?.address?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
-
-                        <label
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <span className='min-w-[150px]'>E-mail</span>
-                            <input id="email" name='email'
-                                placeholder="exemplo@email.com"
-                                className='w-full'
-                            />
-                        </label>
-                        { errors?.email?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
-
-                        <div
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <input
-                                hidden
-                                type="text"
-                                name="adminId"
-                                value={ studioAdmin?.id }
-                            />
-                            <span className='min-w-[150px]'>Responsável</span>
-                            <Button
-                                text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
-                                type="button"
-                                onClick={ () => setStudioAdminPopupData( ( data ) => ( { ...data, open: true } ) ) }
-                                intent='primary'
-                                className='btn'
-                            />
-                            { studioAdmin && <span>{ studioAdmin.name } { studioAdmin.lastName }</span> }
-                            { errors?.adminId?._errors?.map( error => (
-                                <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                            ) ) }
-                        </div>
-
-                        <label
-                            className='w-full flex flex-row gap-6'
-                        >
-                            <span className='min-w-[150px]'>Descriçao</span>
-                            <TextArea fill
-                                name='description' id='description'
-                                placeholder="Dados do estúdio"
-                            />
-                        </label>
-                        <div className='flex'>
-                            <Button
-                                className='btn ml-[auto]'
-                                text="Limpar"
-                                type="reset"
-                                intent='danger'
-                                onClick={ () => setErrors( undefined ) }
-                            />
-                            <Button
-                                className='btn ml-4'
-                                text="Confirmar"
-                                type="submit"
-                                intent='primary'
-                            />
-                        </div>
-                    </form>
-
-                </SectionCard>
-
-                <Dialog
-                    title="Selecionar responsável"
-                    onClose={ () => setStudioAdminPopupData( ( data ) => ( {
-                        ...data,
-                        open: false,
-                    } ) ) }
-                    isOpen={ studioAdminPopupData.open }
-                >
-                    <div className='flex flex-col p-2 gap-2'>
-                        { adminList?.map( admin => <Button
-                            key={ admin.id }
-                            text={ admin.name + ' ' + admin.lastName }
-                            className='btn w-full'
-                            intent='success'
-                            onClick={ () => {
-                                setStudioAdmin( admin );
-                                setStudioAdminPopupData( ( data ) => ( { ...data, open: false } ) )
-                            } }
-                        /> ) }
-                    </div>
-                </Dialog>
-
-            </Section >
+            <StudioForm
+                title="Novo Estúdio"
+                schema={ NewStudioSchema }
+                handleApiRequest={ createStudio }
+                adminList={ adminList }
+            />
 
             <Section title="Estúdios" collapsible>
                 <SectionCard padded={ true } className="w-full">
@@ -294,7 +146,7 @@ const AdminStudioComponent = (
                                                 { studio.description }
                                             </div>
                                             <div className="text-gray-500">
-                                                { studio.adminId }
+                                                { adminList.find( admin => admin.id === studio.adminId )?.name }
                                             </div>
                                         </div>
                                         <div className="flex flex-col text-left gap-4">
@@ -336,26 +188,28 @@ const AdminStudioComponent = (
                         setStudioPopupData( { open: false, studio: undefined } )
                     } }
                     isOpen={ studioPopupData.open }
+                    className='w-full sm:w-[80vw]'
                 >
-                    < Button
-                        key={ studioPopupData?.studio?.id }
-                        text={ studioPopupData?.studio?.name }
-                        onClick={ handleEditStudio }
+                    <StudioForm
+                        // title="Alterar Estúdio"
+                        schema={ NewStudioSchema }
+                        handleApiRequest={ updateStudio }
+                        adminList={ adminList }
+                        studioData={ studioPopupData.studio }
+                        admin={ adminList.find( user => user.id === studioPopupData.studio?.adminId ) }
                     />
                 </Dialog>
 
                 <Dialog
                     title="Salas"
                     onClose={ () => {
-                        setStudioPopupData( { open: false, studio: undefined } )
+                        setRoomPopupData( { open: false, rooms: undefined } )
                     } }
-                    isOpen={ studioPopupData.open }
+                    isOpen={ roomPopupData.open }
                 >
                     < Button
-                        key={ studioPopupData?.studio?.id }
-                        text={ studioPopupData?.studio?.name }
                         onClick={ () => {
-                            setStudioPopupData( { open: false, studio: undefined } )
+                            setRoomPopupData( { open: false, rooms: undefined } )
                         } }
                     />
                 </Dialog>
