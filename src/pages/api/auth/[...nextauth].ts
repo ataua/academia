@@ -78,18 +78,14 @@ export const authOptions: NextAuthOptions = {
     ],
     callbacks: {
         jwt: async ( { token, user, account } ) => {
-            if ( user ) {
-                token.role = user.role
-                token.accessToken = account?.access_token
+            return {
+                ...token,
+                ...user,
+                ...account
             }
-            return token
         },
         session: async ( { session, token } ) => {
-            session.user.role = token.role;
-            if ( session?.user ) {
-                session.user.role = token.role
-                session.accessToken = token.accessToken
-            }
+            session.user = token
             return session
         }
     },

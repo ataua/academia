@@ -1,12 +1,11 @@
 import Err from "@/(lib)/err";
 import { NextApiRequest, NextApiResponse } from "next";
 import { getToken } from "next-auth/jwt";
-import { GetSessionParams, getSession } from "next-auth/react";
 import { NextResponse } from "next/server";
 
 const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+        const token = await getToken( { req, secret: process.env.NEXTAUTH_SECRET } )
 
         const isGest = !token || !token?.role
         if ( isGest ) throw new Err( 401, "Não autenticado" )
