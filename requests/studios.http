@@ -1,5 +1,8 @@
 @URL =http://localhost:3000/api/v1/studios
 
+### options
+OPTIONS {{URL}}
+
 ### criar studio
 POST {{URL}}
 Content-Type: application/json

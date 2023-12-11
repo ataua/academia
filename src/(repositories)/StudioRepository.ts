@@ -35,8 +35,7 @@ export const getStudios = async () => {
         const studios = await StudioModel.findAll( {
             include: [ {
                 model: RoomModel,
-            }, {
-                model: InstructorModel,
+                as: 'rooms',
             } ],
         } );
         return studios;
