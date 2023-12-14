@@ -6,13 +6,15 @@ import { useSession } from 'next-auth/react';
 import { IFullUser } from '@/(types)/models';
 
 const Home = () => {
-    const { data: session } = useSession()
+    const { data: session, status } = useSession()
 
     return (
         <Suspense fallback={ <Loading /> }>
-            { session?.user?.id
-                ? <User user={ session?.user as IFullUser } />
-                : <Welcome />
+            { status === 'loading'
+                ? <Loading />
+                : session?.user?.id
+                    ? <User user={ session?.user as IFullUser } />
+                    : <Welcome />
             }
         </Suspense>
     )
