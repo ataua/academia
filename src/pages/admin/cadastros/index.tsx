@@ -308,7 +308,16 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                                         <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
                                     </div>
                                     <div className='grid place-content-center max-sm:hidden'>
-                                        <Image alt='profile image' src={ imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }` : DefaultUserImage } width={ 120 } height={ 120 } className='max-w-[120px] max-h-[120px] aspect-auto object-cover' />
+                                        <Image
+                                            alt='profile image'
+                                            src={ imageId
+                                                ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }`
+                                                : DefaultUserImage
+                                            }
+                                            width={ 120 }
+                                            height={ 120 }
+                                            className='max-w-[120px] max-h-[120px] aspect-auto object-cover'
+                                        />
                                     </div>
                                 </div>
                             </div>

@@ -80,4 +80,10 @@
         vertical-align: middle;
     }
 
+    img,
+    image {
+        @apply h-auto;
+        aspect-ratio: initial;
+    }
+
 }

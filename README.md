@@ -8,7 +8,9 @@ Produção:
 Homologação: [https://agendamento-delta.vercel.app/](https://agendamento-delta.vercel.app/)
 ## Repositório: [**https://gitlab.com/casa-de-elo/agendamento**](https://gitlab.com/casa-de-elo/agendamento)
 
-Obs.: a branch <code>**main**</code> não aceita **push direto**, apenas **merge request**; deve-se utilizar o [GitFlow](https://www.atlassian.com/br/git/tutorials/comparing-workflows/gitflow-workflow), jogando as atualizações na branch **dev**, e a partir dessa, solicitar o *merge request*.
+Obs.: a branch <code>**main**</code> não aceita **push direto**, apenas **merge request**; deve-se utilizar o [GitFlow](https://www.atlassian.com/br/git/tutorials/comparing-workflows/gitflow-workflow), jogando as atualizações na branch **dev**; da branch **dev** é feito o push a partir da branch **homolog** e a partir dessa, solicitar o *merge request* para a **main**.
+A branch **homolog** gera automaticamente a versão de homologação.
+
 1. Clone:
     ```bash
     # SSH:

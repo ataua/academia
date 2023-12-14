@@ -10,7 +10,6 @@ const Home = () => {
 
     return (
         <Suspense fallback={ <Loading /> }>
-            <pre>{ JSON.stringify( session?.user, null, 2 ) }</pre>
             { session?.user?.id
                 ? <User user={ session?.user as IFullUser } />
                 : <Welcome />

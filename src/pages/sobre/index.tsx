@@ -14,6 +14,7 @@ const About = () => {
                     width={ 600 }
                     height={ 200 }
                     className="mx-auto my-6"
+                    priority
                 />
                 <p className='mx-auto my-8 text-blue-400 hover:text-blue-200 text-center w-full'><a href="https://casa-de-elo.com.br">Casa de Elo</a></p>
             </div>

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link"
 import Shiva from '@public/assets/images/shiva.png'
 import Image from "next/image"
@@ -12,9 +13,9 @@ const Footer = () => {
                     src={ Shiva }
                     alt='shiva'
                     width={ 632 }
-                    height={ 320 }
                     className='mx-auto pt-10 '
                     loading='lazy'
+                    priority={ false }
                 />
             </div>
 

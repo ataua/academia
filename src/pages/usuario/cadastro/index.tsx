@@ -130,7 +130,15 @@ const ProfileComponent = () => {
             <Section title="Alterar Imagem" className='w-full mb-4'>
 
                 <div className="flex flex-row align-center justify-evenly p-4">
-                    <Image src={ session?.user?.imageId ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ session?.user?.imageId }` : DefaultUserImage } alt='imagem do perfil' width={ 200 } height={ 200 } />
+                    <Image
+                        src={ session?.user?.imageId
+                            ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ session?.user?.imageId }`
+                            : DefaultUserImage
+                        }
+                        alt='imagem do perfil'
+                        width={ 200 }
+                        height={ 200 }
+                    />
 
                     <Button intent='primary' className='btn self-center' onClick={ () => setOpenImagePopup( true ) }>Alterar</Button>
                 </div>
