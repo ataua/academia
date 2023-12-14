@@ -5,22 +5,26 @@ import {
     SectionCard,
     H3,
     TextArea,
-    Dialog
+    Dialog,
+    Divider
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
 import { GetServerSideProps } from "next"
-import { FormEvent, useState, useEffect, useRef } from "react"
+import { useState } from "react"
 import { useToaster } from "@/(context)/toasterctx";
 import { NewStudioSchema } from "@/(schemas)/models.zod";
 import { ZodFormattedError } from "zod";
-import { IFullRoom, IFullStudio, IFullUser, IStudio } from "@/(types)/models";
+import { IFullRoom, IFullStudio, IFullUser, IRoom, IStudio } from "@/(types)/models";
 import ReactInputMask from "react-input-mask";
 import axios from "axios";
 import ImageForm from "@/(components)/ImageForm";
 import Link from "next/link";
 import api from "@/(lib)/axios";
 import StudioForm from "@/(components)/StudioForm";
-
+import RoomForm from "@/(components)/RoomForm";
+import { FaPhoneAlt } from "react-icons/fa";
+import { MdOutlineAlternateEmail } from "react-icons/md";
+import { ImHome } from "react-icons/im";
 export const getServerSideProps = ( async ( context ) => {
     const adminListReq = await api.server( context ).get( `/users` )
     const studiosReq = await api.server( context ).get( `/studios` )
@@ -44,11 +48,8 @@ const AdminStudioComponent = (
     { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] }
 ) => {
     const { setToast } = useToaster()
-    const [ studiosList, setStudiosList ] = useState<IFullStudio[]>( studios )
-    const [ roomPopupData, setRoomPopupData ] = useState<{ open: boolean, rooms: IFullRoom[] | undefined }>( { open: false, rooms: undefined } )
-    const [ imageId, setImageId ] = useState<number | undefined>( undefined )
+    const [ studioList, setStudioList ] = useState<IFullStudio[]>( studios )
     const [ studioPopupData, setStudioPopupData ] = useState<{ open: boolean, studio: IFullStudio | undefined }>( { open: false, studio: undefined } )
-
 
     const createStudio = ( studioData: IStudio ) => {
         const res = api.client.post(
@@ -57,7 +58,7 @@ const AdminStudioComponent = (
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
-                    setStudiosList( [ ...studiosList, data ] )
+                    setStudioList( [ ...studioList, data ] )
                     setToast( {
                         message: 'Estúdio criado com sucesso.',
                         intent: 'success',
@@ -89,16 +90,42 @@ const AdminStudioComponent = (
     }
 
     const updateStudio = ( studioData: IStudio ) => {
-        console.log( studioData )
-
-        setStudioPopupData( { open: false, studio: undefined } )
-
-        const res = new Promise<boolean>( ( resolve, reject ) => {
-            return true
-        } )
+        const res = api.client.patch(
+            `/studios/${ studioData.id }`,
+        )
+            .then( ( { data } ) => {
+                if ( data.id ) {
+                    setStudioList( [ ...studioList, data ] )
+                    setToast( {
+                        message: 'Estúdio atualizado.',
+                        intent: 'success',
+                        icon: 'tick',
+                        key: Date.now()
+                    } );
+                    setStudioPopupData( { open: false, studio: undefined } )
+                    return true
+                } else {
+                    setToast( {
+                        message: 'Erro ao atualizar estúdio.',
+                        intent: 'danger',
+                        icon: 'cross',
+                        key: Date.now()
+                    } );
+                    return false
+                }
+            } )
+            .catch( error => {
+                console.log( error )
+                setToast( {
+                    message: 'Erro ao atualizar estúdio.',
+                    intent: 'danger',
+                    icon: 'cross',
+                    key: Date.now()
+                } )
+                return false
+            } )
         return res
     }
-
 
     return (
         <>
@@ -114,8 +141,8 @@ const AdminStudioComponent = (
             <Section title="Estúdios" collapsible>
                 <SectionCard padded={ true } className="w-full">
                     <div className='w-full flex flex-col gap-2'>
-                        { studiosList
-                            ? studiosList.map( ( studio: IFullStudio ) => (
+                        { studioList
+                            ? studioList.map( ( studio: IFullStudio ) => (
                                 <Card
                                     key={ studio.id }
                                     elevation={ 2 }
@@ -124,20 +151,23 @@ const AdminStudioComponent = (
                                     <H3>{ studio.name }</H3>
                                     <div className='w-full flex flex-col sm:flex-row sm:justify-between gap-4'>
                                         <div className="flex flex-col basis-1/3">
-                                            <div className="text-gray-500 text-ellipsis">
+                                            <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
+                                                <FaPhoneAlt />
                                                 { studio.phone }
                                             </div>
-                                            <div className="text-gray-500 text-ellipsis">
+                                            <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
+                                                <MdOutlineAlternateEmail />
                                                 <Link href={ `mailto: ${ studio.email }` } target="_blank">
                                                     { studio.email }
                                                 </Link>
                                             </div>
-                                            <div className="text-gray-500 text-ellipsis">
+                                            <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
                                                 <Link href="{ website }" target="_blank">
                                                     { studio.website }
                                                 </Link>
                                             </div>
-                                            <div className="text-gray-500 text-ellipsis">
+                                            <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
+                                                    <ImHome />
                                                 { studio.address }
                                             </div>
                                         </div>
@@ -158,21 +188,21 @@ const AdminStudioComponent = (
                                                     () => { setStudioPopupData( { open: true, studio } ) }
                                                 }
                                             />
-                                            <Button
-                                                text="Salas"
-                                                intent="success"
-                                                className='btn'
-                                                onClick={
-                                                    () => setRoomPopupData( { open: true, rooms: studio.rooms } )
-                                                }
-                                            />
                                         </div>
                                     </div>
-                                    <div className='flex'>
+                                    <Divider />
+                                    <div className='flex w-full gap-4'>
+                                        <H3>Salas</H3>
+                                        <RoomForm
+                                            room={ { id: 0, studioId: studio.id, name: '', capacity: 0 } as IFullRoom }
+                                            action="create"
+                                        />
                                         { studio.rooms?.map( room => (
-                                            <div key={ room.id }>
-                                                { room.name }
-                                            </div>
+                                            <RoomForm
+                                                key={ room.id }
+                                                room={ room }
+                                                action="update"
+                                            />
                                         ) ) }
                                     </div>
                                 </Card>
@@ -191,26 +221,11 @@ const AdminStudioComponent = (
                     className='w-full sm:w-[80vw]'
                 >
                     <StudioForm
-                        // title="Alterar Estúdio"
                         schema={ NewStudioSchema }
                         handleApiRequest={ updateStudio }
                         adminList={ adminList }
                         studioData={ studioPopupData.studio }
                         admin={ adminList.find( user => user.id === studioPopupData.studio?.adminId ) }
-                    />
-                </Dialog>
-
-                <Dialog
-                    title="Salas"
-                    onClose={ () => {
-                        setRoomPopupData( { open: false, rooms: undefined } )
-                    } }
-                    isOpen={ roomPopupData.open }
-                >
-                    < Button
-                        onClick={ () => {
-                            setRoomPopupData( { open: false, rooms: undefined } )
-                        } }
                     />
                 </Dialog>
             </Section >
