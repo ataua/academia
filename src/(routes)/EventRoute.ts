@@ -30,9 +30,10 @@ export const getEventsByInstructorIdRoute = async ( req: NextApiRequest, res: Ne
         if ( typeof instructorId === 'object' ) {
             instructorId = instructorId[ 0 ]
         }
-        return await getEventsByInstructorIdService( instructorId )
+        const events = await getEventsByInstructorIdService( instructorId )
+        return res.status( 200 ).json( events )
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }
 

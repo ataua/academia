@@ -3,7 +3,7 @@ import WithAuth from "@/(components)/WithAuth"
 import axios from "axios"
 import useSWR from "swr"
 import type { GetServerSideProps } from 'next'
-import { IFullEvent, IFullRoom, IFullStudio } from "@/(types)/models"
+import { IFullEvent, IFullRoom, IFullStudio, IFullUser } from "@/(types)/models"
 import {
     H1,
     Section,
@@ -16,6 +16,7 @@ import { Calendar } from 'react-big-calendar';
 import { end, localizer, messages, start, tomorrow } from "@/(lib)/calendar"
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import api from "@/(lib)/axios"
+import { getToken } from "next-auth/jwt"
 
 interface IError {
     name: string;
@@ -25,98 +26,29 @@ interface IError {
 }
 
 export const getServerSideProps = ( async ( context ) => {
+    const user = await getToken( { req: context.req, secret: process.env.NEXTAUTH_SECRET } )
 
-    const response = await api.server( context ).get( `/studios` )
+    // TODO: get events by room
 
-    // const studios: IFullStudio[] = response.data
-    const studios: IFullStudio[] = [
-        {
-            id: 1,
-            name: "Casa de Elo",
-            address: '',
-            phone: '',
-            adminId: '',
-            email: '',
-            rooms: [
-                {
-                    id: 1,
-                    name: "Sala 1",
-                    capacity: 16,
-                    studioId: 1,
-                },
-                {
-                    id: 2,
-                    name: "Sala 2",
-                    capacity: 28,
-                    studioId: 1,
-                }
-            ]
-        }, {
-            id: 2,
-            name: "Yoga Mudras",
-            address: '',
-            phone: '',
-            adminId: '',
-            email: '',
-            rooms: [
-                {
-                    id: 3,
-                    name: "Sala 3",
-                    capacity: 21,
-                    studioId: 2,
-                },
-                {
-                    id: 4,
-                    name: "Sala 4",
-                    capacity: 19,
-                    studioId: 2,
-                }
-            ]
-        }
-    ]
+    const studiosReq = api.server( context ).get( `/studios` )
+    const eventsReq = api.server( context ).get( `/instructors/${ user?.id }/events` )
+    const [ studiosRes, eventsRes ] = await axios.all( [ studiosReq, eventsReq ] )
+    return { props: { studios: studiosRes.data, events: eventsRes.data } }
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[], events: IFullEvent[] }>
 
-    return {
-        props: { studios }
-    }
-} ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
-
-const testEventsList = [
-    {
-        id: 0,
-        start: new Date( new Date( start ).setHours( 10, 15, 0 ) ), // hoje, 10:15:00 AM
-        end: new Date( new Date( start ).setHours( 11, 0, 0 ) ),
-        title: 'Meeting',
-        allDay: false,
-        resource: 'Room A'
-    }, {
-        id: 1,
-        start: new Date( tomorrow.setHours( 13, 0, 0 ) ),
-        end: new Date( tomorrow.setHours( 13, 0, 0 ) ),
-        title: 'Presentation',
-        allDay: false,
-        resource: 'Room B'
-    },
-]
-
-const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio[], events: IFullEvent[] } ) => {
     const { setToast } = useToaster()
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
+    const [ selectedEvent, setSelectedEvent ] = useState<IFullEvent | undefined>( undefined )
 
-    // const { data: eventsList, isLoading, error } = useSWR<any>(
-    //     null,
-    //     () => api.client.get(`/instructors/${ user.id }/events`)
-    //     .then( ( { data } ) => data )
-    //         .catch( error => {
-    //         setToast( {
-    //             message: 'Erro ao buscar eventos',
-    //             intent: 'danger',
-    //             icon: 'error',
-    //             key: Date.now()
-    //         } )
-    //         console.log( error )
-    //     } )
-    // )
+    const handleSelectSlot = ( slot: any ) => {
+        console.log( slot )
+    }
+    const handleSelectEvent = ( evt: any ) => {
+        console.log( evt )
+        setSelectedEvent( evt )
+    }
 
     const handleSubmit = ( event: React.FormEvent<HTMLFormElement> ) => {
         event.preventDefault()
@@ -195,22 +127,25 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
-                    <Calendar
-                        selectable={ true }
-                        onSelectSlot={ ( slotInfo ) => console.log( slotInfo ) }
-                        onSelectEvent={ ( event ) => console.log( event ) }
-                        localizer={ localizer }
-                        events={ testEventsList }
-                        culture='pt-br'
-                        messages={ messages }
-                        defaultView="week"
-                        views={ [ 'week' ] }
-                        min={ start }
-                        max={ end }
-                        step={ 60 }
-                        timeslots={ 1 }
-                        className="w-full"
-                    />
+                    { selectedRoom
+                        ? <Calendar
+                            selectable={ true }
+                            onSelectSlot={ handleSelectSlot }
+                            onSelectEvent={ handleSelectEvent }
+                            localizer={ localizer }
+                            events={ events }
+                            culture='pt-br'
+                            messages={ messages }
+                            defaultView="week"
+                            views={ [ 'week' ] }
+                            min={ start }
+                            max={ end }
+                            step={ 15 }
+                            timeslots={ 2 }
+                            className="w-full"
+                        />
+                        : <p className='p-4 text-center'>Selecione uma sala</p>
+                    }
                 </div>
             </div>
 
@@ -218,9 +153,9 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     </>
 }
 
-const InstructorClasses = ( { studios }: { studios: IFullStudio[] } ) => (
+const InstructorClasses = ( { studios, events }: { studios: IFullStudio[], events: IFullEvent[] } ) => (
     <WithAuth role='instructor'>
-        <InstructorClassesComponent studios={ studios } />
+        <InstructorClassesComponent studios={ studios } events={ events } />
     </WithAuth>
 )
 

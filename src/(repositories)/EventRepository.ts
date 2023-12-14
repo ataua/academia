@@ -21,9 +21,9 @@ export const getEvents = async () => {
     }
 }
 
-export const getEventsByInstructorId = ( instructorId: string ) => {
+export const getEventsByInstructorId = async ( instructorId: string ) => {
     try {
-        return EventModel.findAll( { where: { instructorId } } )
+        return await EventModel.findAll( { where: { instructorId } } )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
