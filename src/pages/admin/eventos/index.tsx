@@ -18,50 +18,19 @@ import { FormEvent, useState } from "react"
 
 
 export const getServerSideProps = ( async ( context ) => {
-
-    const events: IFullEvent[] = [
-        {
-            id: 3,
-            name: 'Pranayamas',
-            type: 'meeting',
-            description: 'Exercícios de respiração pra fazer em casa',
-            price: 8000,
-            priceType: 'once',
-            repeat: 4,
-            instructorId: 'alalala',
-            roomId: 14,
-            availableSpots: 12,
-            imageId: 3,
-            isAuthorized: false,
-        },
-        {
-            id: 8,
-            name: 'Kephalasanas',
-            type: 'meeting',
-            description: 'Exercícios que vão virar seu mundo de cabeça para baixo',
-            price: 16000,
-            priceType: 'once',
-            repeat: 4,
-            instructorId: 'Patanjali',
-            roomId: 6,
-            availableSpots: 26,
-            imageId: undefined,
-            isAuthorized: true,
-        },
-    ]
-
-    // const { data: events } = await api.server(context).get<IFullEvent[]>( `/events` )
-
+    const { data: events } = await api.server( context ).get<IFullEvent[]>( `/events` )
     return { props: { events } }
-
-    //  @ts-ignore FIXME: passar dados da api
 } ) satisfies GetServerSideProps<{ events: IFullEvent[] }>
 
 const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
     const [ filteredEvents, setFilteredEvents ] = useState<IFullEvent[]>( events )
     const { setToast } = useToaster()
 
-    console.log( events )
+    // return (
+    //     <>
+    //         <pre>{ JSON.stringify( filteredEvents, null, 2 ) }</pre>
+    //     </>
+    // )
 
     const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
