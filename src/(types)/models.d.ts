@@ -62,26 +62,6 @@ export interface IFullRoom extends IRoom {
     id: number;
 }
 
-export interface IInstructor {
-    id?: string;
-    studioId?: number;
-    deletedAt?: Date;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-export interface IFullInstructor {
-    id: string;
-    studioId: number;
-}
-
-export interface IInstructorRoom {
-    instructorId: string;
-    roomId: number;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
 export interface IEvent {
     id?: number;
     name: string;
@@ -93,6 +73,8 @@ export interface IEvent {
     imageId?: number;
     instructorId: string;
     roomId: number;
+    start: Date;
+    end: Date;
     availableSpots: number;
     isAuthorized: boolean;
     createdAt?: Date;
@@ -102,21 +84,6 @@ export interface IEvent {
 interface IFullEvent extends IEvent {
     id: number;
     price: number;
-}
-
-export interface ISchedule {
-    id?: number
-    date: Date;
-    startTime: number; // time
-    endTime: number; // time
-    roomId: number;
-    eventId: number;
-    createdAt?: Date;
-    updatedAt?: Date;
-}
-
-export interface IFullSchedule extends ISchedule {
-    id: number;
 }
 
 export interface IAttendee {

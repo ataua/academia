@@ -208,29 +208,6 @@ export const RoomSchema = z.object( {
         .optional(),
 } );
 
-export const InstructorSchema = z.object( {
-    id: z.string()
-        .uuid()
-        .optional(),
-    studioId: z.number()
-        .optional(),
-    createdAt: z.date()
-        .optional(),
-    updatedAt: z.date()
-        .optional(),
-} );
-
-export const InstructorRoomSchema = z.object( {
-    instructorId: z.string()
-        .uuid()
-        .optional(),
-    roomId: z.number(),
-    createdAt: z.date()
-        .optional(),
-    updatedAt: z.date()
-        .optional(),
-} );
-
 export const EventSchema = z.object( {
     id: z.number()
         .optional(),
@@ -252,20 +229,6 @@ export const EventSchema = z.object( {
     availableSpots: z.number( { required_error: 'Informe o número de vagas.' } ),
     repeat: z.number(),
     isAuthorized: z.boolean(),
-    createdAt: z.date()
-        .optional(),
-    updatedAt: z.date()
-        .optional(),
-} );
-
-export const ScheduleSchema = z.object( {
-    id: z.number()
-        .optional(),
-    date: z.date(),
-    startTime: z.number(),
-    endTime: z.number(),
-    roomId: z.number(),
-    eventId: z.number(),
     createdAt: z.date()
         .optional(),
     updatedAt: z.date()
