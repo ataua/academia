@@ -3,7 +3,7 @@ import { updateRoleService } from "@/(services)/RoleService";
 import Err from "@/(lib)/err";
 import { NextApiRequest, NextApiResponse } from "next";
 
-const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const RolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     console.log( 'roles route' )
     try {
         switch ( req.method ) {
@@ -29,4 +29,4 @@ const rolesRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     }
 }
 
-export default rolesRoute
+export default RolesRoute
