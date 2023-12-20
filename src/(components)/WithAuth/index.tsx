@@ -5,7 +5,7 @@ import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
 import { useSession } from 'next-auth/react';
 
-const WithAuth = (
+const WAuth = (
     { role, children }: {
         role: 'user' | 'admin' | 'instructor',
         children: JSX.Element[] | JSX.Element
@@ -38,5 +38,6 @@ const WithAuth = (
     return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user?.role as string } />
 
 };
+const WithAuth = memo( WAuth );
 
-export default memo( WithAuth );
+export default WithAuth;
