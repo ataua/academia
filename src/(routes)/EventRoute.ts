@@ -11,16 +11,19 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 export const createEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        return await createEventService( req.body )
+        const created = await createEventService( req.body )
+        if ( created ) return res.status( 201 ).json( created )
+        throw new Err( 500, 'Erro ao criar evento' )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
 export const getEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        return await getEventsService()
+        const events = await getEventsService()
+        return res.status( 200 ).json( events )
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }
 
@@ -37,7 +40,6 @@ export const getEventsByInstructorIdRoute = async ( req: NextApiRequest, res: Ne
     }
 }
 
-
 export const getEventByIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         let { eventId = '0' } = req.query
@@ -46,7 +48,7 @@ export const getEventByIdRoute = async ( req: NextApiRequest, res: NextApiRespon
         }
         return await getEventByIdService( eventId )
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }
 export const updateEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -58,7 +60,7 @@ export const updateEventRoute = async ( req: NextApiRequest, res: NextApiRespons
         const updated = await updateEventService( eventId, req.body )
         return res.status( 200 ).json( updated )
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }
 export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -73,6 +75,6 @@ export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         return res.status( 204 ).json( { message: 'No content' } )
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }

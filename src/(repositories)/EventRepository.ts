@@ -11,7 +11,15 @@ export const createEvent = async ( eventData: IEvent ) => {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
-
+export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
+    try {
+        const created = await EventModel.bulkCreate( eventData )
+        if ( !created ) throw new Err( 500, "Erro ao criar evento" )
+        return created
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
 export const getEvents = async () => {
     try {
         const events = await EventModel.findAll()

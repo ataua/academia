@@ -1,6 +1,7 @@
 import Err from "@/(lib)/err";
 import {
     createEvent,
+    bulkCreateEvent,
     deleteEvent,
     getEventById,
     getEvents,
@@ -9,9 +10,12 @@ import {
 } from "@/(repositories)/EventRepository";
 import { IEvent } from "@/(types)/models";
 
-export const createEventService = async ( eventData: IEvent ) => {
+export const createEventService = async ( eventData: IEvent | IEvent[] ) => {
     try {
-        return await createEvent( eventData )
+        if ( eventData.hasOwnProperty( 'length' ) ) {
+            return await bulkCreateEvent( eventData as IEvent[] )
+        }
+        return await createEvent( eventData as IEvent )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
