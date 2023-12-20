@@ -1,9 +1,7 @@
-import Loading from "@/(components)/Loading"
+import 'react-big-calendar/lib/css/react-big-calendar.css';
 import WithAuth from "@/(components)/WithAuth"
-import axios from "axios"
-import useSWR from "swr"
 import type { GetServerSideProps } from 'next'
-import { IFullEvent, IFullRoom, IFullStudio, IFullUser } from "@/(types)/models"
+import { IEvent, IFullEvent, IFullRoom, IFullStudio } from "@/(types)/models"
 import {
     H1,
     Section,
@@ -11,50 +9,102 @@ import {
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { RiAdminFill } from "react-icons/ri"
-import { useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Calendar } from 'react-big-calendar';
-import { end, localizer, messages, start, tomorrow } from "@/(lib)/calendar"
-import 'react-big-calendar/lib/css/react-big-calendar.css';
+import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
-import { getToken } from "next-auth/jwt"
-
-interface IError {
-    name: string;
-    description: string;
-    roomId: number;
-    availableSpots: number;
-}
+import useSWR from 'swr';
+import ReactInputMask from 'react-input-mask';
 
 export const getServerSideProps = ( async ( context ) => {
-    const user = await getToken( { req: context.req, secret: process.env.NEXTAUTH_SECRET } )
+    const studios = await api.server( context )
+        .get( `/studios` )
+        .then( ( { data } ) => data )
+    return { props: { studios } }
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
 
-    // TODO: get events by room
-
-    const studiosReq = api.server( context ).get( `/studios` )
-    const eventsReq = api.server( context ).get( `/instructors/${ user?.id }/events` )
-    const [ studiosRes, eventsRes ] = await axios.all( [ studiosReq, eventsReq ] )
-    return { props: { studios: studiosRes.data, events: eventsRes.data } }
-} ) satisfies GetServerSideProps<{ studios: IFullStudio[], events: IFullEvent[] }>
-
-const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio[], events: IFullEvent[] } ) => {
+const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+    const { data: session } = useSession()
     const { setToast } = useToaster()
+    const nameRef = useRef<HTMLInputElement>( null )
+    let priceRef = useRef<HTMLInputElement>( null )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
     const [ selectedEvent, setSelectedEvent ] = useState<IFullEvent | undefined>( undefined )
+    const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
+    const [ eventDuration, setEventDuration ] = useState( 60 )
+    const [ eventInterval, setEventInterval ] = useState( 30 )
+    const { data: events, mutate } = useSWR<IFullEvent[]>( 'events', () => api.client.get( '/events' ).then( res => ( res.data as IFullEvent[] ).map( evt => { evt.start = new Date( evt.start ); evt.end = new Date( evt.end ); return evt } ) ), { fallbackData: [] } )
 
-    const handleSelectSlot = ( slot: any ) => {
-        console.log( slot )
-    }
+    const filteredEvents = useMemo(
+        () => events?.filter( event => event.roomId === selectedRoom?.id ),
+        [ events, selectedRoom ]
+    )
+
+    const hasTimeConflict = useCallback( ( evnt: any, slot: any ) => {
+        if ( !filteredEvents ) {
+            return false
+        }
+        for ( const existingEvent of filteredEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ) ) {
+            // Termina antes do começo do outro evento
+            const isBefore = evnt.end <= existingEvent.start
+            // Começa depois do fim do outro evento
+            const isAfter = evnt.start >= existingEvent.end
+            if ( !isBefore && !isAfter ) {
+                return true
+            }
+        }
+        return false
+    }, [ filteredEvents ] )
+
+    const handleSelectSlot = useCallback( ( slot: any ) => {
+        const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
+        let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
+        if ( slot.end.getDate() > slot.start.getDate() ) {
+            // Se clicar no slot do dia inteiro, o horário final é o dia seguinte às 0:00
+            maxH = new Date( maxH.setDate( maxH.getDate() - 1 ) )
+        }
+        const startTime: Date = slot.start.valueOf() < minH.valueOf() ? minH : slot.start as Date;
+        const endTime: Date = slot.end.valueOf() > maxH.valueOf() ? maxH : slot.end as Date;
+
+        console.log( session!.user.id )
+
+        const newEvents: IEvent[] = []
+        for ( let i = startTime.valueOf(); i < endTime.valueOf(); i += ( eventDuration + eventInterval ) * 60000 ) {
+            const newEvent: IEvent = {
+                name: nameRef.current?.value as string,
+                price: Number( priceInputValue.replace( /\D/g, '' ) ),
+                roomId: selectedRoom?.id as number,
+                type: 'class',
+                priceType: 'monthly',
+                repeat: 0,
+                instructorId: session!.user.id,
+                availableSpots: selectedRoom!.capacity,
+                isAuthorized: session?.user?.role === 'admin' || session?.user?.role === 'instructor2',
+                start: new Date( i ),
+                end: new Date( i + eventDuration * 60000 ),
+            };
+
+            if ( !hasTimeConflict( newEvent, slot ) ) {
+                newEvents?.push( newEvent );
+            }
+        }
+        api.client.post( '/events', newEvents )
+            .then( ( { data, status } ) => {
+                if ( status === 201 ) {
+                    mutate()
+                }
+            } )
+            .catch( error => {
+                console.log( error )
+            } )
+
+    }, [ eventDuration, eventInterval, hasTimeConflict, mutate, selectedRoom, session ] );
+
     const handleSelectEvent = ( evt: any ) => {
         console.log( evt )
         setSelectedEvent( evt )
-    }
-
-    const handleSubmit = ( event: React.FormEvent<HTMLFormElement> ) => {
-        event.preventDefault()
-        const formData = new FormData( event.target as HTMLFormElement )
-        const data = Object.fromEntries( formData )
-        console.log( data )
     }
 
     return <>
@@ -65,19 +115,60 @@ const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >
-            <form onSubmit={ e => e.preventDefault() }
-                className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
-            >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
 
                 <label
                     className='w-full flex flex-row gap-6'
                 >
                     <span className='min-w-[150px]'>Título</span>
-                    <input id="name" name='name'
-                        placeholder="Hatha Yoga"
+                    <input
+                        type='text'
+                        name='name'
+                        ref={ nameRef }
+                        defaultValue='Hatha Yoga'
                         className='w-full'
                     />
                 </label>
+
+                <div className='w-full flex flex-col md:flex-row gap-2'>
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    >
+                        <span className='min-w-[150px]'>Preço</span>
+                        <ReactInputMask
+                            name='price'
+                            mask='999,00'
+                            value={ priceInputValue }
+                            onChange={ e => setPriceInputValue( e.target.value ) }
+                            maskChar=''
+                            className='w-[6rem]'
+                        />
+                    </label>
+                    <label
+                        className='w-full flex flex-row gap-6 md:gap-2 md:justify-center'
+                    >
+                        <span className='min-w-[150px] md:min-w-[auto]'>Duração</span>
+                        <input
+                            type="number"
+                            min={ 1 }
+                            value={ eventDuration }
+                            onChange={ e => setEventDuration( Number( e.target.value ) ) }
+                            className='max-w-[6rem]'
+                        />
+                    </label>
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    >
+                        <span className='min-w-[150px] md:min-w-[auto]'>Intervalo</span>
+                        <input
+                            type="number"
+                            min={ 1 }
+                            value={ eventInterval }
+                            onChange={ e => setEventInterval( Number( e.target.value ) ) }
+                            className='max-w-[6rem]'
+                        />
+                    </label>
+                </div>
 
                 <div className='w-full flex flex-row gap-6'>
                     <span className='min-w-[150px]'>Estúdio</span>
@@ -120,7 +211,8 @@ const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio
                         }
                     </div>
                 </div>
-            </form>
+
+            </div>
         </Section>
 
         <Section title='Datas'>
@@ -133,7 +225,7 @@ const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio
                             onSelectSlot={ handleSelectSlot }
                             onSelectEvent={ handleSelectEvent }
                             localizer={ localizer }
-                            events={ events }
+                            events={ filteredEvents }
                             culture='pt-br'
                             messages={ messages }
                             defaultView="week"
@@ -153,9 +245,9 @@ const InstructorClassesComponent = ( { studios, events }: { studios: IFullStudio
     </>
 }
 
-const InstructorClasses = ( { studios, events }: { studios: IFullStudio[], events: IFullEvent[] } ) => (
+const InstructorClasses = ( { studios }: { studios: IFullStudio[] } ) => (
     <WithAuth role='instructor'>
-        <InstructorClassesComponent studios={ studios } events={ events } />
+        <InstructorClassesComponent studios={ studios } />
     </WithAuth>
 )
 
