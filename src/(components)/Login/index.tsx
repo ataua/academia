@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/(schemas)/models.zod"
 import { ZodFormattedError } from "zod"
 import { useToaster } from "@/(context)/toasterctx"
-import { Button } from "@blueprintjs/core"
+import { Button, H1 } from "@blueprintjs/core"
 
 const Login = () => {
     const { setToast } = useToaster()
@@ -43,7 +43,7 @@ const Login = () => {
     }
 
     return <>
-        <h1>Login</h1>
+        <H1>Login</H1>
         <form
             onSubmit={ handleSubmit }
             className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'

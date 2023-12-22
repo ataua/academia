@@ -8,6 +8,7 @@ import {
     CardList,
     Elevation,
     FormGroup,
+    H1,
     H3,
     InputGroup,
     Section,
@@ -50,7 +51,7 @@ const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
 
     return (
         <>
-            <h1>Gerenciamento de Eventos</h1>
+            <H1>Gerenciamento de Eventos</H1>
 
             <Section title="Criar Novo Evento" className='mb-4' collapsible>
                 <SectionCard

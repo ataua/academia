@@ -1,9 +1,10 @@
 import WithAuth from "@/(components)/WithAuth"
+import { H1 } from "@blueprintjs/core"
 
 const Classes = () => {
     return (
         <WithAuth role='user'>
-            <h1>Aulas</h1>
+            <H1>Aulas</H1>
         </WithAuth>
     )
 }

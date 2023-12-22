@@ -6,7 +6,8 @@ import {
     H3,
     TextArea,
     Dialog,
-    Divider
+    Divider,
+    H1
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
 import { GetServerSideProps } from "next"
@@ -129,7 +130,7 @@ const AdminStudioComponent = (
 
     return (
         <>
-            <h1>Gerenciamento de Estúdios</h1>
+            <H1>Gerenciamento de Estúdios</H1>
 
             <StudioForm
                 title="Novo Estúdio"
@@ -167,7 +168,7 @@ const AdminStudioComponent = (
                                                 </Link>
                                             </div>
                                             <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
-                                                    <ImHome />
+                                                <ImHome />
                                                 { studio.address }
                                             </div>
                                         </div>

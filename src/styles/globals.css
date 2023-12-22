@@ -45,15 +45,15 @@
     }
 
     h1 {
-        @apply text-6xl;
+        @apply text-5xl py-6;
     }
 
     h2 {
-        @apply text-5xl;
+        @apply text-4xl py-5;
     }
 
     h3 {
-        @apply text-3xl;
+        @apply text-3xl py-4;
     }
 
     pre {

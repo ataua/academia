@@ -1,11 +1,12 @@
 import { IRole } from "@/(types)/models"
+import { H1 } from "@blueprintjs/core"
 import Link from "next/link"
 
 const Unauthorized = ( { role }: { role: string } ) => {
 
     return (
         <div>
-            <h1>Não autorizado.</h1>
+            <H1>Não autorizado.</H1>
             <div>
                 <p>Você não tem permissão para acessar o recurso solicitado.</p>
                 { role && <p>Seu perfil é <b>{ role }.</b></p> }

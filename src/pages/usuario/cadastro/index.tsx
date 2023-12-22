@@ -11,7 +11,8 @@ import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import {
     Button,
     Section,
-    Dialog
+    Dialog,
+    H1
 } from "@blueprintjs/core";
 import Loading from "@/(components)/Loading";
 import api from "@/(lib)/axios";
@@ -125,7 +126,7 @@ const ProfileComponent = () => {
 
     return (
         <Suspense fallback={ <Loading /> }>
-            <h1>Cadastro</h1>
+            <H1>Cadastro</H1>
 
             <Section title="Alterar Imagem" className='w-full mb-4'>
 

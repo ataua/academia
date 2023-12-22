@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import Logo_h from '@public/assets/images/logo_h.png'
 import Image from 'next/image';
+import { H1 } from '@blueprintjs/core';
 
 const About = () => {
     return (
         <div className="w-full px-4">
-            <h1>Sobre nós</h1>
+            <H1>Sobre nós</H1>
             <p>Este site foi desenvolvido exclusivamente para o fluxo de agendamento de aulas das unidades Casa de Elo e Yoga Mudras. O site original póssui mais informações sobre os espaços e sobre a Yoga em geral.</p>
             <div className="w-full mt-6">
                 <Image

@@ -17,7 +17,8 @@ import {
     RadioGroup,
     Radio,
     H3,
-    Divider
+    Divider,
+    H1
 } from '@blueprintjs/core'
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { ZodFormattedError } from 'zod';
@@ -164,7 +165,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
     return (
         <>
-            <h1>Gerenciamento de Cadastros</h1>
+            <H1>Gerenciamento de Cadastros</H1>
 
             <Section title="Inserir Novo Usuário" collapsible
                 className='w-full mb-4'

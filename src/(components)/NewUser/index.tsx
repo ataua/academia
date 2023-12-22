@@ -6,7 +6,7 @@ import { ZodFormattedError } from "zod"
 import InputMask from 'react-input-mask';
 import { useToaster } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
-import { Button } from "@blueprintjs/core";
+import { Button, H1 } from "@blueprintjs/core";
 
 interface IError {
     name?: string[];
@@ -91,7 +91,7 @@ const NewUser = () => {
 
     return (
         <>
-            <h1>Novo usuário</h1>
+            <H1>Novo usuário</H1>
 
             <form
                 ref={ imageForm }

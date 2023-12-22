@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import Loading from '@/(components)/Loading';
 import type { GetServerSideProps } from 'next'
 import api from '@/(lib)/axios';
+import { H1 } from '@blueprintjs/core';
 
 const Calendar = () => {
     const { data: session } = useSession();
@@ -16,7 +17,7 @@ const Calendar = () => {
 
     return (
         <Suspense fallback={ <Loading /> }>
-            <h1>Calendário</h1>
+            <H1>Calendário</H1>
             <div>
                 {/* gerar calendário semanal */ }
                 <pre>{ JSON.stringify( events, null, 2 ) }</pre>

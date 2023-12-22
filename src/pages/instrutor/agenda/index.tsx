@@ -1,9 +1,10 @@
 import WithAuth from "@/(components)/WithAuth"
+import { H1 } from "@blueprintjs/core"
 
 const InstructorSchedule = () => {
     return (
         <WithAuth role='instructor'>
-            <h1>Agenda</h1>
+            <H1>Agenda</H1>
         </WithAuth>
     )
 }

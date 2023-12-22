@@ -1,4 +1,5 @@
 import WithAuth from "@/(components)/WithAuth"
+import { H1 } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 
@@ -6,7 +7,7 @@ const Admin = () => {
 
     return (
         <WithAuth role='admin'>
-            <h1>Admin</h1>
+            <H1>Admin</H1>
         </WithAuth>
     )
 }

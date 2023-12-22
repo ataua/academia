@@ -1,13 +1,15 @@
+import { H1, H2, H3 } from "@blueprintjs/core"
+
 const PrivacyPolicy = () => {
     return (
         <div className='max-w-[900px]'>
-            <h1>Política de Privacidade</h1>
+            <H1>Política de Privacidade</H1>
 
-            <h2>Introdução</h2>
+            <H2>Introdução</H2>
 
             <p>A <b>Casa de Elo Espaço de Yoga</b> está comprometida em proteger a privacidade de seus usuários. Esta Política de Privacidade descreve como coletamos, usamos e compartilhamos informações sobre você quando você usa nosso site, <b>https://casadeelo.vercel.app</b>.</p>
 
-            <h2>Coleta de Informações</h2>
+            <H2>Coleta de Informações</H2>
 
             <p>Coletamos as seguintes informações sobre você quando você usa nosso site:</p>
 
@@ -17,7 +19,7 @@ const PrivacyPolicy = () => {
                 <li><b>Informações de localização</b>: sua localização aproximada, conforme obtida do seu dispositivo.</li>
             </ul>
 
-            <h2>Uso de Informações</h2>
+            <H2>Uso de Informações</H2>
 
             <p>Usamos as informações que coletamos para:</p>
 
@@ -29,7 +31,7 @@ const PrivacyPolicy = () => {
                 </li> */}
             </ul>
 
-            <h3>Compartilhamento de Informações</h3>
+            <H3>Compartilhamento de Informações</H3>
 
             <p>Podemos compartilhar suas informações com terceiros nas seguintes circunstâncias:</p>
 
@@ -39,7 +41,7 @@ const PrivacyPolicy = () => {
                 <li><b>Requisitos legais</b>: podemos compartilhar suas informações se formos obrigados a fazê-lo por lei ou para cumprir uma ordem judicial.</li>
             </ul>
 
-            <h2>Cookies e tecnologias semelhantes</h2>
+            <H2>Cookies e tecnologias semelhantes</H2>
 
             <p>Usamos cookies e tecnologias semelhantes para coletar informações sobre você quando você usa nosso site. Cookies são pequenos arquivos de texto que são armazenados no seu computador. Podemos usar cookies para:</p>
 
@@ -49,7 +51,7 @@ const PrivacyPolicy = () => {
                 <li>Medir o tráfego no nosso site.</li>
             </ul>
 
-            <h2>Segurança</h2>
+            <H2>Segurança</H2>
 
             <p>Tomamos medidas de segurança para proteger suas informações contra acesso não autorizado, uso ou divulgação. Essas medidas incluem:</p>
 
@@ -59,7 +61,7 @@ const PrivacyPolicy = () => {
                 <li>Processamento de dados seguro.</li>
             </ul>
 
-            <h2>Seus Direitos</h2>
+            <H2>Seus Direitos</H2>
 
             <p>Você tem os seguintes direitos em relação às suas informações:</p>
 
@@ -72,11 +74,11 @@ const PrivacyPolicy = () => {
 
             <p>Para exercer esses direitos, entre em contato conosco usando as informações de contato fornecidas abaixo.</p>
 
-            <h2>Alterações nesta Política de Privacidade</h2>
+            <H2>Alterações nesta Política de Privacidade</H2>
 
             <p>Podemos atualizar esta Política de Privacidade a qualquer momento. A versão mais recente da Política de Privacidade estará sempre disponível em nosso site.</p>
 
-            <h2>Contato</h2>
+            <H2>Contato</H2>
 
             <p>Se você tiver alguma dúvida sobre esta Política de Privacidade, entre em contato conosco usando as seguintes informações:</p>
 

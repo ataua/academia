@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Login from '@/(components)/Login';
 import NewUser from '@/(components)/NewUser';
-import { Button } from '@blueprintjs/core';
+import { Button, H2 } from '@blueprintjs/core';
+import Asanas from '../Asanas';
 
 const Welcome = () => {
     const [ option, setOption ] = useState<string>( '' )
@@ -15,7 +16,7 @@ const Welcome = () => {
 
     return <>
         <h1>Casa de Elo / Yoga Mudras</h1>
-        <h2>Seja bem-vindo(a)</h2>
+        <H2>Seja bem-vindo(a)</H2>
         <div className='flex flex-row w-100 gap-2 p-2'>
 
             <Button
@@ -36,15 +37,7 @@ const Welcome = () => {
             > Signin com Google </Button> */}
 
         </div>
-        { option === '' && (
-            <div className={ `masked mt-auto bg-gradient-to-b from-orange-600 to-amber-400 via-sky-400 w-[450px] h-[450px]` } >
-                <style jsx>{ `
-                        .masked {
-                            mask-image: url( ${ image } );
-                        }
-                    `}</style>
-            </div>
-        ) }
+        { option === '' && ( <Asanas /> ) }
         { option === 'login' && <Login /> }
         { option === 'signin' && <NewUser /> }
     </>

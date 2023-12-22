@@ -1,5 +1,5 @@
 import { IUser } from "@/(types)/models"
-import { Card, CardList, Menu, MenuItem, Section, SectionCard } from "@blueprintjs/core"
+import { Card, CardList, H1, Menu, MenuItem, Section, SectionCard } from "@blueprintjs/core"
 import Link from "next/link"
 import { PiStudentFill } from 'react-icons/pi'
 import { RiAdminFill } from 'react-icons/ri'
@@ -9,7 +9,7 @@ import { FaCalendarDay, FaCalendarPlus, FaCalendarCheck, FaCircleUser, FaHouseUs
 const User = ( { user = { name: '', email: '', role: 'gest' } as IUser } ) => {
 
     return <>
-        <h1>Olá, { user.name.charAt( 0 ).toUpperCase() + user.name.slice( 1 ) }.</h1>
+        <H1>Olá, { user.name.charAt( 0 ).toUpperCase() + user.name.slice( 1 ) }.</H1>
         <p>Escolha uma opção abaixo:</p>
 
         { user.role === 'admin' && (

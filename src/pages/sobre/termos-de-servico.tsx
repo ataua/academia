@@ -1,9 +1,11 @@
+import { H1, H2 } from "@blueprintjs/core"
+
 const ServiceTerms = () => {
     return (
         <>
-            <h1>Termos de Servico</h1>
+            <H1>Termos de Servico</H1>
 
-            <h2>Introdução</h2>
+            <H2>Introdução</H2>
 
             <p>A Academia de Yoga [nome da academia] oferece um serviço de agendamento de aulas de yoga online. Estes Termos de Serviço regem o uso do site [nome do site] e do serviço de agendamento de aulas.</p>
 
