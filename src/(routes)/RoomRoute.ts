@@ -42,7 +42,8 @@ export const createRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
 
 export const getRoomsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        return await getRoomsService()
+        const rooms = await getRoomsService()
+        return res.status( 200 ).json( rooms )
     } catch ( error: any ) {
         if ( error?.code ) {
             return res.status( error?.code || 500 ).json( error?.message || error )
@@ -55,7 +56,8 @@ export const updateRoomRoute = async ( req: NextApiRequest, res: NextApiResponse
         if ( typeof roomId === 'object' ) {
             roomId = roomId[ 0 ]
         }
-        return await updateRoomService( parseInt( roomId ), req.body )
+        const updated = await updateRoomService( parseInt( roomId ), req.body )
+        return res.status( 200 ).json( updated )
     } catch ( error: any ) {
         if ( error?.code ) {
             return res.status( error?.code || 500 ).json( error?.message || error )

@@ -26,14 +26,13 @@ import RoomForm from "@/(components)/RoomForm";
 import { FaPhoneAlt } from "react-icons/fa";
 import { MdOutlineAlternateEmail } from "react-icons/md";
 import { ImHome } from "react-icons/im";
+import useSWR, { mutate } from "swr";
 export const getServerSideProps = ( async ( context ) => {
-    const adminListReq = await api.server( context ).get( `/users` )
-    const studiosReq = await api.server( context ).get( `/studios` )
-    const [ adminListRes, studiosRes ] = await axios.all( [ adminListReq, studiosReq ] )
-    const adminList = adminListRes.data.filter( ( user: IFullUser ) => user.role === 'admin' )
-    const studios = studiosRes.data as IFullStudio[]
-    return { props: { studios, adminList } }
-} ) satisfies GetServerSideProps<{ studios: IFullStudio[], adminList: IFullUser[] }>
+    const adminList = await api.server( context ).get( `/users` )
+        .then( res => res.data )
+        .then( res => res.filter( ( user: IFullUser ) => user.role === 'admin' ) )
+    return { props: { adminList } }
+} ) satisfies GetServerSideProps<{ adminList: IFullUser[] }>
 
 interface IError {
     name: string[];
@@ -46,11 +45,15 @@ interface IError {
 }
 
 const AdminStudioComponent = (
-    { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] }
+    { adminList }: { adminList: IFullUser[] }
 ) => {
     const { setToast } = useToaster()
-    const [ studioList, setStudioList ] = useState<IFullStudio[]>( studios )
+    const { data: studios } = useSWR<IFullStudio[]>( '/studios', () => {
+        return api.client.get( '/studios' ).then( res => res.data as IFullStudio[] )
+    } )
     const [ studioPopupData, setStudioPopupData ] = useState<{ open: boolean, studio: IFullStudio | undefined }>( { open: false, studio: undefined } )
+
+    // TODO: validation
 
     const createStudio = ( studioData: IStudio ) => {
         const res = api.client.post(
@@ -59,7 +62,7 @@ const AdminStudioComponent = (
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
-                    setStudioList( [ ...studioList, data ] )
+                    mutate( '/studios' )
                     setToast( {
                         message: 'Estúdio criado com sucesso.',
                         intent: 'success',
@@ -96,7 +99,7 @@ const AdminStudioComponent = (
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
-                    setStudioList( [ ...studioList, data ] )
+                    mutate( '/studios' )
                     setToast( {
                         message: 'Estúdio atualizado.',
                         intent: 'success',
@@ -142,8 +145,8 @@ const AdminStudioComponent = (
             <Section title="Estúdios" collapsible>
                 <SectionCard padded={ true } className="w-full">
                     <div className='w-full flex flex-col gap-2'>
-                        { studioList
-                            ? studioList.map( ( studio: IFullStudio ) => (
+                        { studios
+                            ? studios.map( ( studio: IFullStudio ) => (
                                 <Card
                                     key={ studio.id }
                                     elevation={ 2 }
@@ -197,12 +200,14 @@ const AdminStudioComponent = (
                                         <RoomForm
                                             room={ { id: 0, studioId: studio.id, name: '', capacity: 0 } as IFullRoom }
                                             action="create"
+                                            mutateContainer={ () => mutate( '/studios' ) }
                                         />
                                         { studio.rooms?.map( room => (
                                             <RoomForm
                                                 key={ room.id }
                                                 room={ room }
                                                 action="update"
+                                                mutateContainer={ () => mutate( '/studios' ) }
                                             />
                                         ) ) }
                                     </div>
@@ -234,9 +239,9 @@ const AdminStudioComponent = (
     )
 }
 
-const AdminStudio = ( { studios, adminList }: { studios: IFullStudio[], adminList: IFullUser[] } ) => (
+const AdminStudio = ( { adminList }: { adminList: IFullUser[] } ) => (
     <WithAuth role='admin'>
-        <AdminStudioComponent studios={ studios } adminList={ adminList } />
+        <AdminStudioComponent adminList={ adminList } />
     </WithAuth>
 )
 

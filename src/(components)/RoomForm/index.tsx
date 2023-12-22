@@ -4,7 +4,7 @@ import { IFullRoom } from "@/(types)/models"
 import { Button } from "@blueprintjs/core"
 import { useState } from "react"
 
-const RoomForm = ( { room, action }: { room: IFullRoom, action: 'create' | 'update' } ) => {
+const RoomForm = ( { room, action, mutateContainer }: { room: IFullRoom, action: 'create' | 'update', mutateContainer: () => {} } ) => {
     const { setToast } = useToaster()
     const [ isEditing, setIsEditing ] = useState( false )
 
@@ -20,8 +20,6 @@ const RoomForm = ( { room, action }: { room: IFullRoom, action: 'create' | 'upda
             ? api.client.post( '/rooms', roomData )
             : api.client.patch( `/rooms/${ room.id }`, roomData )
         fetcher.then( ( { data } ) => {
-            delete data.updatedAt
-            delete room.updatedAt
             if ( action === 'create' && data.id ) {
                 setToast( {
                     message: 'Sala criada com sucesso',
@@ -30,7 +28,7 @@ const RoomForm = ( { room, action }: { room: IFullRoom, action: 'create' | 'upda
                     key: Date.now()
                 } )
                 success = true
-            } else if ( action === 'update' && JSON.stringify( data ) !== JSON.stringify( room ) ) {
+            } else if ( action === 'update' && ( data.name !== room.name || data.capacity !== room.capacity ) ) {
                 setToast( {
                     message: 'Sala atualizada com sucesso',
                     intent: 'success',
@@ -59,7 +57,7 @@ const RoomForm = ( { room, action }: { room: IFullRoom, action: 'create' | 'upda
             .finally( () => {
                 setIsEditing( false )
                 if ( success ) {
-                    window?.location.reload()
+                    mutateContainer()
                 }
             } )
     }
