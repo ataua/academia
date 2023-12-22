@@ -9,7 +9,7 @@ const config: Config = {
     theme: {
         fontFamily: {
             mooli: [ 'Mooli', 'sans-serif' ],
-            exo: [ 'Exo', 'sans-serif' ],
+            exo2: [ 'Exo 2', 'sans-serif' ],
         },
         extend: {
             colors: {

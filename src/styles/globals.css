@@ -8,20 +8,17 @@
 @tailwind utilities;
 
 @layer components {
+    :root {
+        font-size: 18px;
+    }
 
     #__next {
-        min-height: 100vh;
-        padding-bottom: 4rem;
-        position: relative;
+        @apply min-h-[100vh] pb-[4rem] relative;
     }
 
     body {
-        font-family: 'Mooli', 'sans-serif';
-        font-size: 18px;
-        min-height: 100vh;
-        height: fit-content;
-        overflow-x: auto;
-        z-index: 0;
+        /* font-family: "Mooli", "sans-serif"; */
+        @apply min-h-[100vh] h-fit overflow-x-auto z-0 font-mooli;
         @apply bg-gradient-to-br from-orange-200 via-green-50 to-amber-100;
     }
 
@@ -43,47 +40,46 @@
     h4,
     h5,
     h6 {
-        font-family: 'exo 2', 'sans-serif';
-        font-weight: 700;
-        @apply text-b1 leading-10;
+        /* font-family: "exo 2", "sans-serif"; */
+        @apply font-exo2 text-b1 leading-10 font-bold;
     }
 
     h1 {
-        font-size: 3.4rem;
-        padding: 3.4rem;
+        @apply text-6xl;
     }
 
     h2 {
-        font-size: 2.6rem;
-        padding: 2.6rem;
+        @apply text-5xl;
     }
 
     h3 {
-        font-size: 1.6rem;
-        padding: 1.6rem;
+        @apply text-3xl;
     }
 
     pre {
-        word-break: break-all;
-        overflow-x: auto;
+        @apply break-all overflow-x-auto;
     }
 
     p {
-        padding-bottom: .5rem;
+        @apply pb-2;
     }
 
     ul {
-        list-style-type: none;
+        @apply list-none;
     }
 
     .react-icons {
-        vertical-align: middle;
+        @apply align-middle;
     }
 
     img,
     image {
-        @apply h-auto;
-        aspect-ratio: initial;
+        @apply h-auto aspect-[initial];
     }
 
+    input,
+    textarea,
+    button {
+        @apply rounded-md;
+    }
 }
