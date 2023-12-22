@@ -82,4 +82,8 @@
     button {
         @apply rounded-md;
     }
+
+    .rbc-background-event {
+        background-color: #ccc !important;
+    }
 }

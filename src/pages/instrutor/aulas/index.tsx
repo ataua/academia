@@ -16,6 +16,7 @@ import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
 import useSWR from 'swr';
 import ReactInputMask from 'react-input-mask';
+import withDragAndDrop, { EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop'
 
 export const getServerSideProps = ( async ( context ) => {
     const studios = await api.server( context )
@@ -28,25 +29,45 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const nameRef = useRef<HTMLInputElement>( null )
-    let priceRef = useRef<HTMLInputElement>( null )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
     const [ selectedEvent, setSelectedEvent ] = useState<IFullEvent | undefined>( undefined )
     const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
     const [ eventDuration, setEventDuration ] = useState( 60 )
     const [ eventInterval, setEventInterval ] = useState( 30 )
-    const { data: events, mutate } = useSWR<IFullEvent[]>( 'events', () => api.client.get( '/events' ).then( res => ( res.data as IFullEvent[] ).map( evt => { evt.start = new Date( evt.start ); evt.end = new Date( evt.end ); return evt } ) ), { fallbackData: [] } )
+    const { data: events, mutate } = useSWR<IFullEvent[]>( 'events', () => api.client.get( '/events' ).then( res => ( res.data as IFullEvent[] ).map( evt => {
+        evt.start = new Date( evt.start );
+        evt.end = new Date( evt.end );
+        return evt
+    } ) ), { fallbackData: [] } )
+    const DnDCalendar = withDragAndDrop( Calendar )
 
-    const filteredEvents = useMemo(
-        () => events?.filter( event => event.roomId === selectedRoom?.id ),
-        [ events, selectedRoom ]
+    const [ userEvents = [], backgroundEvents = [] ] = useMemo(
+        () => {
+            const userEvents = events?.filter( event => event.roomId === selectedRoom?.id && event.instructorId === session?.user?.id )
+            const bgEvents = events?.filter( event => event.roomId === selectedRoom?.id && event.instructorId !== session?.user?.id )
+            const userOccupied = events?.filter( event => event.roomId !== selectedRoom?.id && event.instructorId === session?.user?.id )
+            return [ userEvents, bgEvents?.concat( userOccupied ?? [] ) ]
+        },
+        [ events, selectedRoom?.id, session?.user?.id ]
     )
 
+    const eventPropGetter = useCallback( ( { instructorId, roomId }: any ) => (
+        {
+            ...( instructorId !== session?.user?.id && {
+                className: '!bg-red-600'
+            } ),
+            ...( roomId !== selectedRoom?.id && {
+                className: '!bg-violet-500'
+            } ),
+        }
+    ), [ selectedRoom?.id, session?.user?.id ] )
+
     const hasTimeConflict = useCallback( ( evnt: any, slot: any ) => {
-        if ( !filteredEvents ) {
+        if ( !userEvents ) {
             return false
         }
-        for ( const existingEvent of filteredEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ) ) {
+        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ) ] ) {
             // Termina antes do começo do outro evento
             const isBefore = evnt.end <= existingEvent.start
             // Começa depois do fim do outro evento
@@ -56,7 +77,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             }
         }
         return false
-    }, [ filteredEvents ] )
+    }, [ backgroundEvents, userEvents ] )
 
     const handleSelectSlot = useCallback( ( slot: any ) => {
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
@@ -67,8 +88,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         }
         const startTime: Date = slot.start.valueOf() < minH.valueOf() ? minH : slot.start as Date;
         const endTime: Date = slot.end.valueOf() > maxH.valueOf() ? maxH : slot.end as Date;
-
-        console.log( session!.user.id )
 
         const newEvents: IEvent[] = []
         for ( let i = startTime.valueOf(); i < endTime.valueOf(); i += ( eventDuration + eventInterval ) * 60000 ) {
@@ -90,23 +109,36 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 newEvents?.push( newEvent );
             }
         }
-        api.client.post( '/events', newEvents )
-            .then( ( { data, status } ) => {
-                if ( status === 201 ) {
-                    mutate()
-                }
-            } )
-            .catch( error => {
-                console.log( error )
-            } )
+        if ( newEvents.length > 0 ) {
+            api.client.post( '/events', newEvents )
+                .then( ( { data, status } ) => {
+                    if ( status === 201 ) {
+                        mutate()
+                    }
+                } )
+                .catch( error => {
+                    console.log( error )
+                } )
+        }
 
-    }, [ eventDuration, eventInterval, hasTimeConflict, mutate, selectedRoom, session ] );
+    }, [
+        eventDuration,
+        eventInterval,
+        hasTimeConflict,
+        mutate,
+        selectedRoom,
+        session,
+        priceInputValue
+    ] );
+
+    const onEventDrop = ( { event, start, end }: { event: IFullEvent, start: Date, end: Date } ) => {
+        console.log( event, start, end )
+    }
 
     const handleSelectEvent = ( evt: any ) => {
         console.log( evt )
         setSelectedEvent( evt )
     }
-
     return <>
         <H1>Aulas</H1>
 
@@ -215,25 +247,31 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             </div>
         </Section>
 
-        <Section title='Datas'>
+        <Section title='Calendário'>
 
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
                     { selectedRoom
-                        ? <Calendar
+                        ? <DnDCalendar
                             selectable={ true }
                             onSelectSlot={ handleSelectSlot }
                             onSelectEvent={ handleSelectEvent }
                             localizer={ localizer }
-                            events={ filteredEvents }
+                            events={ userEvents }
+                            backgroundEvents={ backgroundEvents }
                             culture='pt-br'
+                            eventPropGetter={ eventPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }
                             min={ start }
+                            dayLayoutAlgorithm='overlap'
                             max={ end }
                             step={ 15 }
                             timeslots={ 2 }
+                            allDayAccessor={ () => false }
+                            showAllEvents={ false }
+                            onEventDrop={ onEventDrop }
                             className="w-full"
                         />
                         : <p className='p-4 text-center'>Selecione uma sala</p>
