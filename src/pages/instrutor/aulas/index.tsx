@@ -1,4 +1,5 @@
 import 'react-big-calendar/lib/css/react-big-calendar.css';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
 import { IEvent, IFullEvent, IFullRoom, IFullStudio } from "@/(types)/models"
@@ -6,10 +7,11 @@ import {
     H1,
     Section,
     Button,
+    Divider,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { RiAdminFill } from "react-icons/ri"
-import { useCallback, useMemo, useRef, useState } from "react"
+import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
 import { end, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
@@ -32,15 +34,20 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     const nameRef = useRef<HTMLInputElement>( null )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
-    const [ selectedEvent, setSelectedEvent ] = useState<IFullEvent | undefined>( undefined )
     const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
     const [ eventDuration, setEventDuration ] = useState( 60 )
     const [ eventInterval, setEventInterval ] = useState( 30 )
-    const { data: events, mutate } = useSWR<IFullEvent[]>( 'events', () => api.client.get( '/events' ).then( res => ( res.data as IFullEvent[] ).map( evt => {
-        evt.start = new Date( evt.start );
-        evt.end = new Date( evt.end );
-        return evt
-    } ) ), { fallbackData: [] } )
+    const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
+        () => api.client.get( '/events' )
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: evt.name,
+                allDay: false
+            } ) ) )
+        , { fallbackData: [] }
+    )
 
     const [ userEvents = [], backgroundEvents = [] ] = useMemo(
         () => {
@@ -57,6 +64,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     )
 
     const eventPropGetter = useCallback( ( { instructorId, roomId }: any ) => (
+        // Define estilos dos eventos
         {
             // eventos de outros instrutores na sala atual
             ...( instructorId !== session?.user?.id && {
@@ -69,13 +77,13 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
 
-    const hasTimeConflict = useCallback( ( start: Date, end: Date ) => {
+    const hasTimeConflict = useCallback( ( start: Date, end: Date, id?: number ) => {
         // Identifica se o horário pesquisado (start, end) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
         if ( !userEvents ) {
             return false
         }
         // pega todos os eventos do mesmo dia do evento atual para comparação
-        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === start.getDate() ) ] ) {
+        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === start.getDate() ) ].filter( evt => evt.id !== id ) ) {
             // Termina antes do começo do outro evento
             const isBefore = end <= existingEvent.start
             // Começa depois do fim do outro evento
@@ -109,7 +117,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 repeat: 0,
                 instructorId: session!.user.id,
                 availableSpots: selectedRoom!.capacity,
-                isAuthorized: session?.user?.role === 'admin' || session?.user?.role === 'instructor2',
+                isAuthorized: true,
                 start: new Date( i ),
                 end: new Date( i + eventDuration * 60000 ),
             };
@@ -129,7 +137,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     console.log( error )
                 } )
         }
-
     }, [
         eventDuration,
         eventInterval,
@@ -140,20 +147,40 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         priceInputValue
     ] );
 
-    const onEventDrop = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
-        if ( !hasTimeConflict( start as Date, end as Date ) )
+    const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
+        if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
                 .then( ( { status } ) => {
                     if ( status === 200 ) {
                         mutate()
                     }
                 } )
-    }, [ hasTimeConflict, mutate ] );
+        } else {
+            setToast( {
+                message: 'Horário indisponível',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+        }
+    }, [ hasTimeConflict, mutate, setToast ] );
 
-    const handleSelectEvent = ( evt: any ) => {
-        console.log( evt )
-        setSelectedEvent( evt )
+    const handleDeleteEvent = ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
+            e.stopPropagation();
+            api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
+                .then( ( { status } ) => {
+                    if ( status === 204 ) {
+                        mutate()
+                    }
+                } )
+        }
     }
+
+    const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
+
+
     return <>
         <H1>Aulas</H1>
 
@@ -264,13 +291,31 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
         <Section title='Calendário'>
 
+            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
+                <span className='flex flex-row flex-nowrap gap-2'>
+                    <div className="w-4 h-4 bg-red-600 rounded-full"></div>
+                    <span>horário de outros usuários</span>
+                </span>
+                <span className='flex flex-row flex-nowrap gap-2'>
+                    <div className="w-4 h-4 bg-violet-500 rounded-full sm:ml-4"></div>
+                    <span>horário do usuário atual, em outras salas</span>
+                </span>
+                <span>
+                    <span className='sm:ml-4'>* duplo clique no evento para deletar</span>
+                </span>
+            </div>
+
+            <Divider />
+
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
                     { selectedRoom
                         ? <DnDCalendar
                             selectable={ true }
                             onSelectSlot={ handleCreateEvent }
-                            onSelectEvent={ handleSelectEvent }
+                            onDoubleClickEvent={ handleDeleteEvent }
+                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                            resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }
                             events={ userEvents }
                             backgroundEvents={ backgroundEvents }
@@ -286,13 +331,17 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             timeslots={ 2 }
                             allDayAccessor={ () => false }
                             showAllEvents={ false }
-                            onEventDrop={ onEventDrop }
+                            resizable={ true }
+                            resizableAccessor={ isResizable }
+                            onEventResize={ handleChangeEvent }
+                            onEventDrop={ handleChangeEvent }
                             className="w-full"
                         />
                         : <p className='p-4 text-center'>Selecione uma sala</p>
                     }
                 </div>
             </div>
+
 
         </Section>
     </>
