@@ -71,7 +71,7 @@ export const deleteStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
         }
         const deleted = await deleteStudioService( parseInt( studioId ) )
         if ( deleted != 0 ) {
-            return res.status( 204 ).json( { message: 'No Content' } )
+            return res.status( 204 ).end()
         }
         return res.status( 404 ).json( { message: 'Studio not Found' } )
     }

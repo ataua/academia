@@ -12,7 +12,7 @@ export const deleteImageRoute = async ( req: NextApiRequest, res: NextApiRespons
         }
         const deleted = await deleteImageService( parseInt( imageId ) )
         if ( deleted != 0 ) {
-            return res.status( 204 ).json( { message: 'No content' } )
+            return res.status( 204 ).end()
         }
         return res.status( 404 ).json( { message: 'Not found' } )
     } catch ( error: any ) {

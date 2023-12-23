@@ -121,7 +121,7 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
         }
         const deleted = await deleteUserService( userId )
         if ( deleted != 0 ) {
-            return res.status( 204 ).json( { message: 'No Content' } )
+            return res.status( 204 ).end()
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
     } catch ( error: any ) {

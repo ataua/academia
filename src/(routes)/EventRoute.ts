@@ -73,7 +73,7 @@ export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiRespons
         if ( deleted === 0 ) {
             throw new Err( 404, 'Não encontrado' )
         }
-        return res.status( 204 ).json( { message: 'No content' } )
+        return res.status( 204 ).end()
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
