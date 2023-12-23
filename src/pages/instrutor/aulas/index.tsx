@@ -72,7 +72,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             } ),
             // eventos do usuário atual em outras salas
             ...( roomId !== selectedRoom?.id && {
-                className: '!bg-violet-500'
+                className: '!bg-violet-400'
             } ),
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
@@ -297,7 +297,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <span>horário de outros usuários</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
-                    <div className="w-4 h-4 bg-violet-500 rounded-full sm:ml-4"></div>
+                    <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
                     <span>horário do usuário atual, em outras salas</span>
                 </span>
                 <span>
@@ -325,7 +325,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             defaultView="week"
                             views={ [ 'week' ] }
                             min={ start }
-                            dayLayoutAlgorithm='overlap'
+                            dayLayoutAlgorithm='no-overlap'
                             max={ end }
                             step={ 15 }
                             timeslots={ 2 }
