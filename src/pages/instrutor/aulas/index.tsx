@@ -9,14 +9,15 @@ import {
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { RiAdminFill } from "react-icons/ri"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Calendar } from 'react-big-calendar';
+import { useCallback, useMemo, useRef, useState } from "react"
 import { end, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
 import useSWR from 'swr';
 import ReactInputMask from 'react-input-mask';
 import withDragAndDrop, { EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop'
+import { Calendar } from 'react-big-calendar';
+const DnDCalendar = withDragAndDrop( Calendar )
 
 export const getServerSideProps = ( async ( context ) => {
     const studios = await api.server( context )
@@ -40,13 +41,16 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         evt.end = new Date( evt.end );
         return evt
     } ) ), { fallbackData: [] } )
-    const DnDCalendar = withDragAndDrop( Calendar )
 
     const [ userEvents = [], backgroundEvents = [] ] = useMemo(
         () => {
-            const userEvents = events?.filter( event => event.roomId === selectedRoom?.id && event.instructorId === session?.user?.id )
-            const bgEvents = events?.filter( event => event.roomId === selectedRoom?.id && event.instructorId !== session?.user?.id )
-            const userOccupied = events?.filter( event => event.roomId !== selectedRoom?.id && event.instructorId === session?.user?.id )
+            // userEvents = eventos do usuário na sala ativa
+            const userEvents = events?.filter( evt => evt.roomId === selectedRoom?.id && evt.instructorId === session?.user?.id )
+            // backgroundEvents = eventos de outros usuários na sala ativa
+            const bgEvents = events?.filter( evt => evt.roomId === selectedRoom?.id && evt.instructorId !== session?.user?.id )
+            // userOccupied = eventos do usuário nas outras salas
+            const userOccupied = events?.filter( evt => evt.roomId !== selectedRoom?.id && evt.instructorId === session?.user?.id )
+            // backgroundEvents = horários ocupados, indisponíveis para novos agendamentos
             return [ userEvents, bgEvents?.concat( userOccupied ?? [] ) ]
         },
         [ events, selectedRoom?.id, session?.user?.id ]
@@ -54,24 +58,29 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
     const eventPropGetter = useCallback( ( { instructorId, roomId }: any ) => (
         {
+            // eventos de outros instrutores na sala atual
             ...( instructorId !== session?.user?.id && {
                 className: '!bg-red-600'
             } ),
+            // eventos do usuário atual em outras salas
             ...( roomId !== selectedRoom?.id && {
                 className: '!bg-violet-500'
             } ),
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
 
-    const hasTimeConflict = useCallback( ( evnt: any, slot: any ) => {
+    const hasTimeConflict = useCallback( ( start: Date, end: Date ) => {
+        // Identifica se o horário pesquisado (start, end) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
         if ( !userEvents ) {
             return false
         }
-        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === slot.start.getDate() ) ] ) {
+        // pega todos os eventos do mesmo dia do evento atual para comparação
+        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === start.getDate() ) ] ) {
             // Termina antes do começo do outro evento
-            const isBefore = evnt.end <= existingEvent.start
+            const isBefore = end <= existingEvent.start
             // Começa depois do fim do outro evento
-            const isAfter = evnt.start >= existingEvent.end
+            const isAfter = start >= existingEvent.end
+            // se não termina antes nem começa depois, há sobreposição
             if ( !isBefore && !isAfter ) {
                 return true
             }
@@ -79,7 +88,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         return false
     }, [ backgroundEvents, userEvents ] )
 
-    const handleSelectSlot = useCallback( ( slot: any ) => {
+    const handleCreateEvent = useCallback( ( slot: any ) => {
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
@@ -105,7 +114,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 end: new Date( i + eventDuration * 60000 ),
             };
 
-            if ( !hasTimeConflict( newEvent, slot ) ) {
+            if ( !hasTimeConflict( newEvent.start, newEvent.end ) ) {
                 newEvents?.push( newEvent );
             }
         }
@@ -131,9 +140,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         priceInputValue
     ] );
 
-    const onEventDrop = ( { event, start, end }: { event: IFullEvent, start: Date, end: Date } ) => {
-        console.log( event, start, end )
-    }
+    const onEventDrop = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( !hasTimeConflict( start as Date, end as Date ) )
+            api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
+                .then( ( { status } ) => {
+                    if ( status === 200 ) {
+                        mutate()
+                    }
+                } )
+    }, [ hasTimeConflict, mutate ] );
 
     const handleSelectEvent = ( evt: any ) => {
         console.log( evt )
@@ -254,7 +269,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     { selectedRoom
                         ? <DnDCalendar
                             selectable={ true }
-                            onSelectSlot={ handleSelectSlot }
+                            onSelectSlot={ handleCreateEvent }
                             onSelectEvent={ handleSelectEvent }
                             localizer={ localizer }
                             events={ userEvents }
