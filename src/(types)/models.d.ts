@@ -85,7 +85,7 @@ interface IFullEvent extends IEvent {
     id: number;
     price: number;
     title?: string;
-    allDay: false;
+    allDay?: false;
 }
 
 export interface IAttendee {
