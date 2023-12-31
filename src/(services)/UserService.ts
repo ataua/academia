@@ -6,7 +6,11 @@ import {
     getUserByEmail,
     deleteUser,
     updateUser,
-    getUserImage
+    getUserImage,
+    getInstructors,
+    createUserEvent,
+    deleteUserEvent,
+    getUserEvents
 } from "@/(repositories)/UserRepository";
 import { IUser } from "@/(types)/models";
 import { comparePassword, hashPassword } from "@/(lib)/hash";
@@ -23,8 +27,7 @@ export const createUserService = async ( userData: IUser ): Promise<Model<IUser>
         }
         return await createUser( userData )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -32,8 +35,7 @@ export const getUsersService = async () => {
     try {
         return await getUsers()
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -51,8 +53,7 @@ export const updateUserService = async ( userData: IUser, id: string ): Promise<
         const updatedUser = await updateUser( userData, id )
         return updatedUser
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -60,8 +61,7 @@ export const getUserService = async ( id: string ): Promise<Model<IUser> | null>
     try {
         return await getUserById( id )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -69,8 +69,7 @@ export const getUserImageService = async ( id: string ) => {
     try {
         return await getUserImage( id )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 interface IFullUser extends IUser {
@@ -89,8 +88,7 @@ export const getUserByEmailAndPasswordService = async ( email: string, password:
         } else throw new Err( 401, 'Credenciais inválidas' )
         return user
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -101,8 +99,7 @@ export const getUserByEmailService = async ( email: string ): Promise<IUser | nu
         delete user.password
         return user
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
 
@@ -110,7 +107,55 @@ export const deleteUserService = async ( id: string ): Promise<number> => {
     try {
         return await deleteUser( id )
     } catch ( error: any ) {
-        if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message || error )
     }
 }
+
+export const getInstructorsService = async () => {
+    try {
+        return await getInstructors()
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const createUserEventService = async ( userId: string, eventId: number ) => {
+    try {
+        const created = await createUserEvent( userId, eventId )
+        return created
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+export const deleteUserEventService = async ( userId: string, eventId: number ) => {
+    try {
+        const deleted = await deleteUserEvent( userId, eventId )
+        return deleted > 0
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const getUserEventsService = async ( userId: string ) => {
+    try {
+        return await getUserEvents( userId )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const updateUserEventsService = async ( userId: string, eventId: number ) => {
+    try {// buscar relação em attendees; se encontrar, remover, senão, adicionar
+        const events = await getUserEvents( userId )
+        const found = events?.find( evt => evt.id === eventId )
+        if ( found ) {
+            return await deleteUserEventService( userId, eventId )
+        } else {
+            return await createUserEventService( userId, eventId )
+        }
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+

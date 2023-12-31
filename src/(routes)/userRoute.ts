@@ -7,7 +7,12 @@ import {
     getUserImageService,
     getUserByEmailAndPasswordService,
     getUserByEmailService,
-    deleteUserService
+    deleteUserService,
+    getInstructorsService,
+    getUserEventsService,
+    updateUserEventsService,
+    createUserEventService,
+    deleteUserEventService
 } from '@/(services)/UserService';
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
@@ -93,6 +98,13 @@ export const getUserByEmailAndPasswordRoute = async ( req: NextApiRequest, res: 
         const user = await getUserByEmailAndPasswordService( email, password )
         if ( user ) {
             return res.status( 200 ).json( user )
+            let { userId = 'none', eventId = 'none' } = req.query
+            if ( typeof userId === 'object' ) {
+                userId = userId[ 0 ]
+            }
+            if ( typeof eventId === 'object' ) {
+                eventId = eventId[ 0 ]
+            }
         }
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )
@@ -124,6 +136,76 @@ export const deleteUserRoute = async ( req: NextApiRequest, res: NextApiResponse
             return res.status( 204 ).end()
         }
         return res.status( 404 ).json( { message: 'Not Found' } )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const getInstructorsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        const instructors = await getInstructorsService()
+        return res.status( 200 ).json( instructors )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const createUserEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none', eventId = '0' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        if ( typeof eventId === 'object' ) {
+            eventId = eventId[ 0 ]
+        }
+        const event = await createUserEventService( userId, parseInt( eventId ) )
+        return res.status( 201 ).json( event )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const getUserEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        const events = await getUserEventsService( userId )
+        return res.status( 200 ).json( events )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const updateUserEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        const { eventId } = req.body
+        if ( !eventId ) throw new Err( 400, 'Missing eventId' )
+        const updated = await updateUserEventsService( userId, eventId )
+        return res.status( 200 ).json( updated )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const deleteUserEventRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none', eventId = '0' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        if ( typeof eventId === 'object' ) {
+            eventId = eventId[ 0 ]
+        }
+        await deleteUserEventService( userId, parseInt( eventId ) )
+        return res.status( 204 ).end()
+
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )
     }

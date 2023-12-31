@@ -1,8 +1,10 @@
 import { Model } from "sequelize";
 import { UserModel } from "@/(models)/UserModel";
-import { IUser } from '@/(types)/models';
+import { IFullEvent, IFullUser, IUser } from '@/(types)/models';
 import { ImageModel } from "@/(models)/ImageModel";
 import Err from "@/(lib)/err";
+import { EventModel } from "@/(models)/EventModel";
+import { AttendeeModel } from "@/(models)/AttendeeModel";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -111,6 +113,59 @@ export const deleteUser = async ( id: string ): Promise<number> => {
         return await UserModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
         if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
+    }
+}
+
+export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
+    try {
+        const instructors = await UserModel.findAll( {
+            where: {
+                role: [ 'instructor1', 'instructor2', 'admin' ]
+            },
+            include: [ {
+                model: EventModel,
+                as: 'instructorEvents',
+            } ],
+            attributes: {
+                exclude: [ 'password' ],
+            },
+        } );
+        return instructors;
+    } catch ( error: any ) {
+        if ( error?.code ) throw error
+        throw new Err( 500, error?.message )
+    }
+}
+
+
+export const getUserEvents = async ( userId: string ) => {
+    try {
+        const user = await UserModel.findByPk( userId, {
+            include: [ { model: EventModel, as: 'enrolledEvents' } ]
+        } )
+        const events = user?.get( 'enrolledEvents' )
+        return events as IFullEvent[]
+    } catch ( error: any ) {
+        throw new Err( 500, error?.message )
+    }
+}
+
+export const deleteUserEvent = async ( userId: string, eventId: number ) => {
+    try {
+        return await AttendeeModel.destroy( { where: { userId, eventId } } )
+    } catch ( error: any ) {
+        throw new Err( 500, error?.message )
+    }
+}
+
+export const createUserEvent = async ( userId: string, eventId: number ) => {
+    try {
+        const [ _, created ] = await AttendeeModel.findOrCreate(
+            { where: { userId, eventId } }
+        )
+        return created
+    } catch ( error: any ) {
         throw new Err( 500, error?.message )
     }
 }
