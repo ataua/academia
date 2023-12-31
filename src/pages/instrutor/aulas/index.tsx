@@ -180,7 +180,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 
-
     return <>
         <H1>Aulas</H1>
 
