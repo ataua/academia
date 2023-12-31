@@ -5,7 +5,8 @@ import {
     getEventByIdService,
     getEventsService,
     updateEventService,
-    getEventsByInstructorIdService
+    getEventsByInstructorIdService,
+    getEventAttendeesByIdService
 } from "@/(services)/EventService";
 import { NextApiRequest, NextApiResponse } from "next";
 
@@ -47,6 +48,18 @@ export const getEventByIdRoute = async ( req: NextApiRequest, res: NextApiRespon
             eventId = eventId[ 0 ]
         }
         return await getEventByIdService( eventId )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
+    }
+}
+
+export const getEventAttendeesByIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { eventId = '0' } = req.query
+        if ( typeof eventId === 'object' ) {
+            eventId = eventId[ 0 ]
+        }
+        return await getEventAttendeesByIdService( eventId )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }

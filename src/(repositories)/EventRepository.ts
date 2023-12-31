@@ -67,3 +67,11 @@ export const deleteEvent = async ( eventId: number ) => {
     }
 }
 
+export const getEventAttendeesById = async ( eventId: number ) => {
+    try {
+        const event = await EventModel.findByPk( eventId, { include: [ 'attendees' ] } )
+        return event?.get( 'attendees' )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
