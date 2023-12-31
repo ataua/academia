@@ -9,7 +9,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 const UpdateDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        checkRole( 'admin', req, res )
+        await checkRole( 'admin', req, res )
 
         await ImageModel.sync( { alter: true, force: false } )
         await UserModel.sync( { alter: true, force: false } )

@@ -73,8 +73,8 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
 EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )
 RoomModel.hasMany( EventModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE', as: 'roomEvents' } )
 
-EventModel.belongsTo( UserModel, { foreignKey: 'instructorId' } )
+EventModel.belongsTo( UserModel, { foreignKey: 'instructorId', as: 'instructor' } )
 UserModel.hasMany( EventModel, { foreignKey: 'instructorId', onDelete: 'CASCADE', onUpdate: 'CASCADE', as: 'instructorEvents' } )
 
-
+// as definições das relações many to many entre user e event estão em ./AttendeeModel.ts
 

@@ -27,6 +27,7 @@ export interface IUser {
 export interface IFullUser extends IUser {
     id: string;
     role: IRole;
+    instructorEvents?: IFullEvent[];
 }
 
 export interface IStudio {
@@ -93,8 +94,4 @@ export interface IAttendee {
     eventId: number;
     createdAt?: Date;
     updatedAt?: Date;
-}
-
-export interface IFullAttendee extends IAttendee {
-    id: number;
 }
