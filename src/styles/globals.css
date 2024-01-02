@@ -12,14 +12,24 @@
         font-size: 18px;
     }
 
+    ::-webkit-scrollbar {
+        @apply w-2;
+    }
+
+    ::-webkit-scrollbar-track {
+        @apply bg-yellow-400;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        @apply bg-b1 rounded-2xl border-2 border-orange-400;
+    }
     #__next {
-        @apply min-h-[100vh] pb-[4rem] relative;
+        @apply h-full w-full pb-[4rem] relative;
     }
 
     body {
-        /* font-family: "Mooli", "sans-serif"; */
-        @apply min-h-[100vh] h-fit overflow-x-auto z-0 font-mooli;
-        @apply bg-gradient-to-br from-orange-200 via-green-50 to-amber-100;
+        @apply h-full w-full overflow-x-auto z-0 font-mooli;
+        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
     }
 
     .btn {
