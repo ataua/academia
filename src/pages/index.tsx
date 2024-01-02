@@ -1,9 +1,8 @@
 import Loading from '@/(components)/Loading';
 import Welcome from '@/(components)/Welcome';
-import User from '@/(components)/User';
 import { Suspense } from 'react';
 import { useSession } from 'next-auth/react';
-import { IFullUser } from '@/(types)/models';
+import Main from '@/(components)/Main';
 
 const Home = () => {
     const { data: session, status } = useSession()
@@ -13,7 +12,7 @@ const Home = () => {
             { status === 'loading'
                 ? <Loading />
                 : session?.user?.id
-                    ? <User user={ session?.user as IFullUser } />
+                    ? <Main />
                     : <Welcome />
             }
         </Suspense>
