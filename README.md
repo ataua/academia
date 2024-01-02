@@ -10,7 +10,13 @@ Homologação: [https://agendamento-delta.vercel.app/](https://agendamento-delta
 
 Obs.: a branch <code>**main**</code> não aceita **push direto**, apenas **merge request**; deve-se utilizar o [GitFlow](https://www.atlassian.com/br/git/tutorials/comparing-workflows/gitflow-workflow), jogando as atualizações na branch **dev**; da branch **dev** é feito o push a partir da branch **homolog** e a partir dessa, solicitar o *merge request* para a **main**.
 A branch **homolog** gera automaticamente a versão de homologação.
-
+<pre>
+hotfix/..      dev          homolog                main
+feature/..      |              |                     |
+bugfix/..       |              |                     |
+    |  -------> |   ------->   |    -------------->  |
+    |   merge   |    merge     |     pull request    |
+</pre>
 1. Clone:
     ```bash
     # SSH:
