@@ -14,7 +14,7 @@ const config: Config = {
         extend: {
             colors: {
                 'b1': '#531cb3',
-                'b2': '#9e5d2ee',
+                'b2': '#9e5d2e',
                 'a1': '#eca400',
                 'a2': '#f9c64d',
                 'c1': '#ffe900',
