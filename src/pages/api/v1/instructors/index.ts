@@ -11,7 +11,6 @@ const InstructorsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => 
 
             case 'OPTIONS':
                 res.setHeader( 'Allow', 'GET' )
-                return await getInstructorsRoute( req, res )
                 return res.status( 204 ).end()
 
             default:

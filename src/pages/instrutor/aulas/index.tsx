@@ -341,7 +341,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 </div>
             </div>
 
-
         </Section>
     </>
 }
