@@ -7,7 +7,8 @@ import {
     getEvents,
     updateEvent,
     getEventsByInstructorId,
-    getEventAttendeesById
+    getEventAttendeesById,
+    getEventPresenceList
 } from "@/(repositories)/EventRepository";
 import { IEvent } from "@/(types)/models";
 
@@ -69,6 +70,14 @@ export const getEventsByInstructorIdService = async ( instructorId: string ) => 
 export const getEventAttendeesByIdService = async ( eventId: string ) => {
     try {
         return await getEventAttendeesById( parseInt( eventId ) )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
+
+export const getEventPresenceListService = async ( eventId: number ) => {
+    try {
+        return await getEventPresenceList( eventId )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
