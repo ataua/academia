@@ -11,7 +11,7 @@ import useSWR from "swr"
 const UserScheduleComponent = () => {
     const { data: session } = useSession()
     const { data: userEvents, mutate } = useSWR<IFullEvent[]>( 'events', () => {
-        const evts = api.client.get( `/users/${ session?.user.id }/events` )
+        const evts = api.client.get<IFullEvent[]>( `/users/${ session?.user.id }/events` )
             .then( ( { data } ) => data.map( evt => (
                 {
                     ...evt,

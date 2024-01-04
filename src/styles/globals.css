@@ -51,7 +51,7 @@
     h5,
     h6 {
         /* font-family: "exo 2", "sans-serif"; */
-        @apply font-exo2 text-b1 leading-10 font-bold;
+        @apply font-exo2 font-bold;
     }
 
     h1 {
@@ -64,6 +64,11 @@
 
     h3 {
         @apply text-3xl py-4;
+    }
+
+    main H1,
+    main H2 {
+        @apply !text-b1 !py-[2rem];
     }
 
     pre {
@@ -91,9 +96,5 @@
     textarea,
     button {
         @apply rounded-md;
-    }
-
-    .rbc-background-event {
-        background-color: #ccc !important;
     }
 }

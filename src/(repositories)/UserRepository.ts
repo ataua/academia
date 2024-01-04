@@ -169,3 +169,14 @@ export const createUserEvent = async ( userId: string, eventId: number ) => {
         throw new Err( 500, error?.message )
     }
 }
+
+export const updateIsPresent = async ( userId: string, eventId: number ) => {
+    try {
+        const attendee = await AttendeeModel.findOne( {
+            where: { userId, eventId }
+        } )
+        await AttendeeModel.update( { isPresent: !attendee?.get( 'isPresent' ) }, { where: { userId, eventId } } )
+    } catch ( error: any ) {
+        throw new Err( 500, error?.message )
+    }
+}

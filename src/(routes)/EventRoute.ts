@@ -6,7 +6,8 @@ import {
     getEventsService,
     updateEventService,
     getEventsByInstructorIdService,
-    getEventAttendeesByIdService
+    getEventAttendeesByIdService,
+    getEventPresenceListService
 } from "@/(services)/EventService";
 import { NextApiRequest, NextApiResponse } from "next";
 
@@ -87,6 +88,19 @@ export const deleteEventRoute = async ( req: NextApiRequest, res: NextApiRespons
             throw new Err( 404, 'Não encontrado' )
         }
         return res.status( 204 ).end()
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
+    }
+}
+
+export const getEventPresenceListRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { eventId = '0' } = req.query
+        if ( typeof eventId === 'object' ) {
+            eventId = eventId[ 0 ]
+        }
+        const presenceList = await getEventPresenceListService( parseInt( eventId ) )
+        return res.status( 200 ).json( presenceList )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
