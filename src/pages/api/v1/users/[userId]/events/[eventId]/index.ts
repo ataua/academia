@@ -1,6 +1,10 @@
 import Err from "@/(lib)/err";
 import checkRole from "@/(middlewares)/checkRole";
-import { createUserEventRoute, deleteUserEventRoute } from "@/(routes)/userRoute";
+import {
+    createUserEventRoute,
+    deleteUserEventRoute,
+    updateUserEventIsPresentRoute
+} from "@/(routes)/userRoute";
 import { NextApiRequest, NextApiResponse } from "next";
 
 const UserEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
@@ -10,12 +14,16 @@ const UserEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 await checkRole( 'user', req, res )
                 return await createUserEventRoute( req, res )
 
+            case 'PATCH':
+                await checkRole( 'instructor', req, res )
+                return await updateUserEventIsPresentRoute( req, res )
+
             case 'DELETE':
                 await checkRole( 'user', req, res )
                 return await deleteUserEventRoute( req, res )
 
             case 'OPTIONS':
-                res.setHeader( 'Allow', 'DELETE, POST' )
+                res.setHeader( 'Allow', 'DELETE, POST, PATCH' )
                 return res.status( 204 ).end()
 
             default:
