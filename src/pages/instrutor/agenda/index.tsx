@@ -10,6 +10,7 @@ import { Calendar } from "react-big-calendar"
 import useSWR from "swr"
 import { getToken } from "next-auth/jwt"
 import { GetServerSideProps } from "next"
+import Loading from "@/(components)/Loading"
 
 export const getServerSideProps = ( async ( context ) => {
     const token = await getToken( { req: context.req, secret: process.env.NEXTAUTH_SECRET } )
@@ -31,7 +32,7 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
     //     return evts
     // } )
 
-    const { data: presenceList, mutate: mutatePresenceList } = useSWR<{ isPresent: boolean, userId: string, eventId: number }[]>( popupData?.event?.id ? `presenceList` : null, () => {
+    const { data: presenceList, isLoading, mutate: mutatePresenceList, } = useSWR<{ isPresent: boolean, userId: string, eventId: number }[]>( popupData?.event?.id ? `presenceList` : null, () => {
         const presLst = api.client.get( `/events/${ popupData?.event?.id }/presence` )
             .then( ( { data } ) => data )
         return presLst
@@ -96,22 +97,28 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
                 className='bg-a2'
             >
                 <div className="p-2">
-                    { popupData.event?.eventAttendees?.length ? (
-                        <div>
-                            { ( popupData.event?.eventAttendees as unknown as IFullUser[] ).map( ( { id, name, lastName } ) => (
-                                <Checkbox
-                                    key={ id }
-                                    checked={ checkIsPresent( id ) }
-                                    label={ fullName( name, lastName ) }
-                                    onChange={ () => handleUpdateIsPresent( id ) }
-                                />
-                            ) ) }
-                        </div>
-                    ) : (
-                        <div>
-                            <p>Não há alunos cadastrados para esse evento</p>
-                        </div>
-                    ) }
+                    { isLoading
+                        ? ( <Loading size={ 120 } className="m-auto" /> )
+                        : (
+                            popupData.event?.eventAttendees?.length
+                                ? (
+                                    <div>
+                                        { ( popupData.event?.eventAttendees as unknown as IFullUser[] ).map( ( { id, name, lastName } ) => (
+                                            <Checkbox
+                                                key={ id }
+                                                checked={ checkIsPresent( id ) }
+                                                label={ fullName( name, lastName ) }
+                                                onChange={ () => handleUpdateIsPresent( id ) }
+                                            />
+                                        ) ) }
+                                    </div>
+                                )
+                                : (
+                                    <div>
+                                        <p>Não há alunos cadastrados para esse evento</p>
+                                    </div>
+                                )
+                        ) }
                 </div>
             </Dialog >
         </>

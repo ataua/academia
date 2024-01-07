@@ -23,6 +23,7 @@
     ::-webkit-scrollbar-thumb {
         @apply bg-b1 rounded-2xl border-2 border-orange-400;
     }
+
     #__next {
         @apply h-full w-full pb-[4rem] relative;
     }
@@ -32,25 +33,12 @@
         @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
     }
 
-    .btn {
-        @apply form-input p-4 rounded-md font-bold;
-    }
-
-    input {
-        @apply form-input rounded-md w-full;
-    }
-
-    textarea {
-        @apply form-textarea rounded-md w-full;
-    }
-
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-        /* font-family: "exo 2", "sans-serif"; */
         @apply font-exo2 font-bold;
     }
 
@@ -76,7 +64,7 @@
     }
 
     p {
-        @apply pb-2;
+        @apply pb-2 text-base;
     }
 
     ul {
@@ -95,6 +83,25 @@
     input,
     textarea,
     button {
-        @apply rounded-md;
+        @apply !rounded-md;
+    }
+
+    .btn {
+        @apply form-input p-4 font-bold;
+    }
+
+    input {
+        @apply form-input w-full;
+    }
+
+    textarea {
+        @apply form-textarea w-full;
+    }
+
+    label,
+    span,
+    .bp5-radio-group,
+    .bp5-radio-group * {
+        @apply !flex flex-row gap-2 !items-center m-0;
     }
 }
