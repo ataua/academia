@@ -1,11 +1,11 @@
 import WithAuth from "@/(components)/WithAuth"
-import Home from ".."
+import Main from ".."
 
 const User = ( () => {
 
     return (
         <WithAuth role='user'>
-            <Home />
+            <Main />
         </WithAuth>
     )
 } )

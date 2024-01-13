@@ -2,9 +2,9 @@ import Loading from '@/(components)/Loading';
 import Welcome from '@/(components)/Welcome';
 import { Suspense } from 'react';
 import { useSession } from 'next-auth/react';
-import Main from '@/(components)/Main';
+import Home from '@/(components)/Home';
 
-const Home = () => {
+const Main = () => {
     const { data: session, status } = useSession()
 
     return (
@@ -12,7 +12,7 @@ const Home = () => {
             { status === 'loading'
                 ? <Loading />
                 : session?.user?.id
-                    ? <Main />
+                    ? <Home />
                     : <Welcome />
             }
         </Suspense>
@@ -20,4 +20,4 @@ const Home = () => {
 
 }
 
-export default Home
+export default Main

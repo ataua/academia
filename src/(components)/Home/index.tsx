@@ -2,7 +2,7 @@ import { H1 } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
 
-const Main = () => {
+const Home = () => {
     const { data: session } = useSession()
 
     return (
@@ -19,4 +19,4 @@ const Main = () => {
         </>
     )
 }
-export default Main
+export default Home
