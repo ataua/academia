@@ -42,7 +42,7 @@ const Header = () => {
                 />
                 <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/cadastro'>
+                        <Link href='/cadastro'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'
@@ -147,7 +147,7 @@ const Header = () => {
                         <H3 className='!text-b1'>Aluno</H3>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/agenda'>
+                        <Link href='/aluno/agenda'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'
@@ -159,7 +159,7 @@ const Header = () => {
                         </Link>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/aulas'>
+                        <Link href='/aluno/aulas'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'
@@ -171,7 +171,7 @@ const Header = () => {
                         </Link>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/eventos'>
+                        <Link href='/aluno/eventos'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'

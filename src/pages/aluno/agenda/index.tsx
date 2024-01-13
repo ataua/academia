@@ -32,7 +32,7 @@ const UserScheduleComponent = () => {
         <>
             <H1>Agenda</H1>
             <Calendar
-                selectable
+                selectable={ false }
                 onSelectEvent={ handleCancelEvent }
                 resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                 resourceIdAccessor={ event => ( event as IFullEvent ).id }
