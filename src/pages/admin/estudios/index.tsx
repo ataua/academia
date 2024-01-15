@@ -4,7 +4,6 @@ import {
     Section,
     SectionCard,
     H3,
-    TextArea,
     Dialog,
     Divider,
     H1
@@ -14,11 +13,7 @@ import { GetServerSideProps } from "next"
 import { useState } from "react"
 import { useToaster } from "@/(context)/toasterctx";
 import { NewStudioSchema } from "@/(schemas)/models.zod";
-import { ZodFormattedError } from "zod";
-import { IFullRoom, IFullStudio, IFullUser, IRoom, IStudio } from "@/(types)/models";
-import ReactInputMask from "react-input-mask";
-import axios from "axios";
-import ImageForm from "@/(components)/ImageForm";
+import { IFullRoom, IFullStudio, IFullUser, IStudio } from "@/(types)/models";
 import Link from "next/link";
 import api from "@/(lib)/axios";
 import StudioForm from "@/(components)/StudioForm";
@@ -48,21 +43,22 @@ const AdminStudioComponent = (
     { adminList }: { adminList: IFullUser[] }
 ) => {
     const { setToast } = useToaster()
-    const { data: studios } = useSWR<IFullStudio[]>( '/studios', () => {
+    const { data: studios, mutate: mutateStudios } = useSWR<IFullStudio[]>( '/studios', () => {
         return api.client.get( '/studios' ).then( res => res.data as IFullStudio[] )
     } )
     const [ studioPopupData, setStudioPopupData ] = useState<{ open: boolean, studio: IFullStudio | undefined }>( { open: false, studio: undefined } )
 
-    // TODO: validation
-
     const createStudio = ( studioData: IStudio ) => {
+
+        // TODO: validation
+
         const res = api.client.post(
             `/studios`,
             studioData
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
-                    mutate( '/studios' )
+                    mutateStudios()
                     setToast( {
                         message: 'Estúdio criado com sucesso.',
                         intent: 'success',
@@ -99,7 +95,7 @@ const AdminStudioComponent = (
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
-                    mutate( '/studios' )
+                    mutateStudios()
                     setToast( {
                         message: 'Estúdio atualizado.',
                         intent: 'success',

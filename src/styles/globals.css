@@ -87,7 +87,7 @@
     }
 
     .btn {
-        @apply form-input p-4 font-bold;
+        @apply text-base px-4 py-2 font-bold;
     }
 
     input {
