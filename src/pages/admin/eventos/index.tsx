@@ -1,252 +1,252 @@
 import WithAuth from "@/(components)/WithAuth";
-import { useToaster } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
-import { IFullEvent } from "@/(types)/models"
+import useSWR from "swr";
+import { useToaster } from "@/(context)/toasterctx";
+import { end, localizer, messages, start } from "@/(lib)/calendar";
+import { IFullEvent, IFullRoom, IFullStudio, IFullUser } from "@/(types)/models"
+import { SyntheticEvent, useCallback, useMemo, useState } from "react"
+import { Calendar } from "react-big-calendar";
 import {
     Button,
     Card,
-    CardList,
-    Elevation,
-    FormGroup,
+    Dialog,
     H1,
-    H3,
-    InputGroup,
+    H5,
     Section,
-    SectionCard
+    SectionCard,
+    SwitchCard
 } from "@blueprintjs/core"
-import { GetServerSideProps } from "next"
-import { FormEvent, useState } from "react"
-
+import { GetServerSideProps } from "next";
+import fullName from "@/(lib)/fullname";
 
 export const getServerSideProps = ( async ( context ) => {
-    const { data: events } = await api.server( context ).get<IFullEvent[]>( `/events` )
-    return { props: { events } }
-} ) satisfies GetServerSideProps<{ events: IFullEvent[] }>
+    const studiosRequest = api.server( context )
+        .get( `/studios` )
+        .then( ( { data } ) => data )
+    const instructorsRequest = api.server( context )
+        .get( `/instructors` )
+        .then( ( { data } ) => data )
+    const [ studios, instructors ] = await Promise.all( [ studiosRequest, instructorsRequest ] )
+        .then( ( [ studios, instructors ] ) => [ studios, instructors ] )
+    return { props: { studios, instructors } }
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[], instructors: IFullUser[] }>
 
-const AdminEventContent = ( { events }: { events: IFullEvent[] } ) => {
-    const [ filteredEvents, setFilteredEvents ] = useState<IFullEvent[]>( events )
+const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], instructors: IFullUser[] } ) => {
+    const { data: events = [], mutate } = useSWR<IFullEvent[]>( 'events',
+        () => api.client.get( '/events' )
+            .then( ( { data } ) => data.filter( ( evt: IFullEvent ) => ( evt.type === 'meeting' ) ).map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: evt.name,
+                allDay: false
+            } ) ) )
+        , { fallbackData: [] }
+    )
+    const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
+    const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
+    const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
     const { setToast } = useToaster()
+    const [ eventPopupData, setEventPopupData ] = useState<{ open: boolean, event?: IFullEvent }>( { open: false, event: undefined } )
 
-    // return (
-    //     <>
-    //         <pre>{ JSON.stringify( filteredEvents, null, 2 ) }</pre>
-    //     </>
-    // )
+    const filteredEvents = useMemo( () => {
+        let res = events
+        if ( selectedStudio ) {
+            res = res?.filter( ( evt: IFullEvent ) => {
+                // filtra os eventos cujo roomId pertence à lista de rooms de selectedStudio
+                return evt.roomId === selectedStudio?.rooms?.find( ( room ) => room.id === evt.roomId )?.id
+            } )
+        }
+        if ( selectedRoom ) {
+            res = res?.filter( ( evt: IFullEvent ) => evt.roomId === selectedRoom?.id )
+        }
+        if ( selectedInstructor ) {
+            res = res?.filter( ( evt: IFullEvent ) => evt.instructorId === selectedInstructor?.id )
+        }
+        return res
+    }, [ events, selectedInstructor, selectedRoom, selectedStudio ] )
 
-    const handleSubmit = ( e: FormEvent<HTMLFormElement> ) => {
-        e.preventDefault()
-        const formData = new FormData( e.target as HTMLFormElement )
-        const data = Object.fromEntries( formData )
+    const handleSelectInstructor = ( id: string ) => {
+        const target = selectedInstructor?.id === id
+            ? undefined
+            : instructors.find( ( inst ) => inst.id === id )
+        setSelectedInstructor( target )
+    }
 
-        // validate -- admin should be able to create event on the desired studio
+    const handleSelectStudio = ( id: number ) => {
+        setSelectedRoom( undefined )
+        const target = selectedStudio?.id === id
+            ? undefined
+            : studios.find( ( studio ) => studio.id === id )
+        setSelectedStudio( target )
+    }
 
-        console.log( data )
-        setToast( {
-            message: 'Não implementado...',
-            intent: 'warning',
-            icon: 'warning-sign',
-        } )
-        // send to backend
+    const handleSelectRoom = ( id: number ) => {
+        const target = selectedRoom?.id === id
+            ? undefined
+            : selectedStudio?.rooms?.find( ( room ) => room.id === id )
+        setSelectedRoom( target )
+    }
+
+    const eventPropGetter = useCallback( ( { isAuthorized }: any ) => (
+        // Define estilos dos eventos
+        {
+            // eventos não autorizados
+            ...( !isAuthorized && {
+                className: '!bg-a1 text-b1'
+            } ),
+        }
+    ), [] )
+
+    const handleUpdateEvent = useCallback( ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        setEventPopupData( { open: true, event: evt as IFullEvent } )
+    }, [] )
+
+    const updateEvent = ( id: number | undefined, isAuthorized: boolean ) => {
+        if ( id ) {
+            api.client.patch( `/events/${ id }`, { isAuthorized } )
+                .then( ( { status } ) => {
+                    if ( status === 200 ) {
+                        setEventPopupData( { ...eventPopupData, event: { ...eventPopupData.event, isAuthorized } as IFullEvent } )
+                        mutate()
+                    } else {
+                        setToast( {
+                            message: 'Erro ao atualizar evento',
+                            intent: 'danger',
+                            icon: 'cross',
+                            key: Date.now()
+                        } )
+                        setEventPopupData( { open: false, event: undefined } )
+                    }
+                } )
+        }
     }
 
     return (
         <>
             <H1>Gerenciamento de Eventos</H1>
 
-            <Section title="Criar Novo Evento" className='mb-4' collapsible>
+            <Section title="Filtrar Eventos" className='mb-4' collapsible>
                 <SectionCard
                     padded={ true }
-                    className=''
+                    className='flex flex-col gap-2'
                 >
-                    <Card>
-                        <form onSubmit={ handleSubmit }>
-                            <FormGroup fill inline
-                                labelFor="name"
-                                label="Nome"
-                            >
-                                <InputGroup fill
-                                    name='name' id='name'
-                                    placeholder="Nome"
+                    <Card elevation={ 2 }>
+                        <H5 className='text-b1'>Instrutor</H5>
+                        <div className="flex flex-row gap-2">
+                            { instructors.map( ( { id, name, lastName } ) => (
+                                <Button
+                                    key={ id }
+                                    onClick={ () => handleSelectInstructor( id ) }
+                                    text={ fullName( name, lastName ) }
+                                    intent={ selectedInstructor?.id === id ? 'primary' : 'none' }
+                                    className='btn'
                                 />
-                            </FormGroup>
 
-                            <FormGroup fill inline
-                                labelFor="image"
-                                label="Imagem"
-                            >
-                                <InputGroup fill
-                                    name='image' id='image'
-                                    placeholder="Imagem"
+                            ) ) }
+                        </div>
+                    </Card>
+
+                    <Card className='flex flex-col gap-2' elevation={ 2 }>
+                        <H5 className='text-b1'>Estúdio</H5>
+                        <div className="flex flex-row gap-2">
+                            { studios.map( ( { id, name } ) => (
+                                <Button
+                                    key={ id }
+                                    onClick={ () => handleSelectStudio( id ) }
+                                    text={ name }
+                                    intent={ selectedStudio?.id === id ? 'primary' : 'none' }
+                                    className='btn'
                                 />
-                            </FormGroup>
+                            ) ) }
+                        </div>
 
-                            <FormGroup fill inline
-                                labelFor="tipo"
-                                label="Tipo"
-                            >
-                                <InputGroup fill
-                                    name='tipo' id='tipo'
-                                    placeholder="class / meeting"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="price"
-                                label="Valor"
-                            >
-                                <InputGroup fill
-                                    name='price' id='price'
-                                    placeholder="R$ 0,00"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="priceType"
-                                label="Recorrência"
-                            >
-                                <InputGroup fill
-                                    name='priceType' id='priceType'
-                                    placeholder="único / mensal"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="repeat"
-                                label="Duração"
-                            >
-                                <InputGroup fill
-                                    name='repeat' id='repeat'
-                                    placeholder="4 meses"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="instructor"
-                                label="Instrutor"
-                            >
-                                <InputGroup fill
-                                    name='instructor' id='instructor'
-                                    placeholder="Hermógenes Patanjali"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="room"
-                                label="sala"
-                            >
-                                <InputGroup fill
-                                    name='instructor' id='instructor'
-                                    placeholder="Mudras - sala 01"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="availableSpots"
-                                label="Vagas"
-                            >
-                                <InputGroup fill
-                                    name='availableSpots' id='availableSpots'
-                                    placeholder="30"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="description"
-                                label="Descriçao"
-                            >
-                                <InputGroup fill
-                                    name='description' id='description'
-                                    placeholder="Dados do estúdio"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="admin"
-                                label="Responsável"
-                            >
-                                <InputGroup fill
-                                    name='admin' id='admin'
-                                    placeholder="Responsável pelo estúdio"
-                                />
-                            </FormGroup>
-
-                            <FormGroup fill inline
-                                labelFor="isAuthorized"
-                                label="Autorizado?"
-                            >
-                                <InputGroup fill
-                                    name='isAuthorized' id='isAuthorized'
-                                    placeholder="Sim / Não"
-                                />
-                            </FormGroup>
-
-                            <Button
-                                text="Atualizar"
-                                type="submit"
-                                intent="primary"
-                                className='btn ml-[auto]'
-                            />
-                        </form>
+                        <H5 className='mt-2 text-b1'>Sala</H5>
+                        <div className="flex flex-row gap-2">
+                            { selectedStudio
+                                ? selectedStudio?.rooms?.map( ( { id, name } ) => (
+                                    <Button
+                                        key={ id }
+                                        onClick={ () => handleSelectRoom( id ) }
+                                        text={ name }
+                                        intent={ selectedRoom?.id === id ? 'primary' : 'none' }
+                                        className='btn'
+                                    />
+                                ) )
+                                : <p className='text-red-600'>Selecione um estúdio</p>
+                            }
+                        </div>
                     </Card>
 
                 </SectionCard>
             </Section>
 
-            <Section title="Eventos" collapsible>
-                <SectionCard padded={ true } className='w-full' >
-                    { filteredEvents.length
-                        ? filteredEvents.map( ( { id, name, type, description, price, priceType, repeat, instructorId, roomId, availableSpots, isAuthorized, imageId } ) => (
-                            <CardList key={ id }>
-                                <Card key={ id } elevation={ Elevation.TWO } className="mb-4 flex flex-row gap-4">
-                                    <div className="flex flex-col">
-                                        <H3>{ name }</H3>
-
-                                        <div className="text-gray-500">
-                                            { type }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { description }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { price }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { priceType }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { repeat }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { instructorId }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { roomId }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { availableSpots }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { isAuthorized }
-                                        </div>
-                                        <div className="text-gray-500">
-                                            { imageId }
-                                        </div>
-
-                                    </div>
-                                </Card>
-                            </CardList>
-                        ) )
-                        : <CardList><Card>Não há eventos cadastrados.</Card></CardList>
-                    }
-                </SectionCard>
+            <Section title="Eventos">
+                <Calendar
+                    selectable={ false }
+                    onSelectEvent={ handleUpdateEvent }
+                    resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                    resourceIdAccessor={ event => ( event as IFullEvent ).id }
+                    localizer={ localizer }
+                    events={ filteredEvents }
+                    culture='pt-br'
+                    eventPropGetter={ eventPropGetter }
+                    messages={ messages }
+                    defaultView="week"
+                    views={ [ 'week', 'day' ] }
+                    min={ start }
+                    max={ end }
+                    dayLayoutAlgorithm='no-overlap'
+                    step={ 15 }
+                    timeslots={ 2 }
+                    allDayAccessor={ () => false }
+                    showAllEvents={ false }
+                    className="w-full"
+                />
             </Section>
+
+            <Dialog
+                title="Atualizar Evento"
+                onClose={ () => {
+                    setEventPopupData( { open: false, event: undefined } )
+                } }
+                isOpen={ eventPopupData.open }
+                className='w-full sm:w-[80vw]'
+            >
+                <div className='p-2'>
+                    { !!eventPopupData.event && ( <>
+                        <h3>{ eventPopupData?.event?.name }</h3>
+                        <p>{ eventPopupData?.event?.description }</p>
+                        <p className='flex'>Instrutor:&nbsp;<span className="text-b1">{ fullName(
+                            ( instructors.find(
+                                ( inst ) => inst.id === eventPopupData?.event?.instructorId
+                            ) as IFullUser )?.name,
+                            ( instructors.find(
+                                ( inst ) => inst.id === eventPopupData?.event?.instructorId
+                            ) as IFullUser )?.lastName
+                        ) }</span></p>
+                        <p className='flex'>Estúdio:&nbsp;<span className="text-b1">{ studios.find( studio => studio?.rooms?.find( room => room.id === eventPopupData?.event?.roomId ) )?.name }</span></p>
+                        <p className='flex'>Sala:&nbsp;<span className="text-b1">{ studios.find( studio => studio?.rooms?.find( room => room.id === eventPopupData?.event?.roomId ) )?.rooms?.find( room => room.id === eventPopupData?.event?.roomId )?.name }</span></p>
+                        <p className='flex'>Vagas disponíveis:&nbsp;<span className="text-b1">{ eventPopupData?.event?.availableSpots }</span></p>
+
+                        <SwitchCard
+                            checked={ eventPopupData?.event?.isAuthorized }
+                            alignIndicator='right'
+                            compact={ true }
+                            onClick={ () => updateEvent( eventPopupData?.event?.id, !eventPopupData?.event?.isAuthorized ) }
+                            label='Autorizado: '
+                            className='mb-4 w-fit'
+                        />
+                    </> ) }
+                </div>
+            </Dialog>
         </>
     )
 }
 
-const AdminEvent = ( { events }: { events: IFullEvent[] } ) => (
+const AdminEvent = ( { studios, instructors }: { studios: IFullStudio[], instructors: IFullUser[] } ) => (
     <WithAuth role='admin'>
-        <AdminEventContent events={ events } />
+        <AdminEventContent studios={ studios } instructors={ instructors } />
     </WithAuth>
 )
 
