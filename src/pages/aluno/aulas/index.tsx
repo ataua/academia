@@ -101,14 +101,14 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     ), [ userEvents ] )
 
     const events = useMemo(
-        () => selectedInstructor?.instructorEvents?.map( evt => ( {
-            ...evt,
-            start: new Date( evt.start ),
-            end: new Date( evt.end ),
-            title: evt.name,
-            allDay: false
-        } ) )
-            .filter( evt => !userEvents?.find( userEvt => userEvt.id === evt.id ) )
+        () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'class' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            .map( evt => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: evt.name,
+                allDay: false
+            } ) )
         , [ selectedInstructor, userEvents ]
     )
 
