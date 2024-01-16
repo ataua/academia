@@ -41,6 +41,18 @@ const Header = () => {
                     className='rounded-full absolute top-2 right-2 !p-0 !bg-transparent'
                 />
                 <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
+                    <li className='w-100 text-center'>
+                        <Link href='/cadastro'>
+                            <Button
+                                onClick={ () => setShowDrawer( !showDrawer ) }
+                                type='button'
+                                intent='primary'
+                                fill large
+                                icon={ <FaCircleUser /> }
+                                className='btn w-full'
+                            >Meu Cadastro</Button>
+                        </Link>
+                    </li>
                     { session?.user?.role === 'admin' && (
                         <>
                             <li className='w-100 text-center'>
@@ -111,7 +123,7 @@ const Header = () => {
                                         type='button'
                                         intent='primary'
                                         fill large
-                                        icon={ <MdOutlineSelfImprovement /> }
+                                        icon={ <MdOutlineSelfImprovement size={ 24 } /> }
                                         className='btn w-full'
                                         text='Programação de aulas'
                                     />
@@ -135,19 +147,7 @@ const Header = () => {
                         <H3 className='!text-b1'>Aluno</H3>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/cadastro'>
-                            <Button
-                                onClick={ () => setShowDrawer( !showDrawer ) }
-                                type='button'
-                                intent='primary'
-                                fill large
-                                icon={ <FaCircleUser /> }
-                                className='btn w-full'
-                            >Cadastro</Button>
-                        </Link>
-                    </li>
-                    <li className='w-100 text-center'>
-                        <Link href='/usuario/agenda'>
+                        <Link href='/aluno/agenda'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'
@@ -159,7 +159,7 @@ const Header = () => {
                         </Link>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/aulas'>
+                        <Link href='/aluno/aulas'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'
@@ -171,7 +171,7 @@ const Header = () => {
                         </Link>
                     </li>
                     <li className='w-100 text-center'>
-                        <Link href='/usuario/eventos'>
+                        <Link href='/aluno/eventos'>
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
                                 type='button'

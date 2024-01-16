@@ -10,11 +10,13 @@ import {
     getInstructors,
     createUserEvent,
     deleteUserEvent,
-    getUserEvents
+    getUserEvents,
+    updateIsPresent,
 } from "@/(repositories)/UserRepository";
 import { IUser } from "@/(types)/models";
 import { comparePassword, hashPassword } from "@/(lib)/hash";
 import Err from "@/(lib)/err";
+import { getEventsByInstructorId } from "@/(repositories)/EventRepository";
 
 export const createUserService = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -158,4 +160,18 @@ export const updateUserEventsService = async ( userId: string, eventId: number )
     }
 }
 
+export const getInstructorEventsService = async ( instructorId: string ) => {
+    try {
+        return await getEventsByInstructorId( instructorId )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}
 
+export const updateIsPresentService = async ( userId: string, eventId: number ) => {
+    try {
+        await updateIsPresent( userId, eventId )
+    } catch ( error: any ) {
+        throw new Err( error?.code || 500, error?.message || error )
+    }
+}

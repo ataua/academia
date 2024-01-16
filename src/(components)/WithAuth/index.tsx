@@ -1,5 +1,5 @@
 "use client"
-import { Suspense, memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { useToaster } from '@/(context)/toasterctx';
 import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
@@ -13,27 +13,28 @@ const WAuth = (
 ) => {
     const { data: session, status } = useSession()
     const { setToast } = useToaster()
+    const [ toasted, setToasted ] = useState( false )
     const isAuthorized = useMemo( () => {
         const isAdmin = session?.user?.role === 'admin'
         const isInstructor = session?.user?.role.startsWith( 'instructor' ) || isAdmin
         const isLoggedIn = isInstructor || session?.user?.role === 'user'
 
-        return !session?.user || !session?.user?.role ||
-            ( role === 'admin' && isAdmin ) ||
+        return ( role === 'admin' && isAdmin ) ||
             ( role === 'instructor' && isInstructor ) ||
             ( role === 'user' && isLoggedIn )
     }, [ session?.user, role ] )
 
     useEffect( () => {
-        if ( !isAuthorized && status !== 'loading' ) {
+        if ( !toasted && !isAuthorized && status !== 'loading' ) {
             setToast( {
                 message: 'Por favor, faça o login.',
                 intent: 'warning',
                 icon: 'warning-sign',
                 key: Date.now()
             } )
+            setToasted( true )
         }
-    }, [ isAuthorized, setToast, status ] );
+    }, [isAuthorized, setToast, status, toasted] );
 
     return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user?.role as string } />
 

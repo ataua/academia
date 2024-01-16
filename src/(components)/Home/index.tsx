@@ -1,13 +1,14 @@
+import fullName from "@/(lib)/fullname"
 import { H1 } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
 
-const Main = () => {
+const Home = () => {
     const { data: session } = useSession()
 
     return (
         <>
-            <H1 className='!text-b1'>Olá, { `${ session?.user?.name?.charAt( 0 ).toUpperCase() }${ session?.user?.name?.slice( 1 ) } ${ session?.user?.lastName?.charAt( 0 ).toUpperCase() }${ session?.user?.lastName?.slice( 1 ) }` }.</H1>
+            <H1 className='!text-b1'>Olá, { fullName( session?.user?.name as string, session?.user?.lastName as string ) }.</H1>
             <br />
             <p>Selecione uma opção no menu lateral, clicando na imagem do aplicativo.</p>
             <p>Novos usuários podem agendar uma aula gratuita.</p>
@@ -19,4 +20,4 @@ const Main = () => {
         </>
     )
 }
-export default Main
+export default Home

@@ -14,7 +14,7 @@ export interface IUser {
     id?: string;
     name: string;
     imageId?: number;
-    lastName?: string;
+    lastName: string;
     email: string;
     whatsapp?: string;
     password?: string;
@@ -86,12 +86,14 @@ interface IFullEvent extends IEvent {
     id: number;
     price: number;
     title?: string;
+    eventAttendees?: IAttendee[];
     allDay?: false;
 }
 
 export interface IAttendee {
     userId: string;
     eventId: number;
+    isPresent: boolean;
     createdAt?: Date;
     updatedAt?: Date;
 }

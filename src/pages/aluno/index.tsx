@@ -1,12 +1,13 @@
 import WithAuth from "@/(components)/WithAuth"
-import { H1 } from "@blueprintjs/core"
+import Main from ".."
 
-const Events = () => {
+const User = ( () => {
+
     return (
         <WithAuth role='user'>
-            <H1>Eventos</H1>
+            <Main />
         </WithAuth>
     )
-}
+} )
 
-export default Events
+export default User

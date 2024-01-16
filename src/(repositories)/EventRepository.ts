@@ -1,6 +1,9 @@
 import Err from "@/(lib)/err";
+import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
+import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
+import { Sequelize } from "sequelize";
 
 export const createEvent = async ( eventData: IEvent ) => {
     try {
@@ -31,7 +34,15 @@ export const getEvents = async () => {
 
 export const getEventsByInstructorId = async ( instructorId: string ) => {
     try {
-        return await EventModel.findAll( { where: { instructorId } } )
+        return await EventModel.findAll( {
+            where: { instructorId },
+            include: [
+                {
+                    model: UserModel,
+                    as: 'eventAttendees',
+                }
+            ]
+        } )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
@@ -69,9 +80,20 @@ export const deleteEvent = async ( eventId: number ) => {
 
 export const getEventAttendeesById = async ( eventId: number ) => {
     try {
-        const event = await EventModel.findByPk( eventId, { include: [ 'attendees' ] } )
-        return event?.get( 'attendees' )
+        const event = await EventModel.findByPk( eventId, {
+            include: [
+                { model: UserModel, as: 'eventAttendees' }
+            ]
+        } )
+        return event?.get( 'eventAttendees' )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
+}
+
+export const getEventPresenceList = async ( eventId: number ) => {
+    const presenceList = await AttendeeModel.findAll( {
+        where: { eventId }
+    } )
+    return presenceList
 }

@@ -12,7 +12,9 @@ import {
     getUserEventsService,
     updateUserEventsService,
     createUserEventService,
-    deleteUserEventService
+    deleteUserEventService,
+    getInstructorEventsService,
+    updateIsPresentService
 } from '@/(services)/UserService';
 import { Model } from 'sequelize';
 import { IImage } from '@/(types)/models';
@@ -206,6 +208,35 @@ export const deleteUserEventRoute = async ( req: NextApiRequest, res: NextApiRes
         await deleteUserEventService( userId, parseInt( eventId ) )
         return res.status( 204 ).end()
 
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const getInstructorEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { instructorId = 'none' } = req.query
+        if ( typeof instructorId === 'object' ) {
+            instructorId = instructorId[ 0 ]
+        }
+        const events = await getInstructorEventsService( instructorId )
+        return res.status( 200 ).json( events )
+    } catch ( error: any ) {
+        return res.status( error?.code || 500 ).json( error?.message || error )
+    }
+}
+
+export const updateUserEventIsPresentRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+    try {
+        let { userId = 'none', eventId = '0' } = req.query
+        if ( typeof userId === 'object' ) {
+            userId = userId[ 0 ]
+        }
+        if ( typeof eventId === 'object' ) {
+            eventId = eventId[ 0 ]
+        }
+        await updateIsPresentService( userId, parseInt( eventId ) )
+        return res.status( 204 ).end()
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )
     }

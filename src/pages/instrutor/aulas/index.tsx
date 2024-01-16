@@ -10,7 +10,6 @@ import {
     Divider,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
-import { RiAdminFill } from "react-icons/ri"
 import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
 import { end, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
@@ -19,6 +18,7 @@ import useSWR from 'swr';
 import ReactInputMask from 'react-input-mask';
 import withDragAndDrop, { EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop'
 import { Calendar } from 'react-big-calendar';
+import { FaClipboardList, FaHouseChimneyWindow } from 'react-icons/fa6';
 const DnDCalendar = withDragAndDrop( Calendar )
 
 export const getServerSideProps = ( async ( context ) => {
@@ -39,7 +39,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     const [ eventInterval, setEventInterval ] = useState( 30 )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
         () => api.client.get( '/events' )
-            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+            .then( ( { data } ) => data.filter( ( evt: IFullEvent ) => ( evt.type === 'class' ) ).map( ( evt: IFullEvent ) => ( {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
@@ -183,13 +183,14 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     return <>
         <H1>Aulas</H1>
 
-        <Section
-            title='Agendar aula'
-            icon={ <RiAdminFill size={ 25 } /> }
-            className='w-full mb-4 rounded-md'
-        >
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
 
+        <Section
+            title='Dados da aula'
+            icon={ <FaClipboardList size={ 25 } /> }
+            className='w-full mb-4 rounded-md text-a1'
+        >
+
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200 text-b1' >
                 <label
                     className='w-full flex flex-row gap-6'
                 >
@@ -242,7 +243,17 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                         />
                     </label>
                 </div>
+            </div>
 
+        </Section >
+
+        <Section
+            title='Local'
+            icon={ <FaHouseChimneyWindow size={ 25 } /> }
+            className='w-full mb-4 rounded-md text-a1'
+        >
+
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200 text-b1' >
                 <div className='w-full flex flex-row gap-6'>
                     <span className='min-w-[150px]'>Estúdio</span>
                     <div
@@ -280,15 +291,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                                     type='button'
                                 />
                             ) )
-                            : <div><p>Favor escolher um estúdio.</p></div>
+                            : <div><p className='text-red-600'>Favor escolher um estúdio.</p></div>
                         }
                     </div>
                 </div>
-
             </div>
-        </Section>
 
-        <Section title='Calendário'>
+        </Section >
+
+        <Section title='Calendário' className='rounded-md '>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
@@ -314,15 +325,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             onSelectSlot={ handleCreateEvent }
                             onDoubleClickEvent={ handleDeleteEvent }
                             resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                            resourceIdAccessor={ event => ( event as IEvent ).id }
+                            resourceIdAccessor={ event => ( event as IFullEvent ).id }
                             localizer={ localizer }
                             events={ userEvents }
                             backgroundEvents={ backgroundEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
                             messages={ messages }
-                            defaultView="week"
-                            views={ [ 'week' ] }
+                            defaultView="work_week"
+                            views={ [ 'work_week' ] }
                             min={ start }
                             dayLayoutAlgorithm='no-overlap'
                             max={ end }
@@ -340,7 +351,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     }
                 </div>
             </div>
-
 
         </Section>
     </>

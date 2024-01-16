@@ -4,7 +4,7 @@ import { EventModel } from '@/(models)/EventModel';
 import { UserModel } from '@/(models)/UserModel';
 import { IAttendee } from '@/(types)/models';
 
-const { INTEGER, UUID } = DataTypes
+const { INTEGER, UUID, BOOLEAN } = DataTypes
 
 export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
     userId: {
@@ -20,6 +20,10 @@ export const AttendeeModel = db.define<Model<IAttendee>>( 'attendees', {
             model: EventModel,
             key: 'id',
         }
+    },
+    isPresent: {
+        type: BOOLEAN,
+        defaultValue: false,
     }
 }, {
     timestamps: true,
