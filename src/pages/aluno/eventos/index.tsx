@@ -111,7 +111,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 className: '!bg-violet-400'
             } ),
         }
-    ), [ userEvents ] )
+    ), [ mainUserEvents ] )
 
     const events = useMemo(
         () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'meeting' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
