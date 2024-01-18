@@ -72,7 +72,14 @@ export const authOptions: NextAuthOptions = {
         // } )
     ],
     callbacks: {
-        jwt: async ( { token, user, account } ) => {
+        jwt: async ( { token, user, account, trigger, session } ) => {
+            if ( trigger === "update" ) {
+                return {
+                    ...token,
+                    ...session.user
+                }
+
+            }
             return {
                 ...token,
                 ...user,

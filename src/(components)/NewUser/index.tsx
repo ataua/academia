@@ -22,6 +22,7 @@ const NewUser = () => {
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ username, setUsername ] = useState( '' )
     const imageForm = useRef<HTMLFormElement>( null )
+    const inputImageRef = useRef<HTMLInputElement>( null )
     const userForm = useRef<HTMLFormElement>( null )
     const { setToast } = useToaster()
 
@@ -31,8 +32,10 @@ const NewUser = () => {
     }
 
     const createImage = async () => {
-        if ( !imageForm.current ) return null
-        const formData = new FormData( imageForm.current )
+        const hasFile = !!inputImageRef?.current?.files?.length
+        if ( !hasFile ) return null
+        const formData = imageForm.current ? new FormData( imageForm?.current ) : null
+        if ( !formData ) return null
         formData.append( 'name', 'Imagem do perfil' )
         const imageData = await api.client.post( `/images`, formData, { headers: { 'Content-Type': 'multipart/form-data' } } )
         return imageData.data
@@ -48,14 +51,14 @@ const NewUser = () => {
                 setErrors( undefined );
                 delete userInfo.password_confirmation;
                 const imageId = await createImage()
+                console.log( imageId )
                 if ( imageId ) {
                     userInfo.imageId = imageId
                 }
                 const res = await api.client.post( `/users`, userInfo );
                 switch ( res.status ) {
                     case 201:
-                        const signin = await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
-                        await Promise.resolve( signin );
+                        await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
                         break
                     case 400:
                         setToast( {
@@ -102,6 +105,7 @@ const NewUser = () => {
                         Imagem de perfil
                     </label>
                     <input
+                        ref={ inputImageRef }
                         name='image'
                         type="file"
                         className="form rounded-md w-100"

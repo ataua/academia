@@ -6,9 +6,9 @@
         "node": "^18.17.1 || ^18.18.1 || >=20.5.0"
     },
     "scripts": {
-        "start:dev": "tsc --noEmit && next lint && node -r dotenv/config ./node_modules/.bin/next dev",
+        "dev": "tsc --noEmit && next lint && node -r dotenv/config ./node_modules/.bin/next dev",
         "start:container": "docker compose up -d",
-        "start": "npm-run-all --parallel start:container start:dev",
+        "start": "npm-run-all --parallel start:container dev",
         "build": "node -r dotenv/config ./node_modules/.bin/next build",
         "lint": "tsc --noEmit && next lint",
         "test": "concurrently --kill-others 'node -r dotenv/config ./node_modules/.bin/next dev' 'jest'"
