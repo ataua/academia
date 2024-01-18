@@ -20,6 +20,7 @@ export interface IUser {
     password?: string;
     role?: IRole;
     description?: string;
+    instructorEvents?: IFullEvent[];
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -27,7 +28,6 @@ export interface IUser {
 export interface IFullUser extends IUser {
     id: string;
     role: IRole;
-    instructorEvents?: IFullEvent[];
 }
 
 export interface IStudio {
@@ -40,13 +40,13 @@ export interface IStudio {
     website?: string;
     description?: string;
     adminId: string;
+    rooms?: IFullRoom[];
     createdAt?: Date;
     updatedAt?: Date;
 }
 
 export interface IFullStudio extends IStudio {
     id: number;
-    rooms?: IFullRoom[];
 }
 
 export interface IRoom {
@@ -78,6 +78,9 @@ export interface IEvent {
     end: Date;
     availableSpots: number;
     isAuthorized: boolean;
+    title?: string;
+    eventAttendees?: IAttendee[];
+    allDay?: false;
     createdAt?: Date;
     updatedAt?: Date;
 }
@@ -85,9 +88,6 @@ export interface IEvent {
 interface IFullEvent extends IEvent {
     id: number;
     price: number;
-    title?: string;
-    eventAttendees?: IAttendee[];
-    allDay?: false;
 }
 
 export interface IAttendee {
