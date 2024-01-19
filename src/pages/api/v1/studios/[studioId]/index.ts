@@ -14,7 +14,7 @@ const StudioIdRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
                 return await deleteStudioRoute( req, res )
 
             case 'PATCH':
-                await checkRole( 'user', req, res )
+                await checkRole( 'admin', req, res )
                 return await updateStudioRoute( req, res )
 
             case 'OPTIONS':

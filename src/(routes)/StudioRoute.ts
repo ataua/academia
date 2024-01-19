@@ -50,8 +50,7 @@ export const updateStudioRoute = async ( req: NextApiRequest, res: NextApiRespon
         if ( typeof studioId === 'object' ) {
             studioId = studioId[ 0 ]
         }
-        const { studioData } = req.body
-        const updated = await updateStudioService( parseInt( studioId ), studioData )
+        const updated = await updateStudioService( parseInt( studioId ), req.body )
         if ( updated ) {
             return res.status( 200 ).json( updated )
         }
