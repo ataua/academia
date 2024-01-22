@@ -20,7 +20,7 @@
         "jsx": "preserve",
         "incremental": true,
         "typeRoots": [
-            "./src/types",
+            "src/(types)",
             "./node_modules/@types"
         ],
         "plugins": [
@@ -35,11 +35,11 @@
             "@public/*": [
                 "./public/*"
             ],
-            "@components/": [
-                "./src/components/"
+            "@components/*": [
+                "./src/(components)/*"
             ],
-            "@api/": [
-                "./src/pages/api/v1"
+            "@api/*": [
+                "./src/pages/api/v1/*"
             ]
         }
     },
@@ -59,6 +59,8 @@
         ".git",
         ".vscode",
         ".next",
-        "coverage"
+        "coverage",
+        "db-data",
+        "requests"
     ]
 }

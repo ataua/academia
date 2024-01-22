@@ -1,0 +1,37 @@
+@URL = http://localhost:3000/api/v1/events
+@STAGING = https://agendamento-delta.vercel.app/api/v1/events
+
+
+### criar evento
+POST {{URL}}
+Content-Type: application/json
+
+{
+    "name": "Evento teste ",
+    "type": "class",
+    "description": "aula",
+    "price": 15000,
+    "priceType": "monthly",
+    "repeat": 3,
+    "instructorId": "e9a7a46d-1248-483d-ace6-0361ca65977b",
+    "roomId": 3,
+    "availableSpots": 40,
+    "isAuthorized": true
+}
+
+### recuperar eventos
+GET {{URL}}
+
+### recuperar evento pelo id
+GET {{URL}}/1
+
+### alterar evento
+PATCH {{URL}}/1
+Content-Type: application/json
+
+{
+    "imageId": 1
+}
+
+### deletar evento
+DELETE {{URL}}/1

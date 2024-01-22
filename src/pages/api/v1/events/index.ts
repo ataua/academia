@@ -1,20 +1,28 @@
-import { createEventRoute, getEventsRoute } from "@/routes/EventRoute";
+import Err from "@/(lib)/err";
+import { createEventRoute, getEventsRoute } from "@/(routes)/EventRoute";
 import { NextApiRequest, NextApiResponse } from "next";
+import checkRole from "@/(middlewares)/checkRole";
 
-export const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
+const EventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
         switch ( req.method ) {
             case 'POST':
-                return createEventRoute( req, res )
+                await checkRole( 'instructor', req, res )
+                return await createEventRoute( req, res )
+
             case 'GET':
-                return getEventsRoute( req, res )
+                await checkRole( 'user', req, res )
+                return await getEventsRoute( req, res )
+
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'POST, GET' )
+                return res.status( 204 ).end()
+
             default:
-                return res.status( 405 ).json( { message: 'Method not allowed' } )
+                throw new Err( 405, 'Método inválido' )
         }
     } catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error.message )
-        }
-        return res.status( 500 ).json( error )
+        return res.status( error?.code || 500 ).json( error?.message || error )
     }
 }
+export default EventsRoute

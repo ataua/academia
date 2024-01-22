@@ -1,24 +1,23 @@
-const Asana = await import( `@public/assets/images/yoga/${ Math.floor( Math.random() * 22 ) + 1 }.png` )
-import Loading from '../components/Loading';
-
-import { useUser } from '@/context/UserContext';
+import Loading from '@/(components)/Loading';
+import Welcome from '@/(components)/Welcome';
 import { Suspense } from 'react';
+import { useSession } from 'next-auth/react';
+import Home from '@/(components)/Home';
 
-import Welcome from '@/components/Welcome';
-import User from '@/components/User';
-
-const Home = () => {
-    const { user } = useUser()
+const Main = () => {
+    const { data: session, status } = useSession()
 
     return (
         <Suspense fallback={ <Loading /> }>
-            { user?.name
-                ? <User user={ user } />
-                : <Welcome />
+            { status === 'loading'
+                ? <Loading />
+                : session?.user?.id
+                    ? <Home />
+                    : <Welcome />
             }
         </Suspense>
     )
 
 }
 
-export default Home
+export default Main

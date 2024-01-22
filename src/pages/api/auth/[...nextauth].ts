@@ -1,49 +1,50 @@
 import NextAuth, { NextAuthOptions, User } from "next-auth"
-
-// import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials"
-import Err from "@/lib/err";
+// import GoogleProvider from "next-auth/providers/google";
+// import EmailProvider from 'next-auth/providers/email'
+import { IFullUser } from "@/(types)/models";
+import api from "@/(lib)/axios";
 
 export const authOptions: NextAuthOptions = {
     providers: [
         CredentialsProvider( {
-            id: "credentials",
+            id: "credentials-login",
             name: "e-mail and password:",
             credentials: {
                 email: {
                     label: "Email",
                     type: "email",
-                    placeholder: "Email: exemplo@exemplo.com",
+                    placeholder: "exemplo@email.com",
                     autocomplete: "email",
                 },
                 password: {
                     label: "Senha",
                     type: "password",
                     placeholder: "******",
-                    autocomplete: "current-password",
+                    autocomplete: "password",
                 },
             },
+
             authorize: async ( credentials, req ) => {
                 try {
-                    if ( !credentials?.email || !credentials?.password ) return null
-                    const user = await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json; charset=UTF-8" },
-                        body: JSON.stringify( {
-                            email: credentials?.email,
-                            password: credentials?.password
-                        } )
-                    } )
-                        .then( data => data.json() )
-                        .then( userData => {
-                            return userData
-                        } )
-                    if ( !user.name ) {
+                    if ( !credentials?.email || !credentials?.password ) {
                         return null
+                    };
+
+                    const response = await api.client.post( `/users/email/`, {
+                        email: credentials?.email,
+                        password: credentials?.password
+                    } );
+
+                    const userData: IFullUser = response.data;
+                    delete userData.password;
+
+                    if ( userData.id ) {
+                        return userData
                     }
-                    return ( user as User )
-                } catch ( error: any ) {
-                    return error
+                    return null
+                } catch ( error ) {
+                    return null;
                 }
             }
         } ),
@@ -52,31 +53,52 @@ export const authOptions: NextAuthOptions = {
         //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
         //     // userinfo: {}
         // } ),
+        // EmailProvider( { // https://next-auth.js.org/providers/email
+        //     server: {
+        //         host: process.env.SMTP_SERVER_HOST,
+        //         port: process.env.SMTP_SERVER_PORT,
+        //         secure: true,
+        //         auth: {
+        //             user: process.env.SMTP_SERVER_USER,
+        //             pass: process.env.SMTP_SERVER_PASSWORD
+        //         }
+        //     },
+        //     from: process.env.EMAIL_FROM,
+        //     sendVerificationRequest ( {
+        //         identifier: email,
+        //         url,
+        //         provider: { server, from }
+        //     } )
+        // } )
     ],
+    callbacks: {
+        jwt: async ( { token, user, account, trigger, session } ) => {
+            if ( trigger === "update" ) {
+                return {
+                    ...token,
+                    ...session.user
+                }
+
+            }
+            return {
+                ...token,
+                ...user,
+                ...account
+            }
+        },
+        session: async ( { session, token } ) => {
+            session.user = token as IFullUser
+            return session
+        }
+    },
     secret: process.env.NEXTAUTH_SECRET,
+    jwt: {
+        secret: process.env.NEXTAUTH_SECRET,
+    },
     session: {
         strategy: "jwt",
         maxAge: 30 * 24 * 60 * 60, // 30 days
         updateAge: 10 * 24 * 60 * 60, // 10 days
-    },
-    jwt: {
-        secret: process.env.NEXTAUTH_SECRET,
-    },
-    callbacks: {
-        async jwt ( { token } ) {
-            await fetch( `${ process.env.NEXT_PUBLIC_API_URL }/users/email/`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json; charset=UTF-8" },
-                body: JSON.stringify( {
-                    email: token?.email,
-                } )
-            } )
-                .then( data => data.json() )
-                .then( userData => {
-                    token.user = userData
-                } )
-            return token
-        },
     },
 }
 

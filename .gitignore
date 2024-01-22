@@ -25,7 +25,10 @@ yarn-error.log*
 .flaskenv*
 !.env.vault
 
-# vercel
+# docker
+/db-data
+
+#vercel
 .vercel
 
 # typescript
@@ -39,7 +42,10 @@ next-README.md
 logs.txt
 credentials.json
 *secret*.*
+.vscode
 
 !.env.example
 
 !.env.project
+
+TODO.md

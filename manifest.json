@@ -1,0 +1,17 @@
+{
+    "name": "Agendamento Casa de Elo",
+    "short_name": "Agendamento Yoga",
+    "description": "Aplicativo de agendamento de aulas e eventos para Casa de Elo Espaço de Yoga",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#ECFDF5",
+    "theme_color": "#531cb3",
+    "icons": [
+        {
+            "src": "/public/assets/images/favicon.ico",
+            "sizes": "75x75",
+            "type": "image/x-icon"
+        }
+    ]
+}

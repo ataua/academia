@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import Err from '@/lib/err'
-import { createUserRoute, getUsersRoute } from '@/routes/userRoute'
+import Err from '@/(lib)/err'
+import { createUserRoute, getUsersRoute } from '@/(routes)/userRoute'
 
 const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
@@ -11,14 +11,15 @@ const UsersRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
             case 'POST':
                 return await createUserRoute( req, res )
 
+            case 'OPTIONS':
+                res.setHeader( 'Allow', 'GET, POST' )
+                return res.status( 204 ).end()
+
             default:
-                throw new Err( 405, 'Method not allowed' )
+                throw new Err( 405, 'Método inválido' )
         }
     } catch ( error: any ) {
-        if ( error.code ) {
-            return res.status( error.code ).json( error.message )
-        }
-        return res.status( 500 ).json( error )
+        return res.status( error?.code || 500 ).json( error?.message || error )
     }
 }
 

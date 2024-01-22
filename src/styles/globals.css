@@ -1,44 +1,107 @@
-@import url('https://fonts.googleapis.com/css2?family=Mooli&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Mooli&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@700&family=Mooli&display=swap");
+@import "@blueprintjs/core/lib/css/blueprint.css";
+@import "react-big-calendar/lib/css/react-big-calendar.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-    --foreground-rgb: 0, 0, 0;
-    --background-start-rgb: 255, 225, 230;
-    --background-end-rgb: 240, 240, 255;
-}
-
-@media (prefers-color-scheme: dark) {
+@layer components {
     :root {
-        --foreground-rgb: 250, 255, 250;
-        --background-start-rgb: 0, 0, 0;
-        --background-end-rgb: 0, 0, 0;
+        font-size: 18px;
     }
-}
 
-body {
-    color: rgb(var(--foreground-rgb));
-    background: linear-gradient(to bottom, transparent,
-            rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
-    font-family: 'Mooli', 'sans-serif';
-    min-height: 100vh;
-    /* width: 100%; */
-    height: fit-content;
-    overflow-x: auto;
-    z-index: 0;
-}
+    ::-webkit-scrollbar {
+        @apply w-2;
+    }
 
-pre,
-p {
-    word-break: break-all;
-}
+    ::-webkit-scrollbar-track {
+        @apply bg-yellow-400;
+    }
 
-pre {
-    overflow-x: auto;
-}
+    ::-webkit-scrollbar-thumb {
+        @apply bg-b1 rounded-2xl border-2 border-orange-400;
+    }
 
-ul {
-    list-style-type: none;
+    #__next {
+        @apply h-full w-full pb-[4rem] relative;
+    }
+
+    body {
+        @apply h-full w-full overflow-x-auto z-0 font-mooli;
+        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-exo2 font-bold;
+    }
+
+    h1 {
+        @apply text-5xl py-6;
+    }
+
+    h2 {
+        @apply text-4xl py-5;
+    }
+
+    h3 {
+        @apply text-3xl py-4;
+    }
+
+    main H1,
+    main H2 {
+        @apply !text-b1 !py-[2rem];
+    }
+
+    pre {
+        @apply break-all overflow-x-auto;
+    }
+
+    p {
+        @apply pb-2 text-base;
+    }
+
+    ul {
+        @apply list-none;
+    }
+
+    .react-icons {
+        @apply align-middle;
+    }
+
+    img,
+    image {
+        @apply h-auto aspect-[initial];
+    }
+
+    input,
+    textarea,
+    button {
+        @apply !rounded-md;
+    }
+
+    .btn {
+        @apply text-base px-4 py-2 font-bold;
+    }
+
+    input {
+        @apply form-input w-full;
+    }
+
+    textarea {
+        @apply form-textarea w-full;
+    }
+
+    label,
+    span,
+    .bp5-radio-group,
+    .bp5-radio-group * {
+        @apply !flex flex-row gap-2 !items-center m-0;
+    }
 }

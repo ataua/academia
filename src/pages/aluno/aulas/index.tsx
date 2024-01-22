@@ -1,0 +1,226 @@
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
+import WithAuth from "@/(components)/WithAuth"
+import type { GetServerSideProps } from 'next'
+import { Button, Divider, H1, H3, Section } from "@blueprintjs/core"
+import { RiAdminFill } from 'react-icons/ri';
+import { IEvent, IFullEvent, IFullUser } from '@/(types)/models';
+import { SyntheticEvent, useCallback, useMemo, useState } from 'react';
+import { Calendar } from 'react-big-calendar';
+import api from '@/(lib)/axios';
+import { end, localizer, messages, start } from '@/(lib)/calendar';
+import useSWR from 'swr';
+import { useSession } from 'next-auth/react';
+import { useToaster } from '@/(context)/toasterctx';
+
+export const getServerSideProps = ( async ( context ) => {
+    const instructors = await api.server( context )
+        .get( `/instructors` )
+        .then( ( { data } ) => data )
+    return { props: { instructors } }
+} ) satisfies GetServerSideProps<{ instructors: IFullUser[] }>
+
+const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
+    const { data: session } = useSession()
+    const { setToast } = useToaster()
+    const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
+    const [ eventsVersion, setEventsVersion ] = useState( 0 );
+
+    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
+        () => api.client.get( `/users/${ session?.user.id }/events` )
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) ) )
+        , { fallbackData: [] }
+    )
+
+    const handleSelectEvent = useCallback( ( event: IFullEvent, e: SyntheticEvent<HTMLElement, Event> ) => {
+        e.preventDefault()
+        e.stopPropagation()
+
+        if ( userEvents?.find( evt => evt.id === event.id ) ) {
+            api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
+                .then( ( { status } ) => {
+                    if ( status === 200 || status === 204 ) {
+                        mutateUserEvents()
+                            .then( () => {
+                                setEventsVersion( v => v + 1 )
+                            } )
+                    } else {
+                        setToast( {
+                            message: 'Erro ao cancelar aula',
+                            intent: 'danger',
+                            icon: 'error',
+                            key: Date.now()
+                        } )
+                    }
+                } )
+                .catch( error => {
+                    setToast( {
+                        message: 'Erro ao cancelar aula',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
+                    console.log( error )
+                } )
+        } else {
+            if ( event.availableSpots === 0 ) {
+                setToast( {
+                    message: 'Aula lotada',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                return
+            }
+            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
+                .then( ( { status } ) => {
+                    if ( status === 200 || status === 201 ) {
+                        mutateUserEvents()
+                            .then( () => {
+                                setEventsVersion( v => v + 1 )
+                            } )
+                    } else {
+                        setToast( {
+                            message: 'Erro ao agendar aula',
+                            intent: 'danger',
+                            icon: 'error',
+                            key: Date.now()
+                        } )
+                    }
+                } )
+                .catch( error => {
+                    setToast( {
+                        message: 'Erro ao agendar aula',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
+                    console.log( error )
+                } )
+        }
+    }, [ mutateUserEvents, session?.user.id, setToast, userEvents ] )
+
+    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
+        // Define estilos dos eventos
+        {
+            // eventos do usuário atual
+            ...( !!userEvents?.find( evt => evt.id === id ) && {
+                className: '!bg-green-500'
+            } ),
+            // eventos com vagas esgotadas
+            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
+                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
+            } ),
+        }
+    ), [ userEvents ] )
+
+    const events = useMemo(
+        () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'class' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            .map( evt => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) )
+        , [ selectedInstructor, userEvents ]
+    )
+
+    return <>
+        <H1>Aulas</H1>
+
+        <Section
+            title='Agendar aula'
+            icon={ <RiAdminFill size={ 25 } /> }
+            className='w-full mb-4 rounded-md'
+        >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+                <div className='w-full flex flex-row gap-6'>
+                    <H3 className='min-w-[150px]'>Instrutor</H3>
+                    <div
+                        className="flex gap-4"
+                    >
+                        { instructors?.map( ( { id, name, lastName } ) => (
+                            <Button
+                                key={ id }
+                                className='btn'
+                                intent={ selectedInstructor?.id === id ? 'primary' : undefined }
+                                text={ `${ name } ${ lastName }` }
+                                type='button'
+                                onClick={ () => {
+                                    setSelectedInstructor( instructors.find( instructor => instructor.id === id ) )
+                                } }
+                            />
+                        ) ) }
+                    </div>
+                </div>
+
+            </div>
+        </Section>
+
+        {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
+
+        <Section title='Calendário'>
+
+            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
+                <span className='flex flex-row flex-nowrap gap-2'>
+                    <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
+                    <span>horários disponíveis</span>
+                </span>
+                <span className='flex flex-row flex-nowrap gap-2'>
+                    <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
+                    <span>horário confirmados</span>
+                </span>
+                <span></span>
+            </div>
+
+            <Divider />
+
+            <div className='w-full flex flex-row gap-6 content-center'>
+                <div className='w-full flex flex-row gap-6 content-center'>
+                    { selectedInstructor
+                        ? <Calendar
+                            selectable={ false }
+                            onSelectEvent={ handleSelectEvent }
+                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                            resourceIdAccessor={ event => ( event as IEvent ).id }
+                            localizer={ localizer }
+                            events={ [ ...events as IFullEvent[], ...userEvents as IFullEvent[] ] }
+                            culture='pt-br'
+                            eventPropGetter={ eventPropGetter }
+                            messages={ messages }
+                            defaultView="work_week"
+                            views={ [ 'work_week' ] }
+                            min={ start }
+                            max={ end }
+                            dayLayoutAlgorithm='no-overlap'
+                            step={ 15 }
+                            timeslots={ 2 }
+                            allDayAccessor={ () => false }
+                            showAllEvents={ false }
+                            className="w-full"
+                        />
+                        : <p className='p-4 text-center'>Selecione um instrutor</p>
+                    }
+                </div>
+            </div>
+
+
+        </Section>
+
+    </>
+}
+
+const UserClasses = ( { instructors }: { instructors: IFullUser[] } ) => (
+    <WithAuth role='user'>
+        <Classes instructors={ instructors } />
+    </WithAuth>
+)
+
+export default UserClasses
