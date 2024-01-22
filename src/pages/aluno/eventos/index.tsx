@@ -140,10 +140,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     }, [ selectedStudio?.id, studios ] )
 
     return <>
-        <H1>Aulas</H1>
+        <H1>Eventos</H1>
 
         <Section
-            title='Agendar aula'
+            title='Agendar evento'
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >

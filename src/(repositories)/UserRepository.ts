@@ -5,6 +5,8 @@ import { ImageModel } from "@/(models)/ImageModel";
 import Err from "@/(lib)/err";
 import { EventModel } from "@/(models)/EventModel";
 import { AttendeeModel } from "@/(models)/AttendeeModel";
+import { RoomModel } from "@/(models)/RoomModel";
+import { StudioModel } from "@/(models)/StudioModel";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -142,7 +144,28 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
 export const getUserEvents = async ( userId: string ) => {
     try {
         const user = await UserModel.findByPk( userId, {
-            include: [ { model: EventModel, as: 'enrolledEvents' } ]
+            include: [ {
+                model: EventModel,
+                as: 'enrolledEvents',
+                through: { attributes: [] },
+                include: [ {
+                    model: UserModel,
+                    as: 'instructor',
+                    attributes: [ 'name', 'lastName' ]
+                }, {
+                    model: RoomModel,
+                    attributes: [ 'name' ],
+                    as: 'room',
+                    include: [ {
+                        model: StudioModel,
+                        as: 'studio',
+                        attributes: [ 'name' ]
+                    } ]
+                } ],
+                attributes: {
+                    exclude: [ 'attendees' ]
+                }
+            } ]
         } )
         const events = user?.get( 'enrolledEvents' )
         return events as IFullEvent[]
@@ -153,7 +176,11 @@ export const getUserEvents = async ( userId: string ) => {
 
 export const deleteUserEvent = async ( userId: string, eventId: number ) => {
     try {
-        return await AttendeeModel.destroy( { where: { userId, eventId } } )
+        const deleted = await AttendeeModel.destroy( { where: { userId, eventId } } )
+        if ( deleted > 0 ) {
+            await EventModel.increment( { availableSpots: 1 }, { where: { id: eventId } } )
+        }
+        return deleted
     } catch ( error: any ) {
         throw new Err( 500, error?.message )
     }
@@ -161,6 +188,10 @@ export const deleteUserEvent = async ( userId: string, eventId: number ) => {
 
 export const createUserEvent = async ( userId: string, eventId: number ) => {
     try {
+        const event = await EventModel.findByPk( eventId, { plain: true } )
+        if ( !event ) throw new Err( 404, 'Não encontrado' )
+        if ( ( event as any ).get( 'availableSpots' ) <= 0 ) throw new Err( 400, 'Não há vagas' )
+        await event?.decrement( { availableSpots: 1 } )
         const [ _, created ] = await AttendeeModel.findOrCreate(
             { where: { userId, eventId } }
         )

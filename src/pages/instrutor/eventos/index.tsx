@@ -8,6 +8,7 @@ import {
     Section,
     Button,
     Divider,
+    Dialog,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { RiAdminFill } from "react-icons/ri"
@@ -33,7 +34,9 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const nameRef = useRef<HTMLInputElement>( null )
+    const eventForm = useRef<HTMLFormElement>( null )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
+    const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
     const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
@@ -49,6 +52,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 } ) ) )
         , { fallbackData: [] }
     )
+
+    // TODO: clicar no evento para alterar
 
     const [ userEvents = [], backgroundEvents = [] ] = useMemo(
         () => {
@@ -165,19 +170,64 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         }
     }, [ hasTimeConflict, mutate, setToast ] );
 
-    const handleDeleteEvent = ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+    const handleDeleteEvent = ( evt: object ) => {
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
-            e.stopPropagation();
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 204 ) {
                         mutate()
+                        setEventPopup( { show: false, event: undefined } )
+                    } else {
+                        setToast( {
+                            message: 'Erro ao deletar evento',
+                            intent: 'danger',
+                            icon: 'error',
+                            key: Date.now()
+                        } )
                     }
                 } )
         }
     }
 
+    const handleUpdateEvent = () => {
+        if ( !eventForm.current ) return
+        const eventData = new FormData( eventForm.current );
+        const eventInfo = Object.fromEntries( eventData )
+        api.client.patch(
+            `/events/${ eventPopup.event!.id }`,
+            eventInfo
+        )
+            .then( ( { status } ) => {
+                if ( status === 200 ) {
+                    mutate();
+                    setEventPopup( { show: false, event: undefined } )
+                } else {
+                    setToast( {
+                        message: 'Erro ao atualizar evento',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
+                }
+            } )
+            .catch( ( { response: { data } } ) => {
+                setToast( {
+                    message: 'Erro ao atualizar evento',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                console.log( data.message )
+            } )
+    }
+
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
+
+    const handleSelectEvent = useCallback( ( event: object ) => {
+        if ( ( event as IFullEvent ).instructorId === session?.user.id ) {
+            setEventPopup( { show: true, event: event as IFullEvent } )
+        }
+    }, [ session?.user.id ] )
 
     return <>
         <H1>Eventos</H1>
@@ -276,7 +326,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-red-600 rounded-full"></div>
-                    <span>Horários de outros instrutores</span>
+                    <span>Horários ocupados</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
@@ -287,7 +337,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <span>Evento com autorização pendente</span>
                 </span>
                 <span>
-                    <span className='sm:ml-4'>* duplo clique no evento para deletar</span>
+                    <span className='sm:ml-4'>* clique no evento para alterar</span>
                 </span>
             </div>
 
@@ -299,8 +349,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         ? <DnDCalendar
                             selectable={ true }
                             onSelectSlot={ handleCreateEvent }
-                            onDoubleClickEvent={ handleDeleteEvent }
-                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                            onSelectEvent={ handleSelectEvent }
+                            resourceTitleAccessor={ event => `${ ( event as IFullEvent ).title } (${ ( event as IFullEvent ).availableSpots } vagas)` }
                             resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }
                             events={ userEvents }
@@ -323,12 +373,75 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             onEventDrop={ handleChangeEvent }
                             className="w-full"
                         />
-                        : <p className='p-4 text-center'>Selecione uma sala</p>
+                        : <p className='p-4 text-center text-red-600'>Selecione uma sala</p>
                     }
                 </div>
             </div>
-
         </Section>
+
+        <Dialog
+            icon="info-sign"
+            isOpen={ eventPopup.show }
+            onClose={ () => setEventPopup(
+                { show: false, event: undefined } )
+            }
+            className='w-[30rem] p-4 rounded-md'
+        >
+            <H1 className='text-b1 text-center'>Dados do evento</H1>
+            <form
+                ref={ eventForm }
+                className='flex flex-col gap-2'
+            >
+                { eventPopup.event && ( <><label>
+                    <span className='w-20'>Nome: </span>
+                    <input
+                        type="text"
+                        name='name'
+                        defaultValue={ eventPopup.event!.name }
+                        className='w-full'
+                    />
+                </label>
+
+                    <label>
+                        <span className='w-20'>Descrição: </span>
+                        <textarea
+                            name='description'
+                            defaultValue={ eventPopup.event!.description }
+                        />
+                    </label>
+
+                    <label>
+                        <span className='!w-20'>Preço: </span>
+                        <ReactInputMask
+                            mask='999,00'
+                            name='price'
+                            defaultValue={ eventPopup.event!.price }
+                            className='w-28 ml-auto'
+                        />
+                    </label>
+
+                    <div className="flex flex-row gap-2">
+                        <Button
+                            intent='warning'
+                            text='Deletar evento'
+                            onClick={ ( () => handleDeleteEvent( eventPopup?.event! ) ) }
+                            className='btn'
+                        />
+                        <Button
+                            intent='danger'
+                            text='Cancelar'
+                            onClick={ () => setEventPopup( { show: false, event: undefined } ) }
+                            className='btn ml-auto'
+                        />
+                        <Button
+                            intent='primary'
+                            text='Enviar'
+                            onClick={ handleUpdateEvent }
+                            className='btn'
+                        />
+                    </div></> ) }
+            </form>
+        </Dialog >
     </>
 }
 
