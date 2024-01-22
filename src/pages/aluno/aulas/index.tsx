@@ -24,6 +24,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
+    const [ eventsVersion, setEventsVersion ] = useState( 0 );
 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events` )
@@ -31,21 +32,24 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }
     )
 
-    const handleSelectEvent = useCallback( ( event: IFullEvent, e: SyntheticEvent<HTMLElement, Event> ): void => {
+    const handleSelectEvent = useCallback( ( event: IFullEvent, e: SyntheticEvent<HTMLElement, Event> ) => {
         e.preventDefault()
         e.stopPropagation()
-        console.log( event )
+
         if ( userEvents?.find( evt => evt.id === event.id ) ) {
             api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 204 ) {
                         mutateUserEvents()
+                            .then( () => {
+                                setEventsVersion( v => v + 1 )
+                            } )
                     } else {
                         setToast( {
                             message: 'Erro ao cancelar aula',
@@ -65,10 +69,22 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     console.log( error )
                 } )
         } else {
+            if ( event.availableSpots === 0 ) {
+                setToast( {
+                    message: 'Aula lotada',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                return
+            }
             api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 201 ) {
                         mutateUserEvents()
+                            .then( () => {
+                                setEventsVersion( v => v + 1 )
+                            } )
                     } else {
                         setToast( {
                             message: 'Erro ao agendar aula',
@@ -90,12 +106,16 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
         }
     }, [ mutateUserEvents, session?.user.id, setToast, userEvents ] )
 
-    const eventPropGetter = useCallback( ( { id }: any ) => (
+    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
         // Define estilos dos eventos
         {
             // eventos do usuário atual
             ...( !!userEvents?.find( evt => evt.id === id ) && {
                 className: '!bg-green-500'
+            } ),
+            // eventos com vagas esgotadas
+            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
+                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
             } ),
         }
     ), [ userEvents ] )
@@ -106,7 +126,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         , [ selectedInstructor, userEvents ]

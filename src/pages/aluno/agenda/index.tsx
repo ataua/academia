@@ -1,11 +1,14 @@
 import WithAuth from "@/(components)/WithAuth"
 import api from "@/(lib)/axios"
 import { end, localizer, messages, start } from "@/(lib)/calendar"
+import fullName from "@/(lib)/fullname"
 import { IFullEvent } from "@/(types)/models"
-import { H1 } from "@blueprintjs/core"
+import { Button, Dialog, Divider, H1, H2, Section } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 import { Calendar } from "react-big-calendar"
+import { MdCancel } from "react-icons/md"
+import { RiCrossFill } from "react-icons/ri"
 import useSWR from "swr"
 
 const UserScheduleComponent = () => {
@@ -22,35 +25,91 @@ const UserScheduleComponent = () => {
             ) ) )
         return evts
     } )
+    const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
 
     const handleCancelEvent = useCallback( ( event: IFullEvent ) => {
         api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
             .then( () => mutate() )
     }, [ session?.user.id, mutate ] )
 
+    const handleShowEvent = ( ( evt: IFullEvent ) => {
+        setEventPopup( { show: true, event: evt } )
+    } )
+
+    const eventPropGetter = useCallback( ( { type }: any ) => (
+        // Define estilos dos eventos
+        {
+            // eventos
+            ...( type === 'event' ) && {
+                className: '!bg-green-500'
+            },
+        }
+    ), [] )
+
     return (
         <>
             <H1>Agenda</H1>
-            <Calendar
-                selectable={ false }
-                onSelectEvent={ handleCancelEvent }
-                resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                resourceIdAccessor={ event => ( event as IFullEvent ).id }
-                localizer={ localizer }
-                events={ userEvents || [] }
-                culture='pt-br'
-                messages={ messages }
-                defaultView="day"
-                views={ [ 'day', 'week' ] }
-                min={ start }
-                max={ end }
-                dayLayoutAlgorithm='no-overlap'
-                step={ 30 }
-                timeslots={ 1 }
-                allDayAccessor={ () => false }
-                showAllEvents={ false }
-                className="w-full bg-white text-b1"
-            />
+            <Section title='Agenda' className='rounded-md'>
+                <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
+                    <span className='flex flex-row flex-nowrap gap-2'>
+                        * Clique no evento para ver os detalhes
+                    </span>
+                    <span></span>
+                </div>
+
+                <Divider />
+
+                <Calendar
+                    selectable={ false }
+                    onSelectEvent={ handleShowEvent }
+                    resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                    resourceIdAccessor={ event => ( event as IFullEvent ).id } eventPropGetter={ eventPropGetter }
+                    localizer={ localizer }
+                    events={ userEvents || [] }
+                    culture='pt-br'
+                    messages={ messages }
+                    defaultView="week"
+                    views={ [ 'week', 'day' ] }
+                    min={ start }
+                    max={ end }
+                    dayLayoutAlgorithm='no-overlap'
+                    step={ 30 }
+                    timeslots={ 1 }
+                    allDayAccessor={ () => false }
+                    showAllEvents={ false }
+                    className="w-full bg-white text-b1"
+                />
+            </Section>
+
+            <Dialog
+                icon="info-sign"
+                isOpen={ eventPopup.show }
+                onClose={ () => setEventPopup(
+                    { show: false, event: undefined } )
+                }
+                className='w-[30rem] p-4 rounded-md'
+            >
+                <H1>{ eventPopup.event?.name }</H1>
+                {/* @ts-ignore */ }
+                { eventPopup.event?.instructor && <H2>Instrutor: { fullName( eventPopup.event?.instructor?.name, eventPopup.event?.instructor?.lastName ) }</H2> }
+                <p>{ eventPopup.event?.description }</p>
+                <p className='flex flex-row'>Data: &nbsp;<span className="text-b1">
+                    { eventPopup.event?.start.getDate() } /
+                    { eventPopup.event?.start.toLocaleString( 'pt-BR', { month: 'long' } ) } /
+                    { eventPopup.event?.start.getFullYear() }
+                </span></p>
+                <p className='flex flex-row'>Horário:&nbsp; <span className="text-b1">{ eventPopup.event?.start.toLocaleString( 'pt-BR', { hour: '2-digit', minute: '2-digit' } ) } - { eventPopup.event?.end.toLocaleString( 'pt-BR', { hour: '2-digit', minute: '2-digit' } ) }</span></p>
+                {/* @ts-ignore */ }
+                { eventPopup.event?.room && <p className='flex flex-row'>Local:&nbsp; <span className="text-b1">{ eventPopup.event?.room?.studio?.name } - { eventPopup.event?.room?.name }</span></p> }
+                <Button
+                    text="Cancelar participação"
+                    onClick={ () => handleCancelEvent( eventPopup.event! ) }
+                    icon={ <MdCancel /> }
+                    intent='danger'
+                    className='btn w-fit m-auto'
+
+                />
+            </Dialog >
         </>
     )
 }
