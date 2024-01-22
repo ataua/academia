@@ -21,7 +21,7 @@ const Header = () => {
     return <>
         {
             session?.user?.id && <Drawer
-                className='py-4 bg-a1 overflow-y-scroll !z-50'
+                className='py-4 !bg-a1 overflow-y-scroll !z-50'
                 onClose={ () => setShowDrawer( !showDrawer ) }
                 autoFocus={ true }
                 canEscapeKeyClose={ true }
