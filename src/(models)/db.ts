@@ -1,6 +1,7 @@
 import { env } from "process";
 import { Dialect, Sequelize } from "sequelize";
 import pg from "pg";
+import mysql2 from "mysql2";
 
 const {
     DB_DIALECT = 'postgres',
@@ -13,12 +14,12 @@ const {
 const dbOptions = {
     host: DB_HOST,
     dialect: DB_DIALECT as Dialect,
-    dialectModule: DB_DIALECT === 'postgres' ? pg : undefined
+    dialectModule: DB_DIALECT === 'postgres' ? pg : mysql2
 };
 
-if ( !dbOptions.dialectModule ) {
-    delete dbOptions.dialectModule;
-}
+// if ( !dbOptions.dialectModule ) {
+//     delete dbOptions.dialectModule;
+// }
 
 const db = new Sequelize(
     DB_NAME,
