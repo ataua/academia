@@ -14,7 +14,7 @@ const InstructorsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => 
                 return res.status( 204 ).end()
 
             default:
-                return res.status( 405 ).json( 'Method not allowed' );
+                return res.status( 405 ).json( 'Método inválido' );
         }
     } catch ( error: any ) {
         return res.status( error.code || 500 ).json( error.message || error );
