@@ -4,7 +4,7 @@ import { Suspense } from 'react';
 import { useSession } from 'next-auth/react';
 import Home from '@/(components)/Home';
 
-const Main = () => ( {
+const Main = () => {
     const { data: session, status } = useSession()
 
     return (
