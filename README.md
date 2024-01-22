@@ -98,3 +98,5 @@ npx dotenv-vault@latest push production
 <figure style="text-align:center">
 <img src='./public/assets/images/namaste.jpg' style="width: clamp(320px, 80%, 900px)"/>
 </figure>
+
+teste
