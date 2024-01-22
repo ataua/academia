@@ -13,6 +13,8 @@ import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
 
+// TODO: clicar no evento mostra informações com opções para reserva / cancelamento
+
 export const getServerSideProps = ( async ( context ) => {
 
     const instructorsReq = api.server( context )
