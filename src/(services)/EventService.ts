@@ -43,6 +43,9 @@ export const getEventByIdService = async ( eventId: string ) => {
 
 export const updateEventService = async ( eventId: string, eventData: IEvent ) => {
     try {
+        if ( eventData.price && typeof eventData.price === 'string' ) {
+            eventData.price = parseInt( ( eventData.price as string ).replace( /\D/, '' ) )
+        }
         return await updateEvent( parseInt( eventId ), eventData )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )

@@ -304,14 +304,14 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-red-600 rounded-full"></div>
-                    <span>horário de outros usuários</span>
+                    <span>Horários ocupados</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
-                    <span>horário do usuário atual, em outras salas</span>
+                    <span>Seus horários, em outras salas</span>
                 </span>
                 <span>
-                    <span className='sm:ml-4'>* duplo clique no evento para deletar</span>
+                    <span className='sm:ml-4'>* duplo clique no aula para deletar</span>
                 </span>
             </div>
 

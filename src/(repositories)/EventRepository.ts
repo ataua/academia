@@ -3,7 +3,6 @@ import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
 import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
-import { Sequelize } from "sequelize";
 
 export const createEvent = async ( eventData: IEvent ) => {
     try {
@@ -97,3 +96,4 @@ export const getEventPresenceList = async ( eventId: number ) => {
     } )
     return presenceList
 }
+

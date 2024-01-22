@@ -52,23 +52,31 @@ const ProfileComponent = () => {
 
     const updateImage = ( event: React.FormEvent<HTMLFormElement> ) => {
         event.preventDefault();
-        const body = new FormData( event.target as HTMLFormElement );
-        api.client.patch(
-            `/images/${ session?.user?.imageId }`,
-            body,
+        const formData = imageForm.current ? new FormData( imageForm?.current ) : null
+        formData?.append( 'name', 'Imagem do perfil' )
+        api.client.post(
+            `/images`,
+            formData,
             { headers: { 'Content-Type': 'multipart/form-data' } }
         )
-            .then( ( { data, status } ) => {
-                if ( status === 200 ) {
-                    setToast( {
-                        message: 'Imagem atualizada com sucesso',
-                        intent: 'success',
-                        icon: 'tick',
-                        key: Date.now()
+            .then( ( { data: imageId } ) => {
+                api.client.patch(
+                    `/users/${ session?.user?.id }`,
+                    { imageId },
+                )
+                    .then( ( { data, status } ) => {
+                        if ( status === 200 ) {
+                            setToast( {
+                                message: 'Imagem atualizada com sucesso',
+                                intent: 'success',
+                                icon: 'tick',
+                                key: Date.now()
+                            } )
+                            update( { user: { ...session?.user, imageId } } )
+                        } else {
+                            console.log( data )
+                        }
                     } )
-                } else {
-                    console.log( data )
-                }
             } )
             .catch( ( error ) => {
                 console.log( error )
@@ -155,7 +163,7 @@ const ProfileComponent = () => {
                             ref={ imageForm }
                             className='my-2 mx-auto w-full flex flex-col gap-4'
                         >
-                            { selectedImage ? (
+                            { selectedImage && (
                                 <Image
                                     src={ selectedImage }
                                     alt="Selected Image"
@@ -163,15 +171,15 @@ const ProfileComponent = () => {
                                     priority={ false }
                                     className='mx-auto object-cover bg-white my-2 rounded-sm border-slate-200 border-1'
                                 />
-                            ) : (
-                                <input
-                                    name='image'
-                                    type="file"
-                                    className="form rounded-md w-100"
-                                    accept="image/webp, image/png, image/jpg"
-                                    onChange={ changeUserImage }
-                                />
                             ) }
+                            <input
+                                name='image'
+                                type="file"
+                                className={ `form rounded-md w-100 ${ selectedImage && 'hidden' }` }
+                                accept="image/webp, image/png, image/jpg"
+                                onChange={ changeUserImage }
+                            />
+
                             <div className='flex flex-row justify-evenly mt-4'>
                                 <Button
                                     type='submit'

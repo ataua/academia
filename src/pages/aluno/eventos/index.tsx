@@ -13,6 +13,8 @@ import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
 
+// TODO: clicar no evento mostra informações com opções para reserva / cancelamento
+
 export const getServerSideProps = ( async ( context ) => {
 
     const instructorsReq = api.server( context )
@@ -140,10 +142,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     }, [ selectedStudio?.id, studios ] )
 
     return <>
-        <H1>Aulas</H1>
+        <H1>Eventos</H1>
 
         <Section
-            title='Agendar aula'
+            title='Agendar evento'
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >

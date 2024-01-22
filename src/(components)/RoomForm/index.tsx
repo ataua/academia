@@ -113,8 +113,7 @@ const RoomForm = ( { room, action, mutateContainer }: { room: IFullRoom, action:
                     intent="success"
                     className='rounded-md flex flex-col gap-2'
                 >
-                    <p>{ room.name }</p>
-                    <p>{ room.capacity } lugares</p>
+                    <p>{ room.name } - { room.capacity } lugares</p>
                 </Button>
                 : <Button
                     intent='primary'

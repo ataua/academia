@@ -152,7 +152,7 @@ const StudioForm = ( {
                             hidden
                             type="text"
                             name="adminId"
-                            value={ studioAdmin?.id }
+                            defaultValue={ studioAdmin?.id }
                         />
                         <span className='min-w-[150px]'>Responsável</span>
                         <Button

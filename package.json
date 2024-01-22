@@ -7,8 +7,9 @@
     },
     "scripts": {
         "dev": "tsc --noEmit && next lint && node -r dotenv/config ./node_modules/.bin/next dev",
+        "start:container": "docker compose up -d",
+        "start": "npm-run-all --parallel start:container dev",
         "build": "node -r dotenv/config ./node_modules/.bin/next build",
-        "start": "node -r dotenv/config ./node_modules/.bin/next start",
         "lint": "tsc --noEmit && next lint",
         "test": "concurrently --kill-others 'node -r dotenv/config ./node_modules/.bin/next dev' 'jest'"
     },
@@ -55,6 +56,7 @@
         "@types/sequelize": "^4.28.15",
         "concurrently": "^8.2.2",
         "eslint-plugin-tailwindcss": "^3.13.0",
+        "npm-run-all": "^4.1.5",
         "sequelize-cli": "^6.6.1",
         "typescript": "^5.2.2"
     }

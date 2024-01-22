@@ -183,7 +183,7 @@ const Header = () => {
                         </Link>
                     </li>
                     <hr className='w-full' />
-                    <li className='w-100 text-center'>
+                    {/* <li className='w-100 text-center'>
                         <Link href='/recursos' >
                             <Button
                                 onClick={ () => setShowDrawer( !showDrawer ) }
@@ -194,7 +194,7 @@ const Header = () => {
                                 className='btn w-full text-center'
                             >Recursos</Button>
                         </Link>
-                    </li>
+                    </li> */}
                     <li>
                         <Button
                             onClick={ handleSignOut }

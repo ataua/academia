@@ -90,8 +90,10 @@ const AdminStudioComponent = (
     }
 
     const updateStudio = ( studioData: IStudio ) => {
+        console.log( studioData )
         const res = api.client.patch(
-            `/studios/${ studioData.id }`,
+            `/studios/${ studioPopupData?.studio?.id }`,
+            { ...studioPopupData?.studio, ...studioData }
         )
             .then( ( { data } ) => {
                 if ( data.id ) {
