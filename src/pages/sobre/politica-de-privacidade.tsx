@@ -66,7 +66,8 @@ const PrivacyPolicy = () => {
             <p>Você tem os seguintes direitos em relação às suas informações:</p>
 
             <ul>
-                <li><b>Acesso</b>: você tem o direito de acessar suas informações. Correção: você tem o direito de corrigir quaisquer informações imprecisas ou incompletas sobre você.</li>
+                <li><b>Acesso</b>: você tem o direito de acessar suas informações.</li>
+                <li><b>Correção</b>: você tem o direito de corrigir quaisquer informações imprecisas ou incompletas sobre você.</li>
                 <li><b>Exclusão</b>: você tem o direito de excluir suas informações.</li>
                 <li><b>Oposição</b>: você tem o direito de se opor ao processamento de suas informações.</li>
                 <li><b>Portabilidade</b>: você tem o direito de receber suas informações em um formato estruturado, de uso comum e legível por máquina.</li>
@@ -85,8 +86,8 @@ const PrivacyPolicy = () => {
             <ul>
                 <li><b>Casa de Elo Espaço de Yoga</b></li>
                 <li><b>Responsável: </b>Eloir Rocha</li>
-                <li><b>Endereço: </b>Rua ...</li>
-                <li><b>Fone / WhatsApp: </b>41 9...</li>
+                <li><b>Endereço: </b>R. Estanislau Marks, 175 - Mossunguê, Curitiba - PR, 81200-090</li>
+                <li><b>Fone / WhatsApp: </b>41 99625-3935</li>
                 <li><b>E-mail: </b><a href="mailto:eloirrocha@hotmail.com">eloirrocha@hotmail.com</a></li>
             </ul>
         </div>
