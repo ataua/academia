@@ -1,7 +1,7 @@
 import { env } from "process";
 import { Dialect, Sequelize } from "sequelize";
 import pg from "pg";
-import mysql2 from "mysql2";
+import mysql2 from 'mysql2';
 
 const {
     DB_DIALECT = 'postgres',
