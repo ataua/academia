@@ -64,11 +64,11 @@
     }
 
     p {
-        @apply pb-2 text-base;
+        @apply pb-2 text-base w-full;
     }
 
     ul {
-        @apply list-none;
+        @apply list-none text-base;
     }
 
     .react-icons {
