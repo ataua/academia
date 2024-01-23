@@ -332,8 +332,8 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
                             messages={ messages }
-                            defaultView="work_week"
-                            views={ [ 'work_week' ] }
+                            defaultView="week"
+                            views={ [ 'week' ] }
                             min={ start }
                             dayLayoutAlgorithm='no-overlap'
                             max={ end }
