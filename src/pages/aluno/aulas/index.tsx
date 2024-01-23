@@ -195,8 +195,8 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
                             messages={ messages }
-                            defaultView="work_week"
-                            views={ [ 'work_week' ] }
+                            defaultView="week"
+                            views={ [ 'week' ] }
                             min={ start }
                             max={ end }
                             dayLayoutAlgorithm='no-overlap'
