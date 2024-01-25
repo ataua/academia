@@ -34,9 +34,10 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     const nameRef = useRef<HTMLInputElement>( null )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
-    const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
+    const [ priceInputValue, setPriceInputValue ] = useState( '250,00' )
     const [ eventDuration, setEventDuration ] = useState( 60 )
     const [ eventInterval, setEventInterval ] = useState( 30 )
+    const [ availableSpots, setAvailableSpots ] = useState( 20 )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
         () => api.client.get( '/events' )
             .then( ( { data } ) => data.filter( ( evt: IFullEvent ) => ( evt.type === 'class' ) ).map( ( evt: IFullEvent ) => ( {
@@ -116,7 +117,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 priceType: 'monthly',
                 repeat: 0,
                 instructorId: session!.user.id,
-                availableSpots: selectedRoom!.capacity,
+                availableSpots: availableSpots,
                 isAuthorized: true,
                 start: new Date( i ),
                 end: new Date( i + eventDuration * 60000 ),
@@ -137,15 +138,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     console.log( error )
                 } )
         }
-    }, [
-        eventDuration,
-        eventInterval,
-        hasTimeConflict,
-        mutate,
-        selectedRoom,
-        session,
-        priceInputValue
-    ] );
+    }, [ eventDuration, eventInterval, priceInputValue, selectedRoom?.id, session, availableSpots, hasTimeConflict, mutate ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
         console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
@@ -183,7 +176,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     return <>
         <H1>Aulas</H1>
 
-
         <Section
             title='Dados da aula'
             icon={ <FaClipboardList size={ 25 } /> }
@@ -208,6 +200,18 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
+                        <span className='min-w-[150px]'>Vagas</span>
+                        <input
+                            type="number"
+                            min={ 1 }
+                            value={ availableSpots }
+                            onChange={ e => setAvailableSpots( Number( e.target.value ) ) }
+                            className='max-w-[6rem]'
+                        />
+                    </label>
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    >
                         <span className='min-w-[150px]'>Preço</span>
                         <ReactInputMask
                             name='price'
@@ -218,10 +222,12 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             className='w-[6rem]'
                         />
                     </label>
+                </div>
+                <div className='w-full flex flex-col md:flex-row gap-2'>
                     <label
-                        className='w-full flex flex-row gap-6 md:gap-2 md:justify-center'
+                        className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px] md:min-w-[auto]'>Duração</span>
+                        <span className='min-w-[150px]'>Duração</span>
                         <input
                             type="number"
                             min={ 1 }
@@ -233,7 +239,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px] md:min-w-[auto]'>Intervalo</span>
+                        <span className='min-w-[150px]'>Intervalo</span>
                         <input
                             type="number"
                             min={ 1 }

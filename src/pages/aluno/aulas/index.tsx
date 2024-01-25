@@ -175,7 +175,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>Horário confirmados</span>
+                    <span>Horários confirmados</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <span>* Duplo clique para agendar ou cancelar horário</span>

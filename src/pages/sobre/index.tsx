@@ -17,7 +17,7 @@ const About = () => {
                     className="mx-auto my-6"
                     priority
                 />
-                <p className='mx-auto my-8 text-b1 text-center w-full'><Link href="https://casa-de-elo.com.br">Casa de Elo</Link></p>
+                <p className='mx-auto my-8 text-b1 text-center w-full'><Link href="http://casadeelo.com.br" target='_blank'>Casa de Elo</Link></p>
             </div>
             <p>Para o correto funcionamento desse site, alguns dados do usuário são armazenados. Conheça nossos <Link className='text-b1' href="/sobre/termos-de-servico">Termos de Serviço</Link> e nossa <Link className='text-b1' href="/sobre/politica-de-privacidade">Política de privacidade.</Link></p>
             <br />

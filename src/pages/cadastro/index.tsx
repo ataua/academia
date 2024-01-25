@@ -1,6 +1,6 @@
 import { useToaster } from "@/(context)/toasterctx";
 import { UpdateUserSchema } from "@/(schemas)/models.zod";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import { Suspense, useRef, useState } from 'react';
 import { ZodFormattedError } from "zod";
 import axios from "axios";
@@ -130,6 +130,10 @@ const ProfileComponent = () => {
                 key: Date.now()
             } )
         }
+    }
+    const handleDeleteProfile = async () => {
+        await api.client.delete( `/users/${ session?.user?.id }` )
+        signOut( { redirect: true, callbackUrl: "/" } )
     }
 
     return (
@@ -279,33 +283,35 @@ const ProfileComponent = () => {
                         className='w-full mb-4 p-4'
                         collapsible collapseProps={ { defaultIsOpen: false } }
                     >
-                        <div className='mx-auto mb-4 w-full flex flex-row content-stretch  bg-sky-500'>
+                        <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
                             <label
-                                className='capitalize block pt-2 w-100'
-                                htmlFor='password'
-                            >Senha</label>
-                            <input
-                                name='password'
-                                type='password'
-                                autoComplete='password'
-                                placeholder='Abc123#'
-                            />
+                                className='block w-full'
+                            >
+                                <span className="w-24">Senha</span>
+                                <input
+                                    name='password'
+                                    type='password'
+                                    autoComplete='password'
+                                    placeholder='Abc123#'
+                                />
+                            </label>
                         </div>
                         { errors?.password?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                         ) ) }
 
-                        <div className='mx-auto w-full flex flex-row content-stretch bg-sky-500'>
+                        <div className='mx-auto w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
                             <label
-                                className='capitalize block pt-2 w-100'
-                                htmlFor='password_confirmation'
-                            >Confirme a Senha</label>
-                            <input
-                                name='password_confirmation'
-                                type='password'
-                                autoComplete='password_confirmation'
-                                placeholder='Abc123#'
-                            />
+                                className='block w-full'
+                            >
+                                <span className="w-24">Confirme a Senha</span>
+                                <input
+                                    name='password_confirmation'
+                                    type='password'
+                                    autoComplete='password_confirmation'
+                                    placeholder='Abc123#'
+                                />
+                            </label>
                         </div>
                         { errors?.password_confirmation?._errors?.map( error => (
                             <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -340,6 +346,25 @@ const ProfileComponent = () => {
                 </form >
             </Section>
 
+            <Section
+                title="Excluir cadastro"
+                className='w-full mb-4 p-4'
+                collapsible collapseProps={ { defaultIsOpen: false } }
+            >
+                <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
+                    <label
+                        className='block w-full p-1'
+                    >
+                        <span>Clique no botão &quot;Excluir&quot; para excluir seu cadastro permanentemente.</span>
+                        <Button
+                            text='Excluir'
+                            intent='danger'
+                            onClick={ handleDeleteProfile }
+                            className='btn ml-auto'
+                        />
+                    </label>
+                </div>
+            </Section>
         </Suspense>
     )
 }
