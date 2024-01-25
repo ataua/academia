@@ -5,9 +5,8 @@ import startOfWeek from "date-fns/startOfWeek";
 import getDay from "date-fns/getDay";
 import ptBR from "date-fns/locale/pt-BR";
 
-
 const _start = new Date().setHours( 7, 0, 0 )
-const _end = new Date().setHours( 19, 0, 0 )
+const _end = new Date().setHours( 23, 0, 0 )
 export const start = new Date( _start )
 export const end = new Date( _end )
 export const tomorrow = new Date( start.getDate() + 1000 * 60 * 60 * 24 )

@@ -20,7 +20,7 @@ import {
     Divider,
     H1
 } from '@blueprintjs/core'
-import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { ChangeEvent, FormEvent, useCallback, useMemo, useState } from 'react'
 import { ZodFormattedError } from 'zod';
 import type { GetServerSideProps } from 'next'
 import { useSession } from 'next-auth/react'
@@ -35,14 +35,13 @@ interface IError {
     password_confirmation: string[];
 }
 
-
 export const getServerSideProps = ( async ( context ) => {
     const { data: users } = await api.server( context ).get( `/users` )
     return { props: { users } }
 } ) satisfies GetServerSideProps<{ users: IFullUser[] }>
 
 const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
-    const { data: session } = useSession()
+    // const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
@@ -163,11 +162,40 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
         }
     }, [ setToast, setUsersList, usersList ] )
 
+    const handleDeleteProfile = ( id: string ) => {
+        api.client.delete( `/users/${ id }` )
+            .then( ( { status } ) => {
+                if ( status === 204 || status === 200 ) {
+                    setUsersList( usersList.filter( ( user ) => user.id !== id ) )
+                    setPopupData( { open: false, id: '', role: '' } )
+                } else {
+                    setToast( {
+                        message: 'Erro ao deletar o usuário',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
+                }
+            } )
+            .catch( error => {
+                setToast( {
+                    message: 'Erro ao deletar o usuário',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                console.log( error )
+            } )
+    }
+
     return (
         <>
             <H1>Gerenciamento de Cadastros</H1>
 
-            <Section title="Inserir Novo Usuário" collapsible
+            <Section
+                title="Inserir Novo Usuário"
+                collapsible
+                collapseProps={ { defaultIsOpen: false } }
                 className='w-full mb-4'
             >
                 <form onSubmit={ handleCreateUser }
@@ -354,6 +382,25 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         Admin
                     </Button>
                 </div>
+                <Section
+                    title="Excluir cadastro"
+                    className='w-full mb-4 p-4'
+                    collapsible collapseProps={ { defaultIsOpen: false } }
+                >
+                    <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
+                        <label
+                            className='block w-full p-1'
+                        >
+                            <span>Clique no botão &quot;Excluir&quot; para excluir seu cadastro permanentemente.</span>
+                            <Button
+                                text='Excluir'
+                                intent='danger'
+                                onClick={ () => handleDeleteProfile( popupData.id ) }
+                                className='btn ml-auto'
+                            />
+                        </label>
+                    </div>
+                </Section>
             </Dialog >
         </>
     )

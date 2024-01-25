@@ -38,15 +38,15 @@ export const UserSchema = z.object( {
         .trim()
         .email( 'Formato de e-mail inválido' ),
     whatsapp: z.string()
-        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
+        .regex( /^\(\d{2}\)\s(8|9)\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
         .optional(),
     password: z.string()
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
-        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
-        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
-        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
-        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        // .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
     role: z.union( [ z.literal( "user" ), z.literal( "admin" ), z.literal( "instructor1" ), z.literal( "instructor2" ) ] )
@@ -73,15 +73,15 @@ export const UpdateUserSchema = z.object( {
         .trim()
         .email( 'Formato de e-mail inválido' ),
     whatsapp: z.string( { required_error: 'Favor fornecer um número de celular.' } )
-        .regex( /^\(\d{2}\)\s9\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
+        .regex( /^\(\d{2}\)\s(8|9)\d{4}-\d{4}$/, "Formato: (00) 90000-0000" )
         .optional(),
     password: z.string()
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
-        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
-        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
-        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
-        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        // .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
     password_confirmation: z.string()
@@ -180,7 +180,7 @@ export const NewStudioSchema = z.object( {
     address: z.string( { required_error: 'Favor fornecer um endereço.' } )
         .trim(),
     phone: z.string( { required_error: 'Favor fornecer um telefone.' } )
-        .regex( /^\(\d{2}\)\s\d{4,5}-\d{3,4}_*$/, "Formato: (00) 00000-0000" ),
+        .regex( /^\(\d{2}\)\s\d{4,5}-\d{3,4}_*$/, "Formato: (00) 90000-0000" ),
     email: z.string( { required_error: 'Favor fornecer um e-mail.' } )
         .trim()
         .email( 'Formato de e-mail inválido.' ),

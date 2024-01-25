@@ -171,11 +171,14 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
-                    <span>horários disponíveis</span>
+                    <span>Horários disponíveis</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>horário confirmados</span>
+                    <span>Horários confirmados</span>
+                </span>
+                <span className='flex flex-row flex-nowrap gap-2'>
+                    <span>* Duplo clique para agendar ou cancelar horário</span>
                 </span>
                 <span></span>
             </div>
@@ -187,7 +190,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     { selectedInstructor
                         ? <Calendar
                             selectable={ false }
-                            onSelectEvent={ handleSelectEvent }
+                            onDoubleClickEvent={ handleSelectEvent }
                             resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                             resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }

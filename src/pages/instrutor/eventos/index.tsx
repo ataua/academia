@@ -9,10 +9,10 @@ import {
     Button,
     Divider,
     Dialog,
+    H2,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
-import { RiAdminFill } from "react-icons/ri"
-import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { end, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
@@ -38,7 +38,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
-    const [ priceInputValue, setPriceInputValue ] = useState( '180,00' )
+    const [ priceInputValue, setPriceInputValue ] = useState( '250,00' )
+    const [ availableSpots, setAvailableSpots ] = useState( '20' )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
         () => api.client.get( '/events' )
             .then( ( { data } ) => data
@@ -256,6 +257,18 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <label
                         className='w-full flex flex-row gap-6'
                     >
+                        <span className='min-w-[150px]'>Vagas</span>
+                        <input
+                            type='number'
+                            name='availableSpots'
+                            value={ availableSpots }
+                            onChange={ e => setAvailableSpots( e.target.value ) }
+                            className='w-[6rem]'
+                        />
+                    </label>
+                    <label
+                        className='w-full flex flex-row gap-6'
+                    >
                         <span className='min-w-[150px]'>Preço</span>
                         <ReactInputMask
                             name='price'
@@ -387,20 +400,21 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             }
             className='w-[30rem] p-4 rounded-md'
         >
-            <H1 className='text-b1 text-center'>Dados do evento</H1>
+            <H2 className='text-b1 text-center'>Dados do evento</H2>
             <form
                 ref={ eventForm }
                 className='flex flex-col gap-2'
             >
-                { eventPopup.event && ( <><label>
-                    <span className='w-20'>Nome: </span>
-                    <input
-                        type="text"
-                        name='name'
-                        defaultValue={ eventPopup.event!.name }
-                        className='w-full'
-                    />
-                </label>
+                { eventPopup.event && ( <>
+                    <label>
+                        <span className='w-20'>Nome: </span>
+                        <input
+                            type="text"
+                            name='name'
+                            defaultValue={ eventPopup.event!.name }
+                            className='w-full'
+                        />
+                    </label>
 
                     <label>
                         <span className='w-20'>Descrição: </span>
@@ -409,18 +423,30 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             defaultValue={ eventPopup.event!.description }
                         />
                     </label>
+                    <div className="flex flex-row gap-2 justify-between">
+                        <label>
+                            <span className='w-20'>Vagas</span>
+                            <input
+                                type='number'
+                                name='availableSpots'
+                                defaultValue={ eventPopup.event!.availableSpots }
+                                onChange={ e => setAvailableSpots( e.target.value ) }
+                                className='w-[6rem] -ml-[16px]'
+                            />
+                        </label>
 
-                    <label>
-                        <span className='!w-20'>Preço: </span>
-                        <ReactInputMask
-                            mask='999,00'
-                            name='price'
-                            defaultValue={ eventPopup.event!.price }
-                            className='w-28 ml-auto'
-                        />
-                    </label>
+                        <label>
+                            <span className='w-20'>Preço: </span>
+                            <ReactInputMask
+                                mask='999,00'
+                                name='price'
+                                defaultValue={ eventPopup.event!.price }
+                                className='w-28 ml-auto'
+                            />
+                        </label>
+                    </div>
 
-                    <div className="flex flex-row gap-2">
+                    <div className="flex flex-row gap-2 mt-2">
                         <Button
                             intent='warning'
                             text='Deletar evento'
@@ -435,7 +461,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         />
                         <Button
                             intent='primary'
-                            text='Enviar'
+                            text='Alterar'
                             onClick={ handleUpdateEvent }
                             className='btn'
                         />
