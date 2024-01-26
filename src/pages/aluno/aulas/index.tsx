@@ -132,6 +132,15 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
         , [ selectedInstructor, userEvents ]
     )
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return <>
         <H1>Aulas</H1>
 
@@ -197,6 +206,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                             events={ [ ...events as IFullEvent[], ...userEvents as IFullEvent[] ] }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }

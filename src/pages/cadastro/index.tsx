@@ -157,7 +157,7 @@ const ProfileComponent = () => {
                 </div>
 
                 <Dialog
-                    title="Mudar Perfil"
+                    title="Alterar imagem"
                     onClose={ () => setOpenImagePopup( false ) }
                     isOpen={ openImagePopup }
                 >
@@ -351,18 +351,14 @@ const ProfileComponent = () => {
                 className='w-full mb-4 p-4'
                 collapsible collapseProps={ { defaultIsOpen: false } }
             >
-                <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
-                    <label
-                        className='block w-full p-1'
-                    >
-                        <span>Clique no botão &quot;Excluir&quot; para excluir seu cadastro permanentemente.</span>
-                        <Button
-                            text='Excluir'
-                            intent='danger'
-                            onClick={ handleDeleteProfile }
-                            className='btn ml-auto'
-                        />
-                    </label>
+                <div className='mx-auto mb-4 w-full flex flex-row content-stretch px-2 py-1 rounded-md bg-sky-200'>
+                    <span>Clique no botão &quot;Excluir&quot; para excluir seu cadastro permanentemente.</span>
+                    <Button
+                        text='Excluir'
+                        intent='danger'
+                        onClick={ handleDeleteProfile }
+                        className='btn ml-auto'
+                    />
                 </div>
             </Section>
         </Suspense>

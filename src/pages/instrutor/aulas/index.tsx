@@ -173,6 +173,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return <>
         <H1>Aulas</H1>
 
@@ -337,6 +346,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             backgroundEvents={ backgroundEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }

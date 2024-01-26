@@ -66,12 +66,22 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
         return !!attendee?.isPresent
     }, [ popupData.event.id, presenceList ] )
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return (
         <>
             <H1>Agenda - Instrutor</H1>
             <Calendar
                 selectable={ false }
                 onSelectEvent={ handleSelectEvent }
+                dayPropGetter={ dayPropGetter }
                 resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                 resourceIdAccessor={ event => ( event as IFullEvent ).id }
                 events={ instructorEvents }

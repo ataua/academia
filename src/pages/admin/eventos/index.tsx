@@ -122,6 +122,15 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
         }
     }
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return (
         <>
             <H1>Gerenciamento de Eventos</H1>
@@ -191,6 +200,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     events={ filteredEvents }
                     culture='pt-br'
                     eventPropGetter={ eventPropGetter }
+                    dayPropGetter={ dayPropGetter }
                     messages={ messages }
                     defaultView="week"
                     views={ [ 'week', 'day' ] }

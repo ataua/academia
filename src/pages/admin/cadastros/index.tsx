@@ -334,7 +334,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                                         <div>Perfil: <span className="text-gray-500">{ role }</span></div>
                                     </div>
                                     <div className='grid place-content-center w-full'>
-                                        <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Mudar perfil</Button>
+                                        <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Editar</Button>
                                     </div>
                                     <div className='grid place-content-center max-sm:hidden'>
                                         <Image
@@ -356,9 +356,9 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             </Section>
 
             <Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "" } ) } isOpen={ popupData.open } >
-                <div className='flex flex-row p-10 gap-5 justify-around'>
+                <div className='flex flex-row p-2 gap-2 justify-between'>
                     <Button intent='primary'
-                        className='btn '
+                        className='btn'
                         disabled={ popupData.role === "user" }
                         onClick={ () => changeRole( popupData.id, "user" ) }>
                         User
@@ -367,13 +367,13 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         className='btn '
                         disabled={ popupData.role === "instructor1" }
                         onClick={ () => changeRole( popupData.id, "instructor1" ) }>
-                        Instrutor 1
+                        Instrutor&nbsp;1
                     </Button>
                     <Button intent='primary'
                         className='btn '
                         disabled={ popupData.role === "instructor2" }
                         onClick={ () => changeRole( popupData.id, "instructor2" ) }>
-                        Instrutor 2
+                        Instrutor&nbsp;2
                     </Button>
                     <Button intent='primary'
                         className='btn '
@@ -391,7 +391,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         <label
                             className='block w-full p-1'
                         >
-                            <span>Clique no botão &quot;Excluir&quot; para excluir seu cadastro permanentemente.</span>
+                            <span>Clique no botão &quot;Excluir&quot; para excluir esse usuário permanentemente.</span>
                             <Button
                                 text='Excluir'
                                 intent='danger'
