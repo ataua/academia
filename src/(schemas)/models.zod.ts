@@ -112,10 +112,10 @@ export const NewUserSchema = z.object( {
     password: z.string( { required_error: 'Favor fornecer uma senha.' } )
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
-        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
-        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
-        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
-        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        // .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
     password_confirmation: z.string( { required_error: 'Favor fornecer uma senha.' } ),
@@ -135,10 +135,10 @@ export const LoginSchema = z.object( {
     password: z.string()
         .trim()
         .min( 6, 'Utilize no mínimo 6 caracteres.' )
-        .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
-        .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
-        .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
-        .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
+        // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
+        // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
+        // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
+        // .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
         .regex( /^\S*$/, 'Não utilize espaços' )
         .optional(),
 } );

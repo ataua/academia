@@ -62,7 +62,7 @@ const Login = () => {
 
             <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
                 <label className='capitalize block pt-2 w-100' htmlFor='password'>Password</label>
-                <InputPassword name='password' autocomplete='current-password' placeholder='Aa12!@' className="form rounded-md w-100" />
+                <InputPassword name='password' autoComplete='current-password' placeholder='Aa12!@' className="form rounded-md w-100" />
                 { errors?.password?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }

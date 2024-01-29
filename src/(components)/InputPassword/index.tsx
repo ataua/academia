@@ -2,7 +2,7 @@ import { Button, Icon, InputGroup } from "@blueprintjs/core"
 import { useState } from "react"
 import { TbEye, TbEyeClosed } from "react-icons/tb"
 
-const Visibility = ( { onClick, className }: { onClick: () => void, className: string } ) => {
+const Visibility = ( { onClick }: { onClick: () => void } ) => {
     const [ open, setOpen ] = useState( false )
     const handleOnClick = () => {
         setOpen( !open )
@@ -13,7 +13,7 @@ const Visibility = ( { onClick, className }: { onClick: () => void, className: s
         <Button
             onClick={ handleOnClick }
             icon={ open ? <TbEye size={ 28 } className='text-b1' /> : <TbEyeClosed size={ 28 } className='text-red-500' /> }
-            className='!bg-transparent !border-0 !outline-0'
+            className='!shadow-none !border-none !outline-none !bg-transparent'
         />
     )
 }
@@ -24,15 +24,15 @@ const InputPassword = ( { name, autoComplete, placeholder, className }: { name: 
         setPwdType( pwdType === 'password' ? 'text' : 'password' )
     }
 
-    return ( <div className='flex flex-row gap-2'>
+    return ( <div className='flex flex-row gap-2 w-full'>
         <input
             name={ name }
             type={ pwdType }
             autoComplete={ autoComplete }
             placeholder={ placeholder }
-            className={ className }
+            className={ `!w-full ${ className }` }
         />
-        <Visibility onClick={ handleClick } className='!cursor-pointer !p-8' />
+        <Visibility onClick={ handleClick } />
     </div> )
 }
 export default InputPassword

@@ -83,13 +83,16 @@ const NewUser = () => {
                     icon: 'warning-sign',
                 } );
             }
-        } catch ( error ) {
-            console.log( error )
+        } catch ( error: any ) {
+            console.log( error?.response?.data )
             setToast( {
-                message: 'Erro ao criar usuário.',
+                message: `Erro ao criar usuário. ${ error?.response?.data }`,
                 intent: 'danger',
                 icon: 'warning-sign',
             } );
+            if ( error.response.status === 400 ) {
+                setErrors( { email: { _errors: [ error?.response?.data ] } } as ZodFormattedError<IError, string> )
+            }
         }
     }
 
