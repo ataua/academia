@@ -7,6 +7,7 @@ import InputMask from 'react-input-mask';
 import { useToaster } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
 import { Button, H1 } from "@blueprintjs/core";
+import InputPassword from "../InputPassword";
 
 interface IError {
     name?: string[];
@@ -193,9 +194,8 @@ const NewUser = () => {
                         className='capitalize block pt-2 w-100'
                         htmlFor='password'
                     >Senha</label>
-                    <input
+                    <InputPassword
                         name='password'
-                        type='password'
                         autoComplete='password'
                         placeholder='Abc123#'
                     />
@@ -209,9 +209,8 @@ const NewUser = () => {
                         className='capitalize block pt-2 w-100'
                         htmlFor='password_confirmation'
                     >Senha</label>
-                    <input
+                    <InputPassword
                         name='password_confirmation'
-                        type='password'
                         autoComplete='password_confirmation'
                         placeholder='Abc123#'
                     />

@@ -16,6 +16,7 @@ import {
 } from "@blueprintjs/core";
 import Loading from "@/(components)/Loading";
 import api from "@/(lib)/axios";
+import InputPassword from "@/(components)/InputPassword";
 
 interface IError {
     name?: string[];
@@ -288,9 +289,8 @@ const ProfileComponent = () => {
                                 className='block w-full'
                             >
                                 <span className="w-24">Senha</span>
-                                <input
+                                <InputPassword
                                     name='password'
-                                    type='password'
                                     autoComplete='password'
                                     placeholder='Abc123#'
                                 />
@@ -305,9 +305,8 @@ const ProfileComponent = () => {
                                 className='block w-full'
                             >
                                 <span className="w-24">Confirme a Senha</span>
-                                <input
+                                <InputPassword
                                     name='password_confirmation'
-                                    type='password'
                                     autoComplete='password_confirmation'
                                     placeholder='Abc123#'
                                 />
