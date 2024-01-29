@@ -8,7 +8,6 @@ import { useSession } from "next-auth/react"
 import { useCallback, useState } from "react"
 import { Calendar } from "react-big-calendar"
 import { MdCancel } from "react-icons/md"
-import { RiCrossFill } from "react-icons/ri"
 import useSWR from "swr"
 
 const UserScheduleComponent = () => {
@@ -20,7 +19,7 @@ const UserScheduleComponent = () => {
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`
                 }
             ) ) )
         return evts
@@ -40,11 +39,20 @@ const UserScheduleComponent = () => {
         // Define estilos dos eventos
         {
             // eventos
-            ...( type === 'event' ) && {
+            ...( type === 'event' && {
                 className: '!bg-green-500'
-            },
+            } ),
         }
     ), [] )
+
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
 
     return (
         <>
@@ -64,6 +72,7 @@ const UserScheduleComponent = () => {
                     onSelectEvent={ handleShowEvent }
                     resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                     resourceIdAccessor={ event => ( event as IFullEvent ).id } eventPropGetter={ eventPropGetter }
+                    dayPropGetter={ dayPropGetter }
                     localizer={ localizer }
                     events={ userEvents || [] }
                     culture='pt-br'
@@ -82,7 +91,6 @@ const UserScheduleComponent = () => {
             </Section>
 
             <Dialog
-                icon="info-sign"
                 isOpen={ eventPopup.show }
                 onClose={ () => setEventPopup(
                     { show: false, event: undefined } )

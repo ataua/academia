@@ -44,7 +44,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }
@@ -172,6 +172,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     }
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
+
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
 
     return <>
         <H1>Aulas</H1>
@@ -323,6 +332,14 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
             <Divider />
 
+            <div className='px-4 w-full flex flex-col gap-2 content-center justify-between'>
+                <span className=''>* clique num espaço livre para criar uma nova aula. Selecione um intervalo de tempo (clique e arraste) para definir várias aulas dentro desse intervalo.</span>
+                <span className=''>** arraste as bodas do evento para cima ou para baixo para alterar o horário de início ou fim.</span>
+                <span className=''>*** clique no evento para editá-lo; clique e arraste para alterar seu horário e data.</span>
+            </div>
+
+            <Divider />
+
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
                     { selectedRoom
@@ -337,6 +354,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             backgroundEvents={ backgroundEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }

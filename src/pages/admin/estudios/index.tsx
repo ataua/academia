@@ -140,8 +140,8 @@ const AdminStudioComponent = (
                 adminList={ adminList }
             />
 
-            <Section title="Estúdios" collapsible>
-                <SectionCard padded={ true } className="w-full">
+            <Section title="Estúdios" collapsible className='rounded-md'>
+                <SectionCard padded={ true } className="w-full rounded-md">
                     <div className='w-full flex flex-col gap-2'>
                         { studios
                             ? studios.map( ( studio: IFullStudio ) => (
