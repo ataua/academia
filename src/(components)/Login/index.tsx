@@ -4,11 +4,14 @@ import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/(schemas)/models.zod"
 import { ZodFormattedError } from "zod"
 import { useToaster } from "@/(context)/toasterctx"
-import { Button, H1 } from "@blueprintjs/core"
+import { Button, H1, InputGroup } from "@blueprintjs/core"
+import { TbEye, TbEyeClosed } from "react-icons/tb";
+import InputPassword from "../InputPassword"
 
 const Login = () => {
     const { setToast } = useToaster()
     const [ errors, setErrors ] = useState<ZodFormattedError<{ email: string; password?: string | undefined; }, string>>()
+    const [ pwdType, setPwdType ] = useState( 'password' )
 
     const handleSubmit = async ( e: React.FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
@@ -59,7 +62,7 @@ const Login = () => {
 
             <div className='mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch'>
                 <label className='capitalize block pt-2 w-100' htmlFor='password'>Password</label>
-                <input name='password' type='password' autoComplete='password' placeholder='Aa12!@' className="form rounded-md w-100" />
+                <InputPassword name='password' autoComplete='current-password' placeholder='Aa12!@' className="form rounded-md w-100" />
                 { errors?.password?._errors?.map( error => (
                     <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                 ) ) }

@@ -48,13 +48,11 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name,
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
     )
-
-    // TODO: clicar no evento para alterar
 
     const [ userEvents = [], backgroundEvents = [] ] = useMemo(
         () => {
@@ -125,7 +123,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             priceType: 'monthly',
             repeat: 0,
             instructorId: session!.user.id,
-            availableSpots: selectedRoom!.capacity,
+            availableSpots: parseInt( availableSpots ),
             isAuthorized: !![ 'admin', 'instructor2' ].includes( session?.user?.role as string ),
             start: startTime,
             end: endTime,
@@ -150,7 +148,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             } )
         }
 
-    }, [ hasTimeConflict, mutate, priceInputValue, selectedRoom, session, setToast ] );
+    }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
         console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
@@ -229,6 +227,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             setEventPopup( { show: true, event: event as IFullEvent } )
         }
     }, [ session?.user.id ] )
+
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
 
     return <>
         <H1>Eventos</H1>
@@ -349,11 +356,14 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <div className="w-4 h-4 bg-yellow-400 rounded-full sm:ml-4"></div>
                     <span>Evento com autorização pendente</span>
                 </span>
-                <span>
-                    <span className='sm:ml-4'>* clique no evento para alterar</span>
-                </span>
             </div>
+            <Divider />
 
+            <div className='px-4 w-full flex flex-col gap-2 content-center justify-between'>
+                <span className=''>*clique num espaço livre para criar novo evento. Selecione um intervalo de tempo (clique e arraste) para definir o horário total do evento.</span>
+                <span className=''>** arraste as bodas do evento para cima ou para baixo para alterar o horário de início ou fim.</span>
+                <span className=''>*** clique no evento para editá-lo; clique e arraste para alterar seu horário</span>
+            </div>
             <Divider />
 
             <div className='w-full flex flex-row gap-6 content-center'>
@@ -370,6 +380,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             backgroundEvents={ backgroundEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }
