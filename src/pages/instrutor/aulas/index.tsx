@@ -44,7 +44,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }
@@ -328,6 +328,14 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 <span>
                     <span className='sm:ml-4'>* duplo clique no aula para deletar</span>
                 </span>
+            </div>
+
+            <Divider />
+
+            <div className='px-4 w-full flex flex-col gap-2 content-center justify-between'>
+                <span className=''>* clique num espaço livre para criar uma nova aula. Selecione um intervalo de tempo (clique e arraste) para definir várias aulas dentro desse intervalo.</span>
+                <span className=''>** arraste as bodas do evento para cima ou para baixo para alterar o horário de início ou fim.</span>
+                <span className=''>*** clique no evento para editá-lo; clique e arraste para alterar seu horário e data.</span>
             </div>
 
             <Divider />

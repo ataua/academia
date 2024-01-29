@@ -54,8 +54,6 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         , { fallbackData: [] }
     )
 
-    // TODO: clicar no evento para alterar
-
     const [ userEvents = [], backgroundEvents = [] ] = useMemo(
         () => {
             // userEvents = eventos do usuário na sala ativa
@@ -150,7 +148,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             } )
         }
 
-    }, [ hasTimeConflict, mutate, priceInputValue, selectedRoom, session, setToast ] );
+    }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
         console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
@@ -358,11 +356,14 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <div className="w-4 h-4 bg-yellow-400 rounded-full sm:ml-4"></div>
                     <span>Evento com autorização pendente</span>
                 </span>
-                <span>
-                    <span className='sm:ml-4'>* clique no evento para alterar</span>
-                </span>
             </div>
+            <Divider />
 
+            <div className='px-4 w-full flex flex-col gap-2 content-center justify-between'>
+                <span className=''>*clique num espaço livre para criar novo evento. Selecione um intervalo de tempo (clique e arraste) para definir o horário total do evento.</span>
+                <span className=''>** arraste as bodas do evento para cima ou para baixo para alterar o horário de início ou fim.</span>
+                <span className=''>*** clique no evento para editá-lo; clique e arraste para alterar seu horário</span>
+            </div>
             <Divider />
 
             <div className='w-full flex flex-row gap-6 content-center'>

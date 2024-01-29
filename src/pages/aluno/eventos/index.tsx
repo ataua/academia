@@ -40,7 +40,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name,
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
@@ -121,7 +121,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
             .filter( evt => {

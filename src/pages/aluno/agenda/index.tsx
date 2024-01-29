@@ -19,7 +19,7 @@ const UserScheduleComponent = () => {
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`
                 }
             ) ) )
         return evts
