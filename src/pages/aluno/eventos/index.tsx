@@ -40,7 +40,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name,
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
@@ -121,7 +121,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
             .filter( evt => {
@@ -140,6 +140,15 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
         const target = selectedStudio?.id === id ? undefined : studios.find( studio => studio?.id === id )
         setSelectedStudio( target )
     }, [ selectedStudio?.id, studios ] )
+
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
 
     return <>
         <H1>Eventos</H1>
@@ -193,7 +202,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
 
-        <Section title='Calendário'>
+        <Section title='Calendário' className='rounded-md'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
@@ -226,6 +235,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                             backgroundEvents={ backgroundEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week', 'day' ] }

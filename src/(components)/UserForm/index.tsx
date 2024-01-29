@@ -3,6 +3,7 @@ import { Button } from '@blueprintjs/core';
 import { useRef, useState } from 'react';
 import InputMask from 'react-input-mask'
 import { ZodFormattedError } from 'zod';
+import InputPassword from '../InputPassword';
 
 interface IProps {
     user: IUser;
@@ -102,9 +103,8 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     className='capitalize block pt-2 w-100'
                     htmlFor='password'
                 >Senha</label>
-                <input
+                <InputPassword
                     name='password'
-                    type='password'
                     autoComplete='password'
                     placeholder='Abc123#'
                 />
@@ -118,9 +118,8 @@ const UserForm = ( { user, handleSubmit }: IProps ) => {
                     className='capitalize block pt-2 w-100'
                     htmlFor='password_confirmation'
                 >Senha</label>
-                <input
+                <InputPassword
                     name='password_confirmation'
-                    type='password'
                     autoComplete='password_confirmation'
                     placeholder='Abc123#'
                 />

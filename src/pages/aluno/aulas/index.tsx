@@ -132,6 +132,15 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
         , [ selectedInstructor, userEvents ]
     )
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return <>
         <H1>Aulas</H1>
 
@@ -166,7 +175,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
         {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
 
-        <Section title='Calendário'>
+        <Section title='Calendário' className='rounded-md'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
@@ -197,6 +206,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                             events={ [ ...events as IFullEvent[], ...userEvents as IFullEvent[] ] }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }

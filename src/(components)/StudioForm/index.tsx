@@ -61,7 +61,7 @@ const StudioForm = ( {
     }
 
     return (
-        <Section title={ title } className='mb-4' collapsible>
+        <Section title={ title } className='mb-4 rounded-md' collapsible>
 
             <SectionCard padded={ true }
                 className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'

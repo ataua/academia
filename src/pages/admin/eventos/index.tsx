@@ -38,7 +38,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: evt.name,
+                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }
@@ -122,14 +122,23 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
         }
     }
 
+    const dayPropGetter = useCallback( ( day: any ) => ( {
+        ...( day.getDay() === 0 && {
+            className: '!w-0 !hidden'
+        } ),
+        ...( day.getDay() === 6 && {
+            className: '!bg-yellow-50'
+        } )
+    } ), [] )
+
     return (
         <>
             <H1>Gerenciamento de Eventos</H1>
 
-            <Section title="Filtrar Eventos" className='mb-4' collapsible>
+            <Section title="Filtrar Eventos" className='mb-4 rounded-md' collapsible>
                 <SectionCard
                     padded={ true }
-                    className='flex flex-col gap-2'
+                    className='flex flex-col gap-2 rounded-md'
                 >
                     <Card elevation={ 2 }>
                         <H5 className='text-b1'>Instrutor</H5>
@@ -181,7 +190,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                 </SectionCard>
             </Section>
 
-            <Section title="Eventos">
+            <Section title="Eventos" className='rounded-md'>
                 <Calendar
                     selectable={ false }
                     onSelectEvent={ handleUpdateEvent }
@@ -191,6 +200,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     events={ filteredEvents }
                     culture='pt-br'
                     eventPropGetter={ eventPropGetter }
+                    dayPropGetter={ dayPropGetter }
                     messages={ messages }
                     defaultView="week"
                     views={ [ 'week', 'day' ] }
