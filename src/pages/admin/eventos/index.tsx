@@ -135,10 +135,10 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
         <>
             <H1>Gerenciamento de Eventos</H1>
 
-            <Section title="Filtrar Eventos" className='mb-4' collapsible>
+            <Section title="Filtrar Eventos" className='mb-4 rounded-md' collapsible>
                 <SectionCard
                     padded={ true }
-                    className='flex flex-col gap-2'
+                    className='flex flex-col gap-2 rounded-md'
                 >
                     <Card elevation={ 2 }>
                         <H5 className='text-b1'>Instrutor</H5>
@@ -190,7 +190,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                 </SectionCard>
             </Section>
 
-            <Section title="Eventos">
+            <Section title="Eventos" className='rounded-md'>
                 <Calendar
                     selectable={ false }
                     onSelectEvent={ handleUpdateEvent }

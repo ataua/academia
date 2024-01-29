@@ -48,7 +48,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: evt.name,
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
@@ -125,7 +125,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             priceType: 'monthly',
             repeat: 0,
             instructorId: session!.user.id,
-            availableSpots: selectedRoom!.capacity,
+            availableSpots: parseInt( availableSpots ),
             isAuthorized: !![ 'admin', 'instructor2' ].includes( session?.user?.role as string ),
             start: startTime,
             end: endTime,

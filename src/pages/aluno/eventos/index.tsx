@@ -202,7 +202,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
 
-        <Section title='Calendário'>
+        <Section title='Calendário' className='rounded-md'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>

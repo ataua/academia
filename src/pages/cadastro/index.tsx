@@ -113,14 +113,17 @@ const ProfileComponent = () => {
                         } )
                     }
                 } )
-                .catch( ( error ) => {
-                    console.log( error )
+                .catch( ( { response } ) => {
+                    console.log( { response } )
                     setToast( {
-                        message: 'Erro ao atualizar o usuário',
+                        message: `Erro ao atualizar o usuário. ${ response.data }`,
                         intent: 'danger',
                         icon: 'error',
                         key: Date.now()
                     } )
+                    if ( response.status === 400 ) {
+                        setErrors( { email: { _errors: [ 'Já existe um usuário com o e-mail informado' ] } } as ZodFormattedError<IError, string> )
+                    }
                 } )
         } else {
             setErrors( validation?.error?.format() )
@@ -141,7 +144,7 @@ const ProfileComponent = () => {
         <Suspense fallback={ <Loading /> }>
             <H1>Cadastro</H1>
 
-            <Section title="Alterar Imagem" className='w-full mb-4'>
+            <Section title="Alterar Imagem" className='w-full mb-4 rounded-md'>
 
                 <div className="flex flex-row align-center justify-evenly p-4">
                     <Image
@@ -205,7 +208,7 @@ const ProfileComponent = () => {
                 </Dialog>
             </Section>
 
-            <Section title="Alterar Cadastro" className='w-full mb-4'>
+            <Section title="Alterar Cadastro" className='w-full mb-4 rounded-md'>
                 <form
                     ref={ userForm }
                     className='my-2 mx-auto min-w-[320px] max-w-[600px] w-[80vw] flex flex-col content-stretch gap-2'
@@ -302,13 +305,14 @@ const ProfileComponent = () => {
 
                         <div className='mx-auto w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
                             <label
-                                className='block w-full'
+                                className='flex w-full'
                             >
                                 <span className="w-24">Confirme a Senha</span>
                                 <InputPassword
                                     name='password_confirmation'
                                     autoComplete='password_confirmation'
                                     placeholder='Abc123#'
+                                    className='w-full'
                                 />
                             </label>
                         </div>
@@ -347,7 +351,7 @@ const ProfileComponent = () => {
 
             <Section
                 title="Excluir cadastro"
-                className='w-full mb-4 p-4'
+                className='w-full mb-4 p-4 rounded-md'
                 collapsible collapseProps={ { defaultIsOpen: false } }
             >
                 <div className='mx-auto mb-4 w-full flex flex-row content-stretch px-2 py-1 rounded-md bg-sky-200'>

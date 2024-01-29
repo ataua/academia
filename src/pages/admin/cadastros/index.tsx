@@ -25,6 +25,7 @@ import { ZodFormattedError } from 'zod';
 import type { GetServerSideProps } from 'next'
 import { useSession } from 'next-auth/react'
 import api from '@/(lib)/axios';
+import InputPassword from '@/(components)/InputPassword';
 
 interface IError {
     name: string[];
@@ -124,7 +125,6 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
         const userData = Object.fromEntries( formData )
-        console.log( userData )
         const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             setErrors( undefined )
@@ -142,14 +142,17 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         setUserRole( 'user' )
                     }
                 } )
-                .catch( ( error ) => {
+                .catch( ( { response } ) => {
+                    console.log( response.data )
                     setToast( {
-                        message: `Erro ao criar o usuário: ${ error }`,
+                        message: `Erro ao criar o usuário: ${ response.data }`,
                         intent: 'danger',
                         icon: 'error',
                         key: Date.now()
                     } )
-                    console.log( error )
+                    if ( response.status === 400 ) {
+                        setErrors( { email: { _errors: [ 'Já existe um usuário com o e-mail informado' ] } } as ZodFormattedError<IError, string> )
+                    }
                 } )
         } else {
             setErrors( validation?.error?.format() )
@@ -196,7 +199,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 title="Inserir Novo Usuário"
                 collapsible
                 collapseProps={ { defaultIsOpen: false } }
-                className='w-full mb-4'
+                className='w-full mb-4 rounded-md'
             >
                 <form onSubmit={ handleCreateUser }
                     className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
@@ -251,7 +254,10 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     <label
                         className='w-full flex flex-row gap-6'
                     ><span className='min-w-[150px]'>Password</span>
-                        <input id="password" name='password' placeholder="Aa12!@" className='w-full' />
+                        <InputPassword
+                            name='password'
+                            placeholder="Aa12!@"
+                        />
                     </label>
                     { errors?.password?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -260,7 +266,11 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     <label
                         className='w-full flex flex-row gap-6'
                     ><span className='min-w-[150px]'>Confirmar senha</span>
-                        <input id="password_confirmation" name='password_confirmation' placeholder="Aa12!@" className='w-full' />
+                        <InputPassword
+                            name='password_confirmation'
+                            placeholder="Aa12!@"
+                            className='w-full'
+                        />
                     </label>
                     { errors?.password_confirmation?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -273,7 +283,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                             selectedValue={ userRole }
                             onChange={ handleChangeRole }
                         >
-                            <Radio label="Usuário" value="user" />
+                            <Radio label="Aluno" value="user" />
                             <Radio label="Instrutor 1" value="instructor1" />
                             <Radio label="Instrutor 2" value="instructor2" />
                             <Radio label="Admin" value="admin" />
@@ -318,7 +328,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 </div>
             </Section>
 
-            <Section title="Usuários" className='mb-4'>
+            <Section title="Usuários" className='mb-4 rounded-md'>
                 <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
                     { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role, imageId } ) => (
                         <Card key={ id } elevation={ Elevation.TWO }
@@ -361,7 +371,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         className='btn'
                         disabled={ popupData.role === "user" }
                         onClick={ () => changeRole( popupData.id, "user" ) }>
-                        User
+                        Aluno
                     </Button>
                     <Button intent='primary'
                         className='btn '
@@ -384,7 +394,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 </div>
                 <Section
                     title="Excluir cadastro"
-                    className='w-full mb-4 p-4'
+                    className='w-full mb-4 p-4 rounded-md'
                     collapsible collapseProps={ { defaultIsOpen: false } }
                 >
                     <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
