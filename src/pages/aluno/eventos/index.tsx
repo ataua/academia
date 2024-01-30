@@ -35,7 +35,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events` )
             .then( ( { data } ) => data
-                // .filter( ( evt: IFullEvent ) => evt.type === 'meeting' )
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
@@ -116,7 +116,8 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     ), [ mainUserEvents ] )
 
     const events = useMemo(
-        () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'meeting' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+        () => selectedInstructor?.instructorEvents?.filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+            .filter( evt => evt.type === 'meeting' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
             .map( evt => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -125,7 +126,6 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
             .filter( evt => {
-
                 return selectedStudio?.id ? evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) : true
             } )
         , [ selectedInstructor?.instructorEvents, selectedStudio?.id, selectedStudio?.rooms, userEvents ]

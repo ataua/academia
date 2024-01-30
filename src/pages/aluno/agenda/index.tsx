@@ -14,14 +14,16 @@ const UserScheduleComponent = () => {
     const { data: session } = useSession()
     const { data: userEvents, mutate } = useSWR<IFullEvent[]>( 'events', () => {
         const evts = api.client.get<IFullEvent[]>( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data.map( evt => (
-                {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } (${ evt.availableSpots } vagas)`
-                }
-            ) ) )
+            .then( ( { data } ) => data
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+                .map( evt => (
+                    {
+                        ...evt,
+                        start: new Date( evt.start ),
+                        end: new Date( evt.end ),
+                        title: `${ evt.name } (${ evt.availableSpots } vagas)`
+                    }
+                ) ) )
         return evts
     } )
     const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
