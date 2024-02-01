@@ -8,12 +8,12 @@ const Main = () => {
     const { data: session, status } = useSession()
 
     return (
-        <Suspense fallback = { < Loading /> } >
-    { status === 'loading'
-    ? <Loading />
-    : session?.user?.id
-        ? <Home />
-        : <Welcome />
+        <Suspense fallback={ < Loading /> } >
+            { status === 'loading'
+                ? <Loading />
+                : session?.user?.id
+                    ? <Home />
+                    : <Welcome />
             }
         </Suspense >
     )

@@ -7,8 +7,9 @@
     },
     "scripts": {
         "dev": "tsc --noEmit && next lint && node -r dotenv/config ./node_modules/.bin/next dev",
+        "stop:container": "docker stop $(docker ps -q)",
         "start:container": "docker compose up -d",
-        "start": "npm-run-all --parallel start:container dev",
+        "start": "npm run stop:container && sleep 1 && npm run start:container && sleep 1 && npm run dev",
         "build": "node -r dotenv/config ./node_modules/.bin/next build",
         "lint": "tsc --noEmit && next lint",
         "test": "concurrently --kill-others 'node -r dotenv/config ./node_modules/.bin/next dev' 'jest'"

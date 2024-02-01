@@ -106,6 +106,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( new Date( slot.start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
@@ -151,6 +160,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( new Date( start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
@@ -170,6 +188,16 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ hasTimeConflict, mutate, setToast ] );
 
     const handleDeleteEvent = ( evt: object ) => {
+        if ( new Date( ( evt as IFullEvent ).start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            setEventPopup( { show: false, event: undefined } )
+            return
+        }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
                 .then( ( { status } ) => {
@@ -192,6 +220,16 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         if ( !eventForm.current ) return
         const eventData = new FormData( eventForm.current );
         const eventInfo = Object.fromEntries( eventData )
+        if ( new Date( eventPopup!.event!.start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            setEventPopup( { show: false, event: undefined } )
+            return
+        }
         api.client.patch(
             `/events/${ eventPopup.event!.id }`,
             eventInfo
