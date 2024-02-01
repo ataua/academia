@@ -7,7 +7,7 @@ const Footer = ( { className }: { className?: string } ) => {
     return (
         <div className={ className }>
             <div
-                className='mt-10 bg-gradient-to-b from-transparent from-65% to-b1'
+                className='mt-10 -mb-5 bg-gradient-to-b from-transparent from-65% to-b1'
             >
                 <Image
                     src={ Shiva }

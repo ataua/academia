@@ -30,7 +30,7 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
 
                     <div className="flex h-full relative">
                         <Menu
-                            className='py-4 bg-a1 w-[320px] overflow-y-auto'
+                            className='py-4 bg-a1 flex-[0_0_280px] overflow-y-auto'
                         />
 
                         <div className="flex flex-col w-full flex-grow overflow-y-auto">

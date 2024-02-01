@@ -14,7 +14,7 @@ const Menu = ( { className }: { className?: string } ) => {
 
     return (
         <nav className={ className }>
-            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4 overflow-y-auto h-fit'>
+            <ul className='flex flex-col py-3 px-2 text-white p-4 gap-4 overflow-y-auto h-fit'>
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button
@@ -93,7 +93,7 @@ const Menu = ( { className }: { className?: string } ) => {
                                     fill large
                                     icon={ <MdOutlineSelfImprovement size={ 24 } /> }
                                     className='btn w-full'
-                                    text='Programação de aulas'
+                                    text='Programar aulas'
                                 />
 
                             </Link></li>
@@ -105,7 +105,7 @@ const Menu = ( { className }: { className?: string } ) => {
                                     fill large
                                     icon={ <FaCalendarPlus /> }
                                     className='btn w-full'
-                                >Programação de eventos</Button>
+                                >Programar eventos</Button>
                             </Link></li>
                     </>
                 ) }
