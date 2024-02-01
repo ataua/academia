@@ -98,6 +98,14 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( new Date( slot.start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+        }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
@@ -123,7 +131,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 end: new Date( i + eventDuration * 60000 ),
             };
 
-            if ( !hasTimeConflict( newEvent.start, newEvent.end ) ) {
+            if ( !hasTimeConflict( newEvent.start, newEvent.end ) && newEvent.start > new Date() ) {
                 newEvents?.push( newEvent );
             }
         }
@@ -138,10 +146,18 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     console.log( error )
                 } )
         }
-    }, [ eventDuration, eventInterval, priceInputValue, selectedRoom?.id, session, availableSpots, hasTimeConflict, mutate ] );
+    }, [ setToast, eventDuration, eventInterval, priceInputValue, selectedRoom?.id, session, availableSpots, hasTimeConflict, mutate ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
-        console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
+        if ( ( evt as IFullEvent )?.instructorId !== session?.user?.id ) {
+            setToast( {
+                message: 'Não é possível alterar eventos criados por outros usuários',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
                 .then( ( { status } ) => {
@@ -157,7 +173,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 key: Date.now()
             } )
         }
-    }, [ hasTimeConflict, mutate, setToast ] );
+    }, [ hasTimeConflict, mutate, session?.user?.id, setToast ] );
 
     const handleDeleteEvent = ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {

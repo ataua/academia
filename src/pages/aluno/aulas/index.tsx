@@ -28,13 +28,15 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
-                ...evt,
-                start: new Date( evt.start ),
-                end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
-                allDay: false
-            } ) ) )
+            .then( ( { data } ) => data
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+                .map( ( evt: IFullEvent ) => ( {
+                    ...evt,
+                    start: new Date( evt.start ),
+                    end: new Date( evt.end ),
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                    allDay: false
+                } ) ) )
         , { fallbackData: [] }
     )
 
@@ -122,6 +124,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
     const events = useMemo(
         () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'class' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
             .map( evt => ( {
                 ...evt,
                 start: new Date( evt.start ),
