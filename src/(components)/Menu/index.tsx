@@ -5,7 +5,7 @@ import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCi
 import { ImExit } from "react-icons/im"
 import { MdCancel, MdOutlineSelfImprovement } from "react-icons/md"
 
-const Menu = ( { onClick }: { onClick: () => void } ) => {
+const Menu = ( { className }: { className?: string } ) => {
     const { data: session } = useSession()
 
     const handleSignOut = () => {
@@ -13,19 +13,11 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
     }
 
     return (
-        <>
-            <Button
-                onClick={ onClick }
-                icon={ <MdCancel size={ 28 } className='rounded-full bg-white text-red-600 hover:bg-red-600 hover:text-white' /> }
-                type='button'
-                intent='none'
-                className='rounded-full absolute top-2 right-2 !p-0 !bg-transparent'
-            />
-            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
+        <nav className={ className }>
+            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4 overflow-y-auto h-fit'>
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button
-                            onClick={ onClick }
                             type='button'
                             intent='primary'
                             fill large
@@ -43,7 +35,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/admin/cadastros'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -56,7 +47,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/admin/estudios'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -69,7 +59,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/admin/eventos'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -89,7 +78,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/instrutor/agenda'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -100,7 +88,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/instrutor/aulas'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -113,7 +100,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                         <li>
                             <Link href='/instrutor/eventos'>
                                 <Button
-                                    onClick={ onClick }
                                     type='button'
                                     intent='primary'
                                     fill large
@@ -130,7 +116,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                 <li className='w-100 text-center'>
                     <Link href='/aluno/agenda'>
                         <Button
-                            onClick={ onClick }
                             type='button'
                             intent='primary'
                             fill large
@@ -142,7 +127,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                 <li className='w-100 text-center'>
                     <Link href='/aluno/aulas'>
                         <Button
-                            onClick={ onClick }
                             type='button'
                             intent='primary'
                             fill large
@@ -154,7 +138,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                 <li className='w-100 text-center'>
                     <Link href='/aluno/eventos'>
                         <Button
-                            onClick={ onClick }
                             type='button'
                             intent='primary'
                             fill large
@@ -167,7 +150,6 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                 {/* <li className='w-100 text-center'>
             <Link href='/recursos' >
                 <Button
-                    onClick={ onClick }
                     icon={ <GrResources /> }
                     type='button'
                     fill large
@@ -187,7 +169,7 @@ const Menu = ( { onClick }: { onClick: () => void } ) => {
                     >Sair</Button>
                 </li>
             </ul>
-        </>
+        </nav>
     )
 }
 

@@ -8,6 +8,7 @@ import ToasterContext from '@/(context)/ToasterContext';
 import Head from 'next/head';
 import Header from "@/(components)/Header";
 import Footer from '@/(components)/Footer';
+import Menu from '@/(components)/Menu';
 
 const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {
 
@@ -24,13 +25,27 @@ const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) 
             </Head>
             <SessionProvider session={ session }>
                 <ToasterContext>
-                    <Header />
-                    <main className='flex flex-col justify-start items-center h-full max-w-[960px] m-auto py-8'>
-                        <Component { ...pageProps } />
-                    </main>
-                    <Footer />
+
+                    <Header className='pb-[4px] bg-gradient-to-br from-b1 to-slate-400 z-10 fixed top-0' />
+
+                    <div className="flex h-full relative">
+                        <Menu
+                            className='py-4 bg-a1 w-[320px] overflow-y-auto'
+                        />
+
+                        <div className="flex flex-col w-full flex-grow overflow-y-auto">
+                            <main className='justify-center items-center h-fit min-h-full m-auto py-8 w-full'>
+                                <div className="max-w-[900px] m-auto">
+                                    <Component { ...pageProps } />
+                                </div>
+                                <Footer className='flex flex-col w-full bottom-0' />
+                            </main>
+
+                        </div>
+                    </div>
+
                 </ToasterContext>
-            </SessionProvider>
+            </SessionProvider >
         </>
     );
 }
