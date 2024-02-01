@@ -2,13 +2,13 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Divider, H1, H3, Section } from "@blueprintjs/core"
+import { Button, Divider, H1, H3, H4, H5, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
 import { SyntheticEvent, useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
-import { end, localizer, messages, start } from '@/(lib)/calendar';
+import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
@@ -35,7 +35,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events` )
             .then( ( { data } ) => data
-                // .filter( ( evt: IFullEvent ) => evt.type === 'meeting' )
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
@@ -116,7 +116,8 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     ), [ mainUserEvents ] )
 
     const events = useMemo(
-        () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'meeting' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+        () => selectedInstructor?.instructorEvents?.filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+            .filter( evt => evt.type === 'meeting' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
             .map( evt => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -125,7 +126,6 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
             .filter( evt => {
-
                 return selectedStudio?.id ? evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) : true
             } )
         , [ selectedInstructor?.instructorEvents, selectedStudio?.id, selectedStudio?.rooms, userEvents ]
@@ -159,10 +159,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             className='w-full mb-4 rounded-md'
         >
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
-                <div className='w-full flex flex-row gap-6'>
-                    <H3 className='min-w-[150px]'>Instrutor</H3>
+                <div className='w-full flex flex-col'>
+                    <H5 className='w-full'>Instrutor</H5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { instructors?.map( ( { id, name, lastName } ) => (
                             <Button
@@ -176,13 +176,13 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                         ) ) }
                     </div>
                 </div>
-
             </div>
+
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
-                <div className='w-full flex flex-row gap-6'>
-                    <H3 className='min-w-[150px]'>Estúdio</H3>
+                <div className='w-full flex flex-col'>
+                    <H5 className='w-full'>Estúdio</H5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { studios?.map( ( { id, name } ) => (
                             <Button
@@ -199,8 +199,6 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
             </div>
         </Section>
-
-        {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
 
         <Section title='Calendário' className='rounded-md'>
 
@@ -239,6 +237,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week', 'day' ] }
+                            formats={ formats }
                             min={ start }
                             max={ end }
                             dayLayoutAlgorithm='no-overlap'

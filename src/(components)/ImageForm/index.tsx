@@ -67,7 +67,7 @@ const ImageForm = (
                 className='flex flex-col gap-2 w-full'
             >
                 <label className='w-full flex flex-row gap-6' htmlFor='image'>
-                    <span className='min-w-[150px]'>{ label }</span>
+                    <h5 className='min-w-[90px]'>{ label }</h5>
                     <input
                         name='image'
                         type="file"

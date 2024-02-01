@@ -2,10 +2,10 @@ import WithAuth from "@/(components)/WithAuth";
 import api from "@/(lib)/axios";
 import useSWR from "swr";
 import { useToaster } from "@/(context)/toasterctx";
-import { end, localizer, messages, start } from "@/(lib)/calendar";
+import { end, localizer, messages, start, formats } from "@/(lib)/calendar";
 import { IFullEvent, IFullRoom, IFullStudio, IFullUser } from "@/(types)/models"
 import { SyntheticEvent, useCallback, useMemo, useState } from "react"
-import { Calendar } from "react-big-calendar";
+import { Calendar, Formats } from "react-big-calendar";
 import {
     Button,
     Card,
@@ -205,6 +205,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     defaultView="week"
                     views={ [ 'week', 'day' ] }
                     min={ start }
+                    formats={ formats }
                     max={ end }
                     dayLayoutAlgorithm='no-overlap'
                     step={ 15 }
@@ -221,7 +222,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     setEventPopupData( { open: false, event: undefined } )
                 } }
                 isOpen={ eventPopupData.open }
-                className='w-full sm:w-[80vw]'
+                className='w-full sm:w-[80vw] sm:max-w-[800px]'
             >
                 <div className='p-2'>
                     { !!eventPopupData.event && ( <>

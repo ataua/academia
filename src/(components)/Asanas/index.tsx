@@ -10,7 +10,7 @@ const Asanas = () => {
     }, [] )
 
     return (
-        <div className={ `masked mt-auto bg-gradient-to-b from-orange-600 to-amber-400 via-sky-400 w-[450px] h-[450px]` } >
+        <div className={ `masked m-auto bg-gradient-to-b from-orange-600 to-amber-400 via-sky-400 w-[450px] h-[450px]` } >
             <style jsx>{ `
             .masked {
                 mask-image: url( ${ image } );

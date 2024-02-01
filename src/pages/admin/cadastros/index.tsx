@@ -1,7 +1,7 @@
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import WithAuth from '@/(components)/WithAuth';
 import Image from 'next/image';
-import InputMask from 'react-input-mask';
+import InputMask, { ReactInputMask } from 'react-input-mask';
 import { useToaster } from '@/(context)/toasterctx';
 import { NewUserSchema } from '@/(schemas)/models.zod';
 import { IFullUser } from '@/(types)/models'
@@ -20,10 +20,9 @@ import {
     Divider,
     H1
 } from '@blueprintjs/core'
-import { ChangeEvent, FormEvent, useCallback, useMemo, useState } from 'react'
+import { ChangeEvent, FormEvent, useCallback, useMemo, useRef, useState } from 'react'
 import { ZodFormattedError } from 'zod';
 import type { GetServerSideProps } from 'next'
-import { useSession } from 'next-auth/react'
 import api from '@/(lib)/axios';
 import InputPassword from '@/(components)/InputPassword';
 
@@ -42,7 +41,6 @@ export const getServerSideProps = ( async ( context ) => {
 } ) satisfies GetServerSideProps<{ users: IFullUser[] }>
 
 const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
-    // const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
@@ -50,8 +48,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const [ filteredUsers, setFilteredUsers ] = useState( usersList );
     const [ inputValue, setInputValue ] = useState( '' )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
+    const whatsappRef = useRef<HTMLInputElement>( null )
     const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
-
     useMemo( () => {
         const filtered = usersList.filter( user => {
             if ( inputValue === '' ) {
@@ -132,6 +130,9 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 .then( ( { data, status } ) => {
                     if ( status === 201 || status === 200 ) {
                         ( e.target as HTMLFormElement ).reset()
+                        if ( whatsappRef!.current ) {
+                            whatsappRef.current.value = ''
+                        }
                         setUsersList( [ ...usersList, data ] )
                         setToast( {
                             message: 'Usuário criado com sucesso',
@@ -208,7 +209,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Nome</span>
+                        <h5 className='min-w-[90px]'>Nome</h5>
                         <input id="name" name='name'
                             placeholder="Nome"
                             className='w-full'
@@ -220,7 +221,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>Sobrenome</span>
+                    ><h5 className='min-w-[90px]'>Sobrenome</h5>
                         <input id="lastname" name='lastName'
                             placeholder="Sobrenome"
                             className='w-full'
@@ -232,7 +233,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>Email</span>
+                    ><h5 className='min-w-[90px]'>Email</h5>
                         <input id="email" name='email'
                             placeholder="exemplo@email.com"
                             className='w-full'
@@ -244,8 +245,15 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>WhatsApp</span>
-                        <InputMask type='tel' mask="(99) 99999-9999" id="whatsapp" name='whatsapp' placeholder="(41) 9xxxx-xxxx" />
+                    ><h5 className='min-w-[90px]'>WhatsApp</h5>
+                        <InputMask
+                            type='tel'
+                            mask="(99) 99999-9999"
+                            id="whatsapp"
+                            name='whatsapp'
+                            placeholder="(41) 9xxxx-xxxx"
+                            inputRef={ whatsappRef }
+                        />
                     </label>
                     { errors?.whatsapp?._errors?.map( error => (
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
@@ -253,7 +261,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>Password</span>
+                    ><h5 className='min-w-[90px]'>Password</h5>
                         <InputPassword
                             name='password'
                             placeholder="Aa12!@"
@@ -265,7 +273,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><span className='min-w-[150px]'>Confirmar senha</span>
+                    ><h5 className='min-w-[90px]'>Confirmar senha</h5>
                         <InputPassword
                             name='password_confirmation'
                             placeholder="Aa12!@"
@@ -276,7 +284,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
                     ) ) }
 
-                    <div className="flex flex-row border rounded-md border-gray-300 p-2 gap-6 items-center"><span className='min-w-[150px]'>Perfil</span>
+                    <div className="flex flex-row border rounded-md border-gray-300 p-2 gap-6 items-center">
+                        <h5 className='min-w-[90px]'>Perfil</h5>
                         <RadioGroup
                             name='role'
                             inline
@@ -296,7 +305,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         />
 
                         <Button type='submit' intent='primary'
-                            className='btn' text="Inserir Novo Usuário"
+                            className='btn' text="Inserir"
                         />
                     </div>
 
@@ -306,7 +315,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
             <Section title="Filtros" className='mb-4'>
                 <div className='flex flex-row gap-2 p-2 rounded-md w-full items-center'>
                     <Label htmlFor='name' className='min-w-[280px] w-full'>
-                        <span className='min-w-[150px]'>Nome</span>
+                        <h5 className='min-w-[90px]'>Nome</h5>
                         <input name='name' type="text" placeholder="Nome ou Sobrenome" value={ inputValue } onChange={ e => setInputValue( e.target.value ) }
                             className='rouded rounded-md'
                         />

@@ -13,7 +13,7 @@ import {
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { useCallback, useMemo, useRef, useState } from "react"
-import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
 import useSWR from 'swr';
@@ -106,6 +106,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( new Date( slot.start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
@@ -151,6 +160,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( new Date( start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
@@ -170,6 +188,16 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ hasTimeConflict, mutate, setToast ] );
 
     const handleDeleteEvent = ( evt: object ) => {
+        if ( new Date( ( evt as IFullEvent ).start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            setEventPopup( { show: false, event: undefined } )
+            return
+        }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
                 .then( ( { status } ) => {
@@ -192,6 +220,16 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         if ( !eventForm.current ) return
         const eventData = new FormData( eventForm.current );
         const eventInfo = Object.fromEntries( eventData )
+        if ( new Date( eventPopup!.event!.start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            setEventPopup( { show: false, event: undefined } )
+            return
+        }
         api.client.patch(
             `/events/${ eventPopup.event!.id }`,
             eventInfo
@@ -250,7 +288,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 <label
                     className='w-full flex flex-row gap-6'
                 >
-                    <span className='min-w-[150px]'>Título</span>
+                    <h5 className='min-w-[90px]'>Título</h5>
                     <input
                         type='text'
                         name='name'
@@ -264,7 +302,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Vagas</span>
+                        <h5 className='min-w-[90px]'>Vagas</h5>
                         <input
                             type='number'
                             name='availableSpots'
@@ -276,7 +314,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Preço</span>
+                        <h5 className='min-w-[90px]'>Preço</h5>
                         <ReactInputMask
                             name='price'
                             mask='999,00'
@@ -297,10 +335,10 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         >
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-200 text-b1' >
 
-                <div className='w-full flex flex-row gap-6'>
-                    <span className='min-w-[150px]'>Estúdio</span>
+                <div className='w-full flex flex-col gap-2'>
+                    <h5 className='w-full'>Estúdio</h5>
                     <div
-                        className="flex gap-4"
+                        className="flex flex-wrap gap-2"
                     >
                         { studios.map( ( { id, name } ) => (
                             <Button
@@ -318,10 +356,10 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     </div>
                 </div>
 
-                <div className='w-full flex flex-row gap-6 content-center'>
-                    <span className='min-w-[150px]'>Sala</span>
+                <div className='w-full flex flex-col gap-2'>
+                    <h5 className='w-full'>Sala</h5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { selectedStudio
                             ? selectedStudio?.rooms?.map( ( { id, name } ) => (
@@ -384,6 +422,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }
+                            formats={ formats }
                             min={ start }
                             dayLayoutAlgorithm='no-overlap'
                             max={ end }

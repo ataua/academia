@@ -1,6 +1,6 @@
 import WithAuth from "@/(components)/WithAuth"
 import api from "@/(lib)/axios"
-import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import fullName from "@/(lib)/fullname"
 import { IFullEvent } from "@/(types)/models"
 import { Button, Dialog, Divider, H1, H2, Section } from "@blueprintjs/core"
@@ -14,14 +14,16 @@ const UserScheduleComponent = () => {
     const { data: session } = useSession()
     const { data: userEvents, mutate } = useSWR<IFullEvent[]>( 'events', () => {
         const evts = api.client.get<IFullEvent[]>( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data.map( evt => (
-                {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } (${ evt.availableSpots } vagas)`
-                }
-            ) ) )
+            .then( ( { data } ) => data
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+                .map( evt => (
+                    {
+                        ...evt,
+                        start: new Date( evt.start ),
+                        end: new Date( evt.end ),
+                        title: `${ evt.name } (${ evt.availableSpots } vagas)`
+                    }
+                ) ) )
         return evts
     } )
     const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
@@ -79,6 +81,7 @@ const UserScheduleComponent = () => {
                     messages={ messages }
                     defaultView="week"
                     views={ [ 'week', 'day' ] }
+                    formats={ formats }
                     min={ start }
                     max={ end }
                     dayLayoutAlgorithm='no-overlap'

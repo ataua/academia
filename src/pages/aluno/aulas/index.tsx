@@ -2,13 +2,13 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Divider, H1, H3, Section } from "@blueprintjs/core"
+import { Button, Divider, H1, H3, H5, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullUser } from '@/(types)/models';
 import { SyntheticEvent, useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
-import { end, localizer, messages, start } from '@/(lib)/calendar';
+import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
@@ -28,13 +28,15 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
-                ...evt,
-                start: new Date( evt.start ),
-                end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
-                allDay: false
-            } ) ) )
+            .then( ( { data } ) => data
+                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
+                .map( ( evt: IFullEvent ) => ( {
+                    ...evt,
+                    start: new Date( evt.start ),
+                    end: new Date( evt.end ),
+                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                    allDay: false
+                } ) ) )
         , { fallbackData: [] }
     )
 
@@ -122,6 +124,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
     const events = useMemo(
         () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'class' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
             .map( evt => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -150,10 +153,10 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
             className='w-full mb-4 rounded-md'
         >
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
-                <div className='w-full flex flex-row gap-6'>
-                    <H3 className='min-w-[150px]'>Instrutor</H3>
+                <div className='w-full flex flex-col'>
+                    <H5 className='w-full'>Instrutor</H5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { instructors?.map( ( { id, name, lastName } ) => (
                             <Button
@@ -187,7 +190,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     <span>Horários confirmados</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
-                    <span>* Duplo clique para agendar ou cancelar horário</span>
+                    <span>* Clique para agendar ou cancelar horário</span>
                 </span>
                 <span></span>
             </div>
@@ -199,7 +202,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     { selectedInstructor
                         ? <Calendar
                             selectable={ false }
-                            onDoubleClickEvent={ handleSelectEvent }
+                            onSelectEvent={ handleSelectEvent }
                             resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                             resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }
@@ -210,6 +213,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }
+                            formats={ formats }
                             min={ start }
                             max={ end }
                             dayLayoutAlgorithm='no-overlap'
