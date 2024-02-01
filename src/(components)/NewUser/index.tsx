@@ -59,7 +59,7 @@ const NewUser = () => {
                 const res = await api.client.post( `/users`, userInfo );
                 switch ( res.status ) {
                     case 201:
-                        await signIn( 'credentials', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
+                        await signIn( 'credentials-login', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
                         break
                     case 400:
                         setToast( {

@@ -48,8 +48,8 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     const [ filteredUsers, setFilteredUsers ] = useState( usersList );
     const [ inputValue, setInputValue ] = useState( '' )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
+    const whatsappRef = useRef<HTMLInputElement>( null )
     const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
-    const whatsappRef = useRef<ReactInputMask>( null )
     useMemo( () => {
         const filtered = usersList.filter( user => {
             if ( inputValue === '' ) {
@@ -252,7 +252,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                             id="whatsapp"
                             name='whatsapp'
                             placeholder="(41) 9xxxx-xxxx"
-                            ref={ whatsappRef }
+                            inputRef={ whatsappRef }
                         />
                     </label>
                     { errors?.whatsapp?._errors?.map( error => (
