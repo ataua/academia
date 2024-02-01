@@ -1,7 +1,7 @@
 import WithAuth from "@/(components)/WithAuth"
 import api from "@/(lib)/axios"
 import fullName from "@/(lib)/fullname"
-import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { IFullEvent, IFullUser } from "@/(types)/models"
 import { Checkbox, Dialog, H1, H3, H5 } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
@@ -90,6 +90,7 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
                 messages={ messages }
                 defaultView="week"
                 views={ [ 'day', 'week' ] }
+                formats={ formats }
                 min={ start }
                 max={ end }
                 dayLayoutAlgorithm='no-overlap'

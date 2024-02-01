@@ -87,7 +87,7 @@ const StudioForm = ( {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Nome</span>
+                        <h5 className='min-w-[90px]'>Nome</h5>
                         <input name='name'
                             placeholder="Nome"
                             defaultValue={ studioData?.name }
@@ -102,7 +102,7 @@ const StudioForm = ( {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Endereço</span>
+                        <h5 className='min-w-[90px]'>Endereço</h5>
                         <input name='address'
                             placeholder="Endereço"
                             defaultValue={ studioData?.address }
@@ -116,7 +116,7 @@ const StudioForm = ( {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Telefone</span>
+                        <h5 className='min-w-[90px]'>Telefone</h5>
                         <ReactInputMask
                             type='tel'
                             mask="(99) 99999-9999"
@@ -132,7 +132,7 @@ const StudioForm = ( {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>E-mail</span>
+                        <h5 className='min-w-[90px]'>E-mail</h5>
                         <input
                             id="email"
                             name='email'
@@ -154,7 +154,7 @@ const StudioForm = ( {
                             name="adminId"
                             defaultValue={ studioAdmin?.id }
                         />
-                        <span className='min-w-[150px]'>Responsável</span>
+                        <h5 className='min-w-[90px]'>Responsável</h5>
                         <Button
                             text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
                             type="button"
@@ -171,7 +171,7 @@ const StudioForm = ( {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Descriçao</span>
+                        <h5 className='min-w-[90px]'>Descriçao</h5>
                         <TextArea fill
                             name='description' id='description'
                             placeholder="Dados do estúdio"

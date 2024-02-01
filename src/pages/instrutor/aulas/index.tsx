@@ -8,10 +8,11 @@ import {
     Section,
     Button,
     Divider,
+    H5,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
 import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
-import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
 import useSWR from 'swr';
@@ -211,7 +212,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 <label
                     className='w-full flex flex-row gap-6'
                 >
-                    <span className='min-w-[150px]'>Título</span>
+                    <h5 className='min-w-[90px]'>Título</h5>
                     <input
                         type='text'
                         name='name'
@@ -225,7 +226,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Vagas</span>
+                        <h5 className='min-w-[90px]'>Vagas</h5>
                         <input
                             type="number"
                             min={ 1 }
@@ -237,7 +238,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Preço</span>
+                        <h5 className='min-w-[90px]'>Preço</h5>
                         <ReactInputMask
                             name='price'
                             mask='999,00'
@@ -252,7 +253,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Duração</span>
+                        <h5 className='min-w-[90px]'>Duração</h5>
                         <input
                             type="number"
                             min={ 1 }
@@ -264,7 +265,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <span className='min-w-[150px]'>Intervalo</span>
+                        <h5 className='min-w-[90px]'>Intervalo</h5>
                         <input
                             type="number"
                             min={ 1 }
@@ -285,10 +286,10 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         >
 
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200 text-b1' >
-                <div className='w-full flex flex-row gap-6'>
-                    <span className='min-w-[150px]'>Estúdio</span>
+                <div className='w-full flex flex-col gap-2'>
+                    <h5 className='w-full'>Estúdio</h5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { studios.map( ( { id, name } ) => (
                             <Button
@@ -306,10 +307,10 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     </div>
                 </div>
 
-                <div className='w-full flex flex-row gap-6 content-center'>
-                    <span className='min-w-[150px]'>Sala</span>
+                <div className='w-full flex flex-col gap-2'>
+                    <h5 className='w-full'>Sala</h5>
                     <div
-                        className="flex gap-4"
+                        className="flex gap-2 flex-wrap"
                     >
                         { selectedStudio
                             ? selectedStudio?.rooms?.map( ( { id, name } ) => (
@@ -374,6 +375,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                             messages={ messages }
                             defaultView="week"
                             views={ [ 'week' ] }
+                            formats={ formats }
                             min={ start }
                             dayLayoutAlgorithm='no-overlap'
                             max={ end }

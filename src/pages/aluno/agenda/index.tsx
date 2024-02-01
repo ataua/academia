@@ -1,6 +1,6 @@
 import WithAuth from "@/(components)/WithAuth"
 import api from "@/(lib)/axios"
-import { end, localizer, messages, start } from "@/(lib)/calendar"
+import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import fullName from "@/(lib)/fullname"
 import { IFullEvent } from "@/(types)/models"
 import { Button, Dialog, Divider, H1, H2, Section } from "@blueprintjs/core"
@@ -81,6 +81,7 @@ const UserScheduleComponent = () => {
                     messages={ messages }
                     defaultView="week"
                     views={ [ 'week', 'day' ] }
+                    formats={ formats }
                     min={ start }
                     max={ end }
                     dayLayoutAlgorithm='no-overlap'

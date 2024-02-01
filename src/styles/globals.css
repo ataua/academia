@@ -56,7 +56,7 @@
 
     main H1,
     main H2 {
-        @apply !text-b1 !py-[2rem];
+        @apply !text-b1 !py-[2rem] !text-center;
     }
 
     pre {
@@ -103,5 +103,13 @@
     .bp5-radio-group,
     .bp5-radio-group * {
         @apply !flex flex-row gap-2 !items-center m-0;
+    }
+
+    .rbc-agenda-view {
+        @apply !overflow-auto;
+    }
+
+    .rbc-month-view {
+        @apply !block;
     }
 }
