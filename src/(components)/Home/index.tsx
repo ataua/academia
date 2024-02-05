@@ -17,6 +17,9 @@ const Home = () => {
             <p>
                 <Link className='text-b1' href="https://casadeelo.com.br">Casa de Elo</Link>
             </p>
+            <p>
+                <Link className='text-b1' href="https://www.yogamudras.com.br">Yoga Mudras</Link>
+            </p>
         </>
     )
 }
