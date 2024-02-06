@@ -1,21 +1,11 @@
 import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
-import Link from 'next/link';
-import { signOut, useSession } from 'next-auth/react'
-import { ImExit } from 'react-icons/im'
-import { Button, Drawer, H1, H3, Position } from '@blueprintjs/core';
-import { useState } from 'react';
-import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck } from 'react-icons/fa6';
-import { MdCancel, MdOutlineSelfImprovement } from 'react-icons/md';
-import Menu from '../Menu';
+import { useSession } from 'next-auth/react'
+import { H1 } from '@blueprintjs/core'
 
 const Header = ( { className }: { className?: string } ) => {
     const { data: session } = useSession()
-
-    const handleSignOut = () => {
-        signOut( { redirect: true, callbackUrl: "/" } )
-    }
 
     return <>
         <header className={ className }>
@@ -26,13 +16,13 @@ const Header = ( { className }: { className?: string } ) => {
                         width={ 80 }
                         height={ 80 }
                         alt="logo"
-                        className={ `rounded-md shrink-0 ${ session?.user?.id && 'cursor-pointer' }` }
+                        className={ `rounded-md shrink-0 ` }
                         priority
                     />
                 </li>
 
                 <li className='hidden sm:inline-block w-fit whitespace-nowrap grow text-center content-center'>
-                    <H1 className='text-a1'>Agendamento Yoga</H1>
+                    <H1 className='!text-a1'>Agendamento Yoga</H1>
                     <small className='text-a1 font-bold'>Casa de Elo / Yoga Mudras</small>
                 </li>
 
@@ -49,7 +39,6 @@ const Header = ( { className }: { className?: string } ) => {
                     }
                 </li>
             </ul>
-
 
             <div className='h-[4px] bg-a2 w-screen' />
         </header>

@@ -106,6 +106,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( slot.start >= slot.end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( new Date( slot.start ) < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
@@ -160,6 +169,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( start >= end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( new Date( start ) < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
