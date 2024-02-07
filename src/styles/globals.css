@@ -13,7 +13,7 @@
     }
 
     ::-webkit-scrollbar {
-        @apply w-2;
+        @apply w-3 h-3;
     }
 
     ::-webkit-scrollbar-track {
@@ -23,14 +23,9 @@
     ::-webkit-scrollbar-thumb {
         @apply bg-b1 rounded-2xl border-2 border-orange-400;
     }
-
-    #__next {
-        @apply h-full w-full pb-[4rem] relative;
-    }
-
     body {
-        @apply h-full w-full overflow-x-auto z-0 font-mooli;
-        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
+        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200 z-0;
+        @apply font-mooli overflow-y-auto overflow-x-hidden h-screen bg-fixed;
     }
 
     h1,

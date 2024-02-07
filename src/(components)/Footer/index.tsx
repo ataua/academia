@@ -6,20 +6,18 @@ import Image from "next/image"
 const Footer = () => {
     return (
         <>
-            <div
-                className='w-full mt-10 bg-gradient-to-b from-transparent from-60% to-b1'
-            >
+            <div className='w-full pt-10 relative'>
                 <Image
                     src={ Shiva }
                     alt='shiva'
-                    width={ 632 }
-                    className='mx-auto pt-10 '
+                    width={ 420 }
                     loading='lazy'
                     priority={ false }
+                    className='mx-auto mb-2 z-10'
                 />
             </div>
 
-            <footer className='w-full pb-12 pt-[4px] bg-gradient-to-tr from-b1 to-slate-400 absolute bottom-0' >
+            <footer className=' relative w-full pb-12 pt-[4px] bg-gradient-to-tr from-b1 to-slate-400 -mt-4 z-20' >
                 <div className="h-[4px] w-full bg-a1 mb-10 "></div>
                 <div className='leading-12 text-a2 max-w-[1080px] m-auto flex flex-col sm:flex-row justify-around text-center gap-4'>
                     <span>&copy; { new Date().getFullYear() } Espaço de Yoga Casa de Elo</span>

@@ -221,7 +221,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     setEventPopupData( { open: false, event: undefined } )
                 } }
                 isOpen={ eventPopupData.open }
-                className='w-full sm:w-[80vw]'
+                className='w-full sm:w-[80vw] max-w-[800px]'
             >
                 <div className='p-2'>
                     { !!eventPopupData.event && ( <>
