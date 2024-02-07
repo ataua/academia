@@ -7,8 +7,9 @@ import { H1 } from '@blueprintjs/core'
 const Header = ( { className }: { className?: string } ) => {
     const { data: session } = useSession()
 
-    return <>
-        <header className={ className }>
+    return (
+        <header className='pb-[4px] bg-gradient-to-br from-b1 to-slate-400 fixed top-0 z-10'>
+
             <ul className="p-4 w-full flex gap-8 list-none items-center">
                 <li className="content-center items-center w-[80px] grow-0">
                     <Image
@@ -42,7 +43,6 @@ const Header = ( { className }: { className?: string } ) => {
 
             <div className='h-[4px] bg-a2 w-screen' />
         </header>
-    </>
 }
 
 export default Header
