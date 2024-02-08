@@ -7,7 +7,10 @@ import { useMemo } from "react"
 const Layout = ( { children }: { children: React.ReactNode } ) => {
     const { data: session } = useSession()
 
-    const left = session?.user?.id ? '[280px]' : '0'
+    const left = useMemo(
+        () => session?.user?.id ? '[280px]' : '0'
+        , [ session?.user?.id ]
+    )
 
     return (
         <>
@@ -15,11 +18,10 @@ const Layout = ( { children }: { children: React.ReactNode } ) => {
 
             { session?.user?.id && <Menu /> }
 
-            {/* <div className={ `sticky top-[124px] left-${ left } right-0 h-fit w-full pl-${ left }` }> */ }
-            <div className={ `sticky top-[124px] left-[280px] ml-[280px] right-0 h-fit ` }>
+            <div className={ `absolute top-[124px] left-${ left } right-0 h-full ` }>
 
                 <main
-                    className={ `flex flex-col items-center h-fit max-w-[960px] m-auto py-8 mt-[124px] ` }
+                    className={ `flex flex-col items-center h-fit max-w-[960px] m-auto py-8 mt-[124px] grow ml-${ left } pl-${ left }` }
                 >
                     { children }
                 </main>

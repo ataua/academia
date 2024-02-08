@@ -12,7 +12,7 @@ import {
     H2,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
-import { useCallback, useMemo, useRef, useState } from "react"
+import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
@@ -106,6 +106,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( slot.start >= slot.end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( new Date( slot.start ) < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
@@ -160,6 +169,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( start >= end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( new Date( start ) < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
@@ -169,7 +187,6 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             } )
             return
         }
-        console.log( ( evt as IFullEvent ).start, ( evt as IFullEvent ).end, start, end )
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
                 .then( ( { status } ) => {
@@ -260,7 +277,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 
-    const handleSelectEvent = useCallback( ( event: object ) => {
+    const handleSelectEvent = useCallback( ( event: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        e.preventDefault()
         if ( ( event as IFullEvent ).instructorId === session?.user.id ) {
             setEventPopup( { show: true, event: event as IFullEvent } )
         }
@@ -411,7 +429,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             selectable={ true }
                             onSelectSlot={ handleCreateEvent }
                             onSelectEvent={ handleSelectEvent }
-                            resourceTitleAccessor={ event => `${ ( event as IFullEvent ).title } (${ ( event as IFullEvent ).availableSpots } vagas)` }
+                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                             resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }
                             events={ userEvents }
@@ -443,7 +461,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         </Section>
 
         <Dialog
-            icon="info-sign"
+            // icon="info-sign"
             isOpen={ eventPopup.show }
             onClose={ () => setEventPopup(
                 { show: false, event: undefined } )

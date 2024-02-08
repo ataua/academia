@@ -23,14 +23,9 @@
     ::-webkit-scrollbar-thumb {
         @apply bg-b1 rounded-2xl border-2 border-orange-400;
     }
-
     body {
-        @apply h-screen w-screen overflow-x-auto z-0 font-mooli;
-        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
-    }
-
-    #__next {
-        @apply h-screen w-screen relative overflow-hidden pt-[124px];
+        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200 z-0;
+        @apply font-mooli overflow-y-auto overflow-x-hidden h-screen bg-fixed;
     }
 
     h1,
@@ -105,11 +100,11 @@
         @apply !flex flex-row gap-2 !items-center m-0;
     }
 
-    .rbc-agenda-view {
+    /* .rbc-agenda-view {
         @apply !overflow-auto;
     }
 
     .rbc-month-view {
         @apply !block;
-    }
+    } */
 }

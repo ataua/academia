@@ -1,18 +1,14 @@
 import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
-import { signOut, useSession } from 'next-auth/react'
-import { H1 } from '@blueprintjs/core';
+import { useSession } from 'next-auth/react'
+import { H1 } from '@blueprintjs/core'
 
-const Header = ( { className }: { className?: string } ) => {
+const Header = () => {
     const { data: session } = useSession()
 
-    const handleSignOut = () => {
-        signOut( { redirect: true, callbackUrl: "/" } )
-    }
-
     return (
-        <header className={ className }>
+        <header className='pb-[4px] bg-gradient-to-br from-b1 to-slate-400 fixed top-0 z-10'>
             <ul className="p-4 w-full flex gap-8 list-none items-center">
                 <li className="content-center items-center w-[80px] grow-0">
                     <Image
@@ -20,13 +16,13 @@ const Header = ( { className }: { className?: string } ) => {
                         width={ 80 }
                         height={ 80 }
                         alt="logo"
-                        className={ `rounded-md shrink-0 ${ session?.user?.id && 'cursor-pointer' }` }
+                        className={ `rounded-md shrink-0 ` }
                         priority
                     />
                 </li>
 
                 <li className='hidden sm:inline-block w-fit whitespace-nowrap grow text-center content-center'>
-                    <H1 className='text-a1'>Agendamento Yoga</H1>
+                    <H1 className='!text-a1'>Agendamento Yoga</H1>
                     <small className='text-a1 font-bold'>Casa de Elo / Yoga Mudras</small>
                 </li>
 
@@ -43,7 +39,6 @@ const Header = ( { className }: { className?: string } ) => {
                     }
                 </li>
             </ul>
-
 
             <div className='h-[4px] bg-a2 w-screen' />
         </header>
