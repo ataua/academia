@@ -7,7 +7,7 @@ const PrivacyPolicy = () => {
 
             <H2>Introdução</H2>
 
-            <p>A <b>Casa de Elo Espaço de Yoga</b> está comprometida em proteger a privacidade de seus usuários. Esta Política de Privacidade descreve como coletamos, usamos e compartilhamos informações sobre você quando você usa nosso site, <b>https://casadeelo.vercel.app</b>.</p>
+            <p>A <b>Casa de Elo Espaço de Yoga</b> está comprometida em proteger a privacidade de seus usuários. Esta Política de Privacidade descreve como coletamos, usamos e compartilhamos informações sobre você quando você usa nosso site, <b>https://agendamento-yoga.vercel.app</b>.</p>
 
             <H2>Coleta de Informações</H2>
 
