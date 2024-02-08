@@ -1,14 +1,8 @@
 import Image from 'next/image'
 import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import Om from '@public/assets/images/om.jpg'
-import Link from 'next/link';
 import { signOut, useSession } from 'next-auth/react'
-import { ImExit } from 'react-icons/im'
-import { Button, Drawer, H1, H3, Position } from '@blueprintjs/core';
-import { useState } from 'react';
-import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck } from 'react-icons/fa6';
-import { MdCancel, MdOutlineSelfImprovement } from 'react-icons/md';
-import Menu from '../Menu';
+import { H1 } from '@blueprintjs/core';
 
 const Header = ( { className }: { className?: string } ) => {
     const { data: session } = useSession()
@@ -17,7 +11,7 @@ const Header = ( { className }: { className?: string } ) => {
         signOut( { redirect: true, callbackUrl: "/" } )
     }
 
-    return <>
+    return (
         <header className={ className }>
             <ul className="p-4 w-full flex gap-8 list-none items-center">
                 <li className="content-center items-center w-[80px] grow-0">
@@ -53,7 +47,7 @@ const Header = ( { className }: { className?: string } ) => {
 
             <div className='h-[4px] bg-a2 w-screen' />
         </header>
-    </>
+    )
 }
 
 export default Header
