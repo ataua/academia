@@ -112,7 +112,8 @@ const RoomForm = ( { room, action, mutateContainer }: { room: IFullRoom, action:
                     onClick={ () => setIsEditing( true ) }
                     intent="success"
                     className='rounded-md flex flex-col gap-2'
-                    text={ `${ room.name } (${ room.capacity } lugares)` } />
+                    text={ `${ room.name } (${ room.capacity } lugares)` }
+                />
                 : <Button
                     intent='primary'
                     icon='add'

@@ -5,7 +5,7 @@ import type { GetServerSideProps } from 'next'
 import { Button, Divider, H1, H3, H5, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullUser } from '@/(types)/models';
-import { SyntheticEvent, useCallback, useMemo, useState } from 'react';
+import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
@@ -175,8 +175,6 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
 
             </div>
         </Section>
-
-        {/* <pre>{ JSON.stringify( activeEvents, null, 2 ) }</pre> */ }
 
         <Section title='Calendário' className='rounded-md'>
 
