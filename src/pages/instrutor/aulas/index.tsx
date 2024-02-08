@@ -11,7 +11,7 @@ import {
     H5,
 } from "@blueprintjs/core"
 import { useToaster } from "@/(context)/toasterctx"
-import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
+import { SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
 import api from "@/(lib)/axios"
@@ -99,6 +99,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     }, [ backgroundEvents, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
+        if ( slot.start >= slot.end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( new Date( slot.start ) < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
@@ -106,6 +115,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 icon: 'error',
                 key: Date.now()
             } )
+            return
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
@@ -150,6 +160,24 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     }, [ setToast, eventDuration, eventInterval, priceInputValue, selectedRoom?.id, session, availableSpots, hasTimeConflict, mutate ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+        if ( new Date( start ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível criar / alterar eventos em horários passados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
+        if ( start >= end ) {
+            setToast( {
+                message: 'O horário inicial deve ser menor que o final',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( ( evt as IFullEvent )?.instructorId !== session?.user?.id ) {
             setToast( {
                 message: 'Não é possível alterar eventos criados por outros usuários',
@@ -176,7 +204,16 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         }
     }, [ hasTimeConflict, mutate, session?.user?.id, setToast ] );
 
-    const handleDeleteEvent = ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+    const handleDeleteEvent = useCallback( ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        if ( new Date( ( evt as IFullEvent ).end ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível alterar / cancelar eventos já encerrados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
             e.stopPropagation();
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
@@ -186,7 +223,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     }
                 } )
         }
-    }
+    }, [ session?.user.id, setToast, mutate ] );
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 
@@ -331,7 +368,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
         </Section >
 
-        <Section title='Calendário' className='rounded-md '>
+        <Section title='Calendário' className='rounded-md relative'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
@@ -357,42 +394,39 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
             <Divider />
 
-            <div className='w-full flex flex-row gap-6 content-center'>
-                <div className='w-full flex flex-row gap-6 content-center'>
-                    { selectedRoom
-                        ? <DnDCalendar
-                            selectable={ true }
-                            onSelectSlot={ handleCreateEvent }
-                            onDoubleClickEvent={ handleDeleteEvent }
-                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                            resourceIdAccessor={ event => ( event as IFullEvent ).id }
-                            localizer={ localizer }
-                            events={ userEvents }
-                            backgroundEvents={ backgroundEvents }
-                            culture='pt-br'
-                            eventPropGetter={ eventPropGetter }
-                            dayPropGetter={ dayPropGetter }
-                            messages={ messages }
-                            defaultView="week"
-                            views={ [ 'week' ] }
-                            formats={ formats }
-                            min={ start }
-                            dayLayoutAlgorithm='no-overlap'
-                            max={ end }
-                            step={ 15 }
-                            timeslots={ 2 }
-                            allDayAccessor={ () => false }
-                            showAllEvents={ false }
-                            resizable={ true }
-                            resizableAccessor={ isResizable }
-                            onEventResize={ handleChangeEvent }
-                            onEventDrop={ handleChangeEvent }
-                            className="w-full"
-                        />
-                        : <p className='p-4 text-center'>Selecione uma sala</p>
-                    }
-                </div>
-            </div>
+            { selectedRoom
+                ? <DnDCalendar
+                    selectable={ true }
+                    onSelectSlot={ handleCreateEvent }
+                    onDoubleClickEvent={ handleDeleteEvent }
+                    enableAutoScroll={ true }
+                    resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                    resourceIdAccessor={ event => ( event as IFullEvent ).id }
+                    localizer={ localizer }
+                    events={ userEvents }
+                    backgroundEvents={ backgroundEvents }
+                    culture='pt-br'
+                    eventPropGetter={ eventPropGetter }
+                    dayPropGetter={ dayPropGetter }
+                    messages={ messages }
+                    defaultView="week"
+                    views={ [ 'week' ] }
+                    formats={ formats }
+                    min={ start }
+                    dayLayoutAlgorithm='no-overlap'
+                    max={ end }
+                    step={ 15 }
+                    timeslots={ 2 }
+                    allDayAccessor={ () => false }
+                    showAllEvents={ false }
+                    resizable={ true }
+                    resizableAccessor={ isResizable }
+                    onEventResize={ handleChangeEvent }
+                    onEventDrop={ handleChangeEvent }
+                    className="w-full h-full"
+                />
+                : <p className='p-4 text-center'>Selecione uma sala</p>
+            }
 
         </Section>
     </>

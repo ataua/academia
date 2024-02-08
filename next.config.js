@@ -28,7 +28,7 @@ const nextConfig = {
                 hostname: 'agendamento-delta.vercel.app',
             }, {
                 protocol: 'https',
-                hostname: 'casadeelo.vercel.app',
+                hostname: 'agendamento-yoga.vercel.app',
             }
         ],
     },

@@ -6,10 +6,9 @@ import getDay from "date-fns/getDay";
 import ptBR from "date-fns/locale/pt-BR";
 
 const _start = new Date().setHours( 7, 0, 0 )
-const _end = new Date().setHours( 23, 0, 0 )
+const _end = new Date().setHours( 22, 0, 0 )
 export const start = new Date( _start )
 export const end = new Date( _end )
-export const tomorrow = new Date( start.getDate() + 1000 * 60 * 60 * 24 )
 
 export const messages = {
     date: 'Data',
@@ -35,7 +34,7 @@ export const messages = {
 export const localizer = dateFnsLocalizer( {
     format,
     parse,
-    startOfWeek: () => startOfWeek( new Date(), { weekStartsOn: 1 } ),
+    startOfWeek: () => startOfWeek( new Date(), { weekStartsOn: 0 } ),
     getDay,
     locales: {
         'pt-br': ptBR
@@ -43,7 +42,6 @@ export const localizer = dateFnsLocalizer( {
 } );
 
 export const formats: Formats = {
-    weekdayFormat: ( date: Date ) => format( date, 'eee', { locale: ptBR } ),
     dayFormat: ( date: Date ) => format( date, 'dd - eeeeee', { locale: ptBR } ),
 }
 

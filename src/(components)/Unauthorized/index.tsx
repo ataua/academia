@@ -2,7 +2,7 @@ import { IRole } from "@/(types)/models"
 import { H1 } from "@blueprintjs/core"
 import Link from "next/link"
 
-const Unauthorized = ( { role }: { role: string } ) => {
+const Unauthorized = ( { role }: { role?: string } ) => {
 
     return (
         <div>
