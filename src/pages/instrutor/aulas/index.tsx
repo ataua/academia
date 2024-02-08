@@ -205,6 +205,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     }, [ hasTimeConflict, mutate, session?.user?.id, setToast ] );
 
     const handleDeleteEvent = useCallback( ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        if ( new Date( ( evt as IFullEvent ).end ) < new Date() ) {
+            setToast( {
+                message: 'Não é possível alterar / cancelar eventos já encerrados',
+                intent: 'danger',
+                icon: 'error',
+                key: Date.now()
+            } )
+            return
+        }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
             e.stopPropagation();
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
@@ -214,7 +223,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     }
                 } )
         }
-    }, [ session?.user.id, mutate ] );
+    }, [ session?.user.id, setToast, mutate ] );
 
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 

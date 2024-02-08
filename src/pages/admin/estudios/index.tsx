@@ -140,8 +140,8 @@ const AdminStudioComponent = (
                 adminList={ adminList }
             />
 
-            <Section title="Estúdios" collapsible className='rounded-md'>
-                <SectionCard padded={ true } className="w-full rounded-md">
+            <Section title="Estúdios" collapsible className='rounded-md my-4'>
+                <SectionCard padded={ true } className="w-full rounded-md bg-[#def]">
                     <div className='w-full flex flex-col gap-2'>
                         { studios
                             ? studios.map( ( studio: IFullStudio ) => (
@@ -150,8 +150,8 @@ const AdminStudioComponent = (
                                     elevation={ 2 }
                                     className="w-full flex flex-col gap-2"
                                 >
-                                    <H3>{ studio.name }</H3>
-                                    <div className='w-full flex flex-col sm:flex-row sm:justify-between gap-4'>
+                                    <H3 className='text-b1'>{ studio.name }</H3>
+                                    <div className='w-full flex flex-col md:flex-row md:justify-between gap-4'>
                                         <div className="flex flex-col basis-1/3">
                                             <div className="flex whitespace-nowrap flex-row text-gray-500 text-ellipsis gap-2 items-center">
                                                 <FaPhoneAlt />
@@ -193,8 +193,8 @@ const AdminStudioComponent = (
                                         </div>
                                     </div>
                                     <Divider />
-                                    <div className='flex w-full gap-4'>
-                                        <H3>Salas</H3>
+                                    <div className='flex flex-col sm:flex-row w-full gap-4'>
+                                        <H3 className='text-b1'>Salas</H3>
                                         <RoomForm
                                             room={ { id: 0, studioId: studio.id, name: '', capacity: 0 } as IFullRoom }
                                             action="create"
