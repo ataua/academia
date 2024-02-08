@@ -113,7 +113,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 icon: 'error',
                 key: Date.now()
             } )
-            return
+            return false
         }
         if ( new Date( slot.start ) < new Date() ) {
             setToast( {
@@ -122,7 +122,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 icon: 'error',
                 key: Date.now()
             } )
-            return
+            return false;
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
         let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
@@ -168,7 +168,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
 
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
-    const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
+    const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void | false => {
         if ( start >= end ) {
             setToast( {
                 message: 'O horário inicial deve ser menor que o final',
@@ -176,16 +176,16 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 icon: 'error',
                 key: Date.now()
             } )
-            return
+            return false
         }
-        if ( new Date( start ) < new Date() ) {
+        if ( ( evt as IFullEvent ).start < new Date() ) {
             setToast( {
                 message: 'Não é possível criar / alterar eventos em horários passados',
                 intent: 'danger',
                 icon: 'error',
                 key: Date.now()
             } )
-            return
+            return false
         }
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
             api.client.patch( `/events/${ ( evt as IFullEvent ).id }`, { start, end } )
@@ -213,7 +213,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 key: Date.now()
             } )
             setEventPopup( { show: false, event: undefined } )
-            return
+            return false
         }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
             api.client.delete( `/events/${ ( evt as IFullEvent ).id }` )
@@ -234,7 +234,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     }
 
     const handleUpdateEvent = () => {
-        if ( !eventForm.current ) return
+        if ( !eventForm.current ) return false
         const eventData = new FormData( eventForm.current );
         const eventInfo = Object.fromEntries( eventData )
         if ( new Date( eventPopup!.event!.start ) < new Date() ) {
@@ -245,7 +245,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 key: Date.now()
             } )
             setEventPopup( { show: false, event: undefined } )
-            return
+            return false
         }
         api.client.patch(
             `/events/${ eventPopup.event!.id }`,
@@ -515,25 +515,33 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     </div>
 
                     <div className="flex flex-row gap-2 mt-2">
-                        <Button
-                            intent='warning'
-                            text='Deletar evento'
-                            onClick={ ( () => handleDeleteEvent( eventPopup?.event! ) ) }
-                            className='btn'
-                        />
-                        <Button
+                        { eventPopup.event.end >= new Date() ? (
+                            <>
+                                <Button
+                                    intent='warning'
+                                    text='Deletar evento'
+                                    onClick={ ( () => handleDeleteEvent( eventPopup?.event! ) ) }
+                                    className='btn'
+                                />
+                                <Button
+                                    intent='primary'
+                                    text='Alterar'
+                                    onClick={ handleUpdateEvent }
+                                    className='btn'
+                                />
+                            </>
+                        ) : (
+                            <p>Evento encerrado. Não é possível alterar.</p>
+                        ) }
+                        < Button
                             intent='danger'
                             text='Cancelar'
                             onClick={ () => setEventPopup( { show: false, event: undefined } ) }
                             className='btn ml-auto'
                         />
-                        <Button
-                            intent='primary'
-                            text='Alterar'
-                            onClick={ handleUpdateEvent }
-                            className='btn'
-                        />
-                    </div></> ) }
+                    </div>
+                </> )
+                }
             </form>
         </Dialog >
     </>

@@ -23,10 +23,9 @@
     ::-webkit-scrollbar-thumb {
         @apply bg-b1 rounded-2xl border-2 border-orange-400;
     }
-
-    #__next {
-        @apply z-0 font-mooli bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200;
-        @apply fixed top-[124px] bottom-0 right-0 left-0;
+    body {
+        @apply bg-gradient-to-br from-orange-400 via-yellow-50 to-amber-200 z-0;
+        @apply font-mooli overflow-y-auto overflow-x-hidden h-screen bg-fixed;
     }
 
     h1,

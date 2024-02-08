@@ -61,10 +61,10 @@ const StudioForm = ( {
     }
 
     return (
-        <Section title={ title } className='mb-4 rounded-md' collapsible>
+        <Section title={ title } className='rounded-md' collapsible>
 
             <SectionCard padded={ true }
-                className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
+                className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-[#def]'
             >
 
                 <ImageForm
@@ -78,7 +78,7 @@ const StudioForm = ( {
             </SectionCard>
 
             <SectionCard padded={ true }
-                className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2'
+                className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-[#def]'
             >
                 <form onSubmit={ handleSubmit }
                     onChange={ () => { setErrors( undefined ) } }
@@ -154,18 +154,18 @@ const StudioForm = ( {
                             name="adminId"
                             defaultValue={ studioAdmin?.id }
                         />
-                        <h5 className='min-w-[90px]'>Responsável</h5>
+                        <h5 className='min-w-[90px] h-fit my-auto'>Responsável</h5>
+                        { studioAdmin && <span className='font-bold text-b1 text-xl'>{ studioAdmin.name } { studioAdmin.lastName }</span> }
+                        { errors?.adminId?._errors?.map( error => (
+                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
+                        ) ) }
                         <Button
-                            text={ `${ studioAdmin ? 'Aterar ' : 'Adicionar ' } Responsável` }
+                            text={ studioAdmin ? 'Aterar ' : 'Adicionar ' }
                             type="button"
                             onClick={ () => setStudioAdminPopupData( ( data ) => ( { ...data, open: true } ) ) }
                             intent='primary'
                             className='btn'
                         />
-                        { studioAdmin && <span>{ studioAdmin.name } { studioAdmin.lastName }</span> }
-                        { errors?.adminId?._errors?.map( error => (
-                            <p key={ error } className='text-right text-sm text-red-700 p-0'>{ error }</p>
-                        ) ) }
                     </div>
 
                     <label

@@ -5,7 +5,7 @@ import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCi
 import { ImExit } from "react-icons/im"
 import { MdOutlineSelfImprovement } from "react-icons/md"
 
-const Menu = ( { className }: { className: string } ) => {
+const Menu = () => {
     const { data: session } = useSession()
 
     const handleSignOut = () => {
@@ -13,8 +13,10 @@ const Menu = ( { className }: { className: string } ) => {
     }
 
     return (
-        <nav className={ className }>
-            <ul className='flex flex-col py-3 px-2 text-white p-4 gap-4 overflow-y-auto h-fit'>
+        <nav
+            className='w-[280px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
+        >
+            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button

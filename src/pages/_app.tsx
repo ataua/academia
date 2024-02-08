@@ -1,17 +1,14 @@
 import '@/styles/globals.css'
 
-import { SessionProvider, useSession } from "next-auth/react";
+import { SessionProvider } from "next-auth/react";
 import { AppProps } from "next/app";
 
 import ToasterContext from '@/(context)/ToasterContext';
 
 import Head from 'next/head';
-import Header from "@/(components)/Header";
-import Footer from '@/(components)/Footer';
-import Menu from '@/(components)/Menu';
 import Layout from './layout';
-import Loading from '@/(components)/Loading';
 import { Suspense } from 'react';
+import Loading from '@/(components)/Loading';
 
 const MyApp = ( { Component, pageProps: { session, ...pageProps } }: AppProps ) => {
 
