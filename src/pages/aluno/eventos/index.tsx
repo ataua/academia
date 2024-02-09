@@ -12,8 +12,7 @@ import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
-
-// TODO: clicar no evento mostra informações com opções para reserva / cancelamento
+import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
 
@@ -40,7 +39,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                    title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
@@ -122,13 +121,13 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - ${ fullName( selectedInstructor?.name, selectedInstructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
             .filter( evt => {
                 return selectedStudio?.id ? evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) : true
             } )
-        , [ selectedInstructor?.instructorEvents, selectedStudio?.id, selectedStudio?.rooms, userEvents ]
+        , [ selectedInstructor?.instructorEvents, selectedInstructor?.lastName, selectedInstructor?.name, selectedStudio?.id, selectedStudio?.rooms, userEvents ]
     )
 
     const handleSelectInstructor = useCallback( ( id: string ) => {

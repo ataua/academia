@@ -88,6 +88,10 @@ export interface IEvent {
 interface IFullEvent extends IEvent {
     id: number;
     price: number;
+    instructor?: {
+        name: string;
+        lastName: string;
+    }
 }
 
 export interface IAttendee {
