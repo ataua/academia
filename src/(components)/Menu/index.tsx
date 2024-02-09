@@ -16,9 +16,9 @@ const Menu = () => {
 
     return (
         <nav
-            className='w-[280px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
+            className='w-[260px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
         >
-            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
+            <ul className='flex flex-col py-3 text-white px-2 gap-4'>
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button
