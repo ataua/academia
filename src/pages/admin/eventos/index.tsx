@@ -38,7 +38,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }

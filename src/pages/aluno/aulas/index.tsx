@@ -12,6 +12,7 @@ import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
+import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
     const instructors = await api.server( context )
@@ -34,7 +35,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
-                    title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                    title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
                     allDay: false
                 } ) ) )
         , { fallbackData: [] }
@@ -129,10 +130,10 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - ${ fullName( selectedInstructor?.name, selectedInstructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
-        , [ selectedInstructor, userEvents ]
+        , [ selectedInstructor?.instructorEvents, selectedInstructor?.name, selectedInstructor?.lastName, userEvents ]
     )
 
     const dayPropGetter = useCallback( ( day: any ) => ( {
