@@ -5,7 +5,6 @@ export const ImageSchema = z.object( {
         .optional(),
     name: z.string()
         .optional(),
-    // TODO: validate mimetype of the image (webp, jpeg or png)
     data: z.string(),
     createdAt: z.date()
         .optional(),
@@ -15,7 +14,7 @@ export const ImageSchema = z.object( {
     const validMimetypes = [ "image/webp", "image/jpeg", "image/png" ];
     const mimetype = obj.data.split( ";" )[ 0 ];
     return validMimetypes.includes( mimetype );
-}, { message: "Invalid image mimetype" } );;
+}, { message: "Formatos válidos: webp, jpeg e png" } );;
 
 export const UserSchema = z.object( {
     id: z.string()
@@ -42,12 +41,12 @@ export const UserSchema = z.object( {
         .optional(),
     password: z.string()
         .trim()
-        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .min( 1, 'Utilize no mínimo 6 caracteres.' )
         // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
         // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
         // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
         // .regex( /^.*[#\-\(\)@$!%*?&].*$/, "Utilize no mínimo um caractere especial: # ( - @ $ ! % * ? & + / )" )
-        .regex( /^\S*$/, 'Não utilize espaços' )
+        .regex( /^\S*$/, 'Não utilize espaços na senha' )
         .optional(),
     role: z.union( [ z.literal( "user" ), z.literal( "admin" ), z.literal( "instructor1" ), z.literal( "instructor2" ) ] )
         .default( 'user' ),
@@ -77,7 +76,7 @@ export const UpdateUserSchema = z.object( {
         .optional(),
     password: z.string()
         .trim()
-        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .min( 1, 'Utilize no mínimo 6 caracteres.' )
         // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
         // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
         // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
@@ -111,7 +110,7 @@ export const NewUserSchema = z.object( {
         .regex( /^\(\d{2}\)\s[89]\d{4}-\d{4}$/, "Formato: (00) 90000-0000" ),
     password: z.string( { required_error: 'Favor fornecer uma senha.' } )
         .trim()
-        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .min( 1, 'Utilize no mínimo 6 caracteres.' )
         // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
         // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
         // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )
@@ -134,7 +133,7 @@ export const LoginSchema = z.object( {
         .email( 'Formato de e-mail inválido' ),
     password: z.string()
         .trim()
-        .min( 6, 'Utilize no mínimo 6 caracteres.' )
+        .min( 1, 'Utilize no mínimo 6 caracteres.' )
         // .regex( /^.*[A-Z].*$/, "Utilize no mínimo uma letra MAIÚSCULA" )
         // .regex( /^.*[a-z].*$/, "Utilize no mínimo uma letra minúscula" )
         // .regex( /^.*\d.*$/, "Utilize no mínimo um número" )

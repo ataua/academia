@@ -4,9 +4,11 @@ import Link from "next/link"
 import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck } from "react-icons/fa6"
 import { ImExit } from "react-icons/im"
 import { MdOutlineSelfImprovement } from "react-icons/md"
+import { useRouter } from 'next/router';
 
 const Menu = () => {
     const { data: session } = useSession()
+    const { pathname } = useRouter()
 
     const handleSignOut = () => {
         signOut( { redirect: true, callbackUrl: "/" } )
@@ -14,9 +16,9 @@ const Menu = () => {
 
     return (
         <nav
-            className='w-[280px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
+            className='w-[260px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
         >
-            <ul className='flex flex-col py-3 px-6 text-white p-4 gap-4'>
+            <ul className='flex flex-col py-3 text-white px-2 gap-4'>
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button
@@ -24,7 +26,7 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <FaCircleUser /> }
-                            className='btn w-full'
+                            className={ `btn w-full ${ pathname === '/cadastro' && 'currentpath' }` }
                             text='Cadastro'
                         />
                     </Link>
@@ -42,7 +44,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCircleUser /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/cadastros' && 'currentpath' }` }
                                     text='Usuários'
                                 />
                             </Link>
@@ -55,7 +57,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaHouseCircleCheck /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/estudios' && 'currentpath' }` }
                                     text='Estúdios'
                                 />
                             </Link>
@@ -68,7 +70,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarCheck /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/eventos' && 'currentpath' }` }
                                     text='Eventos'
                                 />
                             </Link>
@@ -88,7 +90,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarDay /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/instrutor/agenda' && 'currentpath' }` }
                                     text='Agenda'
                                 />
                             </Link>
@@ -100,8 +102,8 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                                    className='btn w-full'
-                                    text='Aulas'
+                                    className={ `btn w-full ${ pathname === '/instrutor/aulas' && 'currentpath' }` }
+                                    text='Cadastrar Aulas'
                                 />
 
                             </Link>
@@ -113,8 +115,8 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarPlus /> }
-                                    className='btn w-full'
-                                    text='Eventos'
+                                    className={ `btn w-full ${ pathname === '/instrutor/eventos' && 'currentpath' }` }
+                                    text='Cadastrar Eventos'
                                 />
                             </Link>
                         </li>
@@ -131,11 +133,12 @@ const Menu = () => {
                                 intent='primary'
                                 fill large
                                 icon={ <FaCalendarDay /> }
-                                className='btn w-full'
+                                className={`btn w-full ${pathname === '/aluno/agenda' && 'currentpath'}`}
                                 text='Agenda'
                             />
                         </Link>
                     </li> */}
+
                 <li className='w-100 text-center'>
                     <Link href='/aluno/aulas'>
                         <Button
@@ -143,8 +146,8 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                            className='btn w-full'
-                            text='Aulas'
+                            className={ `btn w-full ${ pathname === '/aluno/aulas' && 'currentpath' }` }
+                            text='Agendar Aulas'
                         />
                     </Link>
                 </li>
@@ -155,8 +158,8 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <FaCalendarPlus /> }
-                            className='btn w-full'
-                            text='Eventos'
+                            className={ `btn w-full ${ pathname === '/aluno/eventos' && 'currentpath' }` }
+                            text='Agendar Eventos'
                         />
                     </Link>
                 </li>
@@ -168,7 +171,7 @@ const Menu = () => {
                     type='button'
                     fill large
                     intent='primary'
-                    className='btn w-full text-center'
+                    className={ `btn w-full ${ pathname === '/recursos' && 'currentpath' }` }
                     text='Recursos'
                 />
             </Link>

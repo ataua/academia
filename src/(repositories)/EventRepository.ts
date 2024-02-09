@@ -24,7 +24,15 @@ export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
 }
 export const getEvents = async () => {
     try {
-        const events = await EventModel.findAll()
+        const events = await EventModel.findAll( {
+            include: [
+                {
+                    model: UserModel,
+                    as: 'instructor',
+                    attributes: [ 'name', 'lastName' ]
+                }
+            ]
+        } )
         return events
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
