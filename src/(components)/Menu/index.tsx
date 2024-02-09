@@ -4,9 +4,11 @@ import Link from "next/link"
 import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck } from "react-icons/fa6"
 import { ImExit } from "react-icons/im"
 import { MdOutlineSelfImprovement } from "react-icons/md"
+import { useRouter } from 'next/router';
 
 const Menu = () => {
     const { data: session } = useSession()
+    const { pathname } = useRouter()
 
     const handleSignOut = () => {
         signOut( { redirect: true, callbackUrl: "/" } )
@@ -24,7 +26,7 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <FaCircleUser /> }
-                            className='btn w-full'
+                            className={ `btn w-full ${ pathname === '/cadastro' && 'currentpath' }` }
                             text='Cadastro'
                         />
                     </Link>
@@ -42,7 +44,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCircleUser /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/cadastros' && 'currentpath' }` }
                                     text='Usuários'
                                 />
                             </Link>
@@ -55,7 +57,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaHouseCircleCheck /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/estudios' && 'currentpath' }` }
                                     text='Estúdios'
                                 />
                             </Link>
@@ -68,7 +70,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarCheck /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/admin/eventos' && 'currentpath' }` }
                                     text='Eventos'
                                 />
                             </Link>
@@ -88,7 +90,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarDay /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/instrutor/agenda' && 'currentpath' }` }
                                     text='Agenda'
                                 />
                             </Link>
@@ -100,7 +102,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/instrutor/aulas' && 'currentpath' }` }
                                     text='Aulas'
                                 />
 
@@ -113,7 +115,7 @@ const Menu = () => {
                                     intent='primary'
                                     fill large
                                     icon={ <FaCalendarPlus /> }
-                                    className='btn w-full'
+                                    className={ `btn w-full ${ pathname === '/instrutor/eventos' && 'currentpath' }` }
                                     text='Eventos'
                                 />
                             </Link>
@@ -131,7 +133,7 @@ const Menu = () => {
                                 intent='primary'
                                 fill large
                                 icon={ <FaCalendarDay /> }
-                                className='btn w-full'
+                                className={`btn w-full ${pathname === '/aluno/agenda' && 'currentpath'}`}
                                 text='Agenda'
                             />
                         </Link>
@@ -143,7 +145,7 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                            className='btn w-full'
+                            className={ `btn w-full ${ pathname === '/aluno/aulas' && 'currentpath' }` }
                             text='Aulas'
                         />
                     </Link>
@@ -155,7 +157,7 @@ const Menu = () => {
                             intent='primary'
                             fill large
                             icon={ <FaCalendarPlus /> }
-                            className='btn w-full'
+                            className={ `btn w-full ${ pathname === '/aluno/eventos' && 'currentpath' }` }
                             text='Eventos'
                         />
                     </Link>
@@ -168,7 +170,7 @@ const Menu = () => {
                     type='button'
                     fill large
                     intent='primary'
-                    className='btn w-full text-center'
+                    className={ `btn w-full ${ pathname === '/recursos' && 'currentpath' }` }
                     text='Recursos'
                 />
             </Link>

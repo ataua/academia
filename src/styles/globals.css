@@ -100,6 +100,17 @@
         @apply !flex flex-row gap-2 !items-center m-0;
     }
 
+    .btn.currentpath::before {
+        position: absolute;
+        height: 0;
+        width: 0;
+        z-index: 100;
+        content: "";
+        left: 20px;
+        border: 17px solid transparent;
+        border-left-color: red;
+    }
+
     /* .rbc-agenda-view {
         @apply !overflow-auto;
     }
