@@ -5,7 +5,6 @@ export const ImageSchema = z.object( {
         .optional(),
     name: z.string()
         .optional(),
-    // TODO: validate mimetype of the image (webp, jpeg or png)
     data: z.string(),
     createdAt: z.date()
         .optional(),
@@ -15,7 +14,7 @@ export const ImageSchema = z.object( {
     const validMimetypes = [ "image/webp", "image/jpeg", "image/png" ];
     const mimetype = obj.data.split( ";" )[ 0 ];
     return validMimetypes.includes( mimetype );
-}, { message: "Invalid image mimetype" } );;
+}, { message: "Formatos válidos: webp, jpeg e png" } );;
 
 export const UserSchema = z.object( {
     id: z.string()
