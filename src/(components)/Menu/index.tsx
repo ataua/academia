@@ -103,7 +103,7 @@ const Menu = () => {
                                     fill large
                                     icon={ <MdOutlineSelfImprovement size={ 24 } /> }
                                     className={ `btn w-full ${ pathname === '/instrutor/aulas' && 'currentpath' }` }
-                                    text='Aulas'
+                                    text='Cadastrar Aulas'
                                 />
 
                             </Link>
@@ -116,7 +116,7 @@ const Menu = () => {
                                     fill large
                                     icon={ <FaCalendarPlus /> }
                                     className={ `btn w-full ${ pathname === '/instrutor/eventos' && 'currentpath' }` }
-                                    text='Eventos'
+                                    text='Cadastrar Eventos'
                                 />
                             </Link>
                         </li>
@@ -138,6 +138,7 @@ const Menu = () => {
                             />
                         </Link>
                     </li> */}
+
                 <li className='w-100 text-center'>
                     <Link href='/aluno/aulas'>
                         <Button
@@ -146,7 +147,7 @@ const Menu = () => {
                             fill large
                             icon={ <MdOutlineSelfImprovement size={ 24 } /> }
                             className={ `btn w-full ${ pathname === '/aluno/aulas' && 'currentpath' }` }
-                            text='Aulas'
+                            text='Agendar Aulas'
                         />
                     </Link>
                 </li>
@@ -158,7 +159,7 @@ const Menu = () => {
                             fill large
                             icon={ <FaCalendarPlus /> }
                             className={ `btn w-full ${ pathname === '/aluno/eventos' && 'currentpath' }` }
-                            text='Eventos'
+                            text='Agendar Eventos'
                         />
                     </Link>
                 </li>
