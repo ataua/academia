@@ -6,7 +6,6 @@ const GetUserByEmailRoute = async ( req: NextApiRequest, res: NextApiResponse ) 
     try {
         switch ( req.method ) {
             case 'POST':
-                // TODO: authorization
                 const { email, password } = req.body;
                 let user
                 if ( password ) {

@@ -68,7 +68,6 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
 }
 
 export const getUserImage = async ( id: string ) => {
-    // TODO: return only the image
     try {
         const user = await UserModel.findByPk(
             id, { include: [ { model: ImageModel, as: 'userImage' } ], }
