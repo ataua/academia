@@ -136,7 +136,7 @@ const Menu = () => {
                             <H3 className='!text-b1'>Aluno</H3>
                         </li>
 
-                        <li className='w-100 text-center'>
+                        {/* <li className='w-100 text-center'>
                             <Link href='/aluno/agenda'>
                                 <Button
                                     type='button'
@@ -147,7 +147,7 @@ const Menu = () => {
                                     text='Agenda'
                                 />
                             </Link>
-                        </li>
+                        </li> */}
 
                         <li className='w-100 text-center'>
                             <Link href='/aluno/aulas'>
