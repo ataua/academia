@@ -19,6 +19,7 @@ const Menu = () => {
             className='w-[260px] py-4 !bg-a1 overflow-y-auto !z-20 fixed top-[124px] left-0 bottom-0'
         >
             <ul className='flex flex-col py-3 text-white px-2 gap-4'>
+
                 <li className='w-100 text-center'>
                     <Link href='/cadastro'>
                         <Button
@@ -31,6 +32,7 @@ const Menu = () => {
                         />
                     </Link>
                 </li>
+
                 { session?.user?.role === 'admin' && (
                     <>
                         <li className='w-100 text-center'>
@@ -78,11 +80,12 @@ const Menu = () => {
                     </>
                 ) }
 
-                { ( session?.user?.role === 'admin' || session?.user?.role.startsWith( 'instructor' ) ) && (
+                { session?.user?.role.startsWith( 'instructor' ) && (
                     <>
                         <li className='w-100 text-center'>
                             <H3 className='!text-b1'>Instrutor</H3>
                         </li>
+
                         <li>
                             <Link href='/instrutor/agenda'>
                                 <Button
@@ -95,6 +98,7 @@ const Menu = () => {
                                 />
                             </Link>
                         </li>
+
                         <li>
                             <Link href='/instrutor/aulas'>
                                 <Button
@@ -108,6 +112,7 @@ const Menu = () => {
 
                             </Link>
                         </li>
+
                         <li>
                             <Link href='/instrutor/eventos'>
                                 <Button
@@ -120,62 +125,73 @@ const Menu = () => {
                                 />
                             </Link>
                         </li>
+
                     </>
                 ) }
 
-                <li className='w-100 text-center'>
-                    <H3 className='!text-b1'>Aluno</H3>
-                </li>
-                {/* <li className='w-100 text-center'>
-                        <Link href='/aluno/agenda'>
-                            <Button
-                                type='button'
-                                intent='primary'
-                                fill large
-                                icon={ <FaCalendarDay /> }
-                                className={`btn w-full ${pathname === '/aluno/agenda' && 'currentpath'}`}
-                                text='Agenda'
-                            />
-                        </Link>
-                    </li> */}
 
-                <li className='w-100 text-center'>
-                    <Link href='/aluno/aulas'>
-                        <Button
-                            type='button'
-                            intent='primary'
-                            fill large
-                            icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                            className={ `btn w-full ${ pathname === '/aluno/aulas' && 'currentpath' }` }
-                            text='Agendar Aulas'
-                        />
-                    </Link>
-                </li>
-                <li className='w-100 text-center'>
-                    <Link href='/aluno/eventos'>
-                        <Button
-                            type='button'
-                            intent='primary'
-                            fill large
-                            icon={ <FaCalendarPlus /> }
-                            className={ `btn w-full ${ pathname === '/aluno/eventos' && 'currentpath' }` }
-                            text='Agendar Eventos'
-                        />
-                    </Link>
-                </li>
-                <hr className='w-full' />
+                { session?.user?.role === 'user' && (
+                    <>
+                        <li className='w-100 text-center'>
+                            <H3 className='!text-b1'>Aluno</H3>
+                        </li>
+
+                        <li className='w-100 text-center'>
+                            <Link href='/aluno/agenda'>
+                                <Button
+                                    type='button'
+                                    intent='primary'
+                                    fill large
+                                    icon={ <FaCalendarDay /> }
+                                    className={ `btn w-full ${ pathname === '/aluno/agenda' && 'currentpath' }` }
+                                    text='Agenda'
+                                />
+                            </Link>
+                        </li>
+
+                        <li className='w-100 text-center'>
+                            <Link href='/aluno/aulas'>
+                                <Button
+                                    type='button'
+                                    intent='primary'
+                                    fill large
+                                    icon={ <MdOutlineSelfImprovement size={ 24 } /> }
+                                    className={ `btn w-full ${ pathname === '/aluno/aulas' && 'currentpath' }` }
+                                    text='Agendar Aulas'
+                                />
+                            </Link>
+                        </li>
+
+                        <li className='w-100 text-center'>
+                            <Link href='/aluno/eventos'>
+                                <Button
+                                    type='button'
+                                    intent='primary'
+                                    fill large
+                                    icon={ <FaCalendarPlus /> }
+                                    className={ `btn w-full ${ pathname === '/aluno/eventos' && 'currentpath' }` }
+                                    text='Agendar Eventos'
+                                />
+                            </Link>
+                        </li>
+                    </>
+                ) }
+
+                <hr className='w-full my-4' />
+
                 {/* <li className='w-100 text-center'>
-            <Link href='/recursos' >
-                <Button
-                    icon={ <GrResources /> }
-                    type='button'
-                    fill large
-                    intent='primary'
-                    className={ `btn w-full ${ pathname === '/recursos' && 'currentpath' }` }
-                    text='Recursos'
-                />
-            </Link>
-        </li> */}
+                    <Link href='/recursos' >
+                        <Button
+                            icon={ <GrResources /> }
+                            type='button'
+                            fill large
+                            intent='primary'
+                            className={ `btn w-full ${ pathname === '/recursos' && 'currentpath' }` }
+                            text='Recursos'
+                        />
+                    </Link>
+                </li> */}
+
                 <li>
                     <Button
                         onClick={ handleSignOut }
