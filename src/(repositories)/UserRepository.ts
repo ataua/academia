@@ -122,7 +122,7 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
     try {
         const instructors = await UserModel.findAll( {
             where: {
-                role: [ 'instructor1', 'instructor2', 'admin' ]
+                role: [ 'instructor1', 'instructor2' ]
             },
             include: [ {
                 model: EventModel,

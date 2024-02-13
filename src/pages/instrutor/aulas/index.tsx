@@ -20,6 +20,7 @@ import ReactInputMask from 'react-input-mask';
 import withDragAndDrop, { EventInteractionArgs } from 'react-big-calendar/lib/addons/dragAndDrop'
 import { Calendar } from 'react-big-calendar';
 import { FaClipboardList, FaHouseChimneyWindow } from 'react-icons/fa6';
+import fullName from '@/(lib)/fullname';
 const DnDCalendar = withDragAndDrop( Calendar )
 
 export const getServerSideProps = ( async ( context ) => {
@@ -45,7 +46,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) ) )
         , { fallbackData: [] }
@@ -237,7 +238,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     } ), [] )
 
     return <>
-        <H1>Aulas</H1>
+        <H1>Cadastrar Aulas</H1>
 
         <Section
             title='Dados da aula'
