@@ -15,7 +15,7 @@ const WAuth = (
     const { setToast } = useToaster()
     const [ toasted, setToasted ] = useState( false )
     const isAuthorized = useMemo( () => {
-        const isAdmin = session?.user?.role === 'admin'
+        const isAdmin = session?.user?.isAdmin
         const isInstructor = session?.user?.role.startsWith( 'instructor' ) || isAdmin
         const isLoggedIn = isInstructor || session?.user?.role === 'user'
 

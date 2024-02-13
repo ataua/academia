@@ -68,7 +68,6 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
 }
 
 export const getUserImage = async ( id: string ) => {
-    // TODO: return only the image
     try {
         const user = await UserModel.findByPk(
             id, { include: [ { model: ImageModel, as: 'userImage' } ], }
@@ -101,7 +100,6 @@ export const getUserByEmail = async ( email: string ) => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            plain: true,
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {
@@ -123,7 +121,7 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
     try {
         const instructors = await UserModel.findAll( {
             where: {
-                role: [ 'instructor1', 'instructor2', 'admin' ]
+                role: [ 'instructor1', 'instructor2' ]
             },
             include: [ {
                 model: EventModel,

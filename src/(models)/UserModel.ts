@@ -1,6 +1,7 @@
 import { IUser } from '@/(types)/models';
 import db from '@/(models)/db'
 import { DataTypes, Model } from "sequelize";
+import { BOOLEAN } from 'sequelize';
 
 const { UUID, UUIDV4, INTEGER, STRING, TEXT, ENUM } = DataTypes
 
@@ -39,8 +40,16 @@ export const UserModel = db.define<Model<IUser>>( 'users',
         },
         role: {
             type: ENUM,
-            values: [ 'user', 'instructor1', 'instructor2', 'admin' ],
+            values: [ 'user', 'instructor1', 'instructor2' ],
             defaultValue: 'user',
+        },
+        isAdmin: {
+            type: BOOLEAN,
+            defaultValue: false,
+        },
+        isActive: {
+            type: BOOLEAN,
+            defaultValue: true,
         },
         description: {
             type: TEXT,
