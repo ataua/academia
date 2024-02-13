@@ -33,7 +33,7 @@ const Menu = () => {
                     </Link>
                 </li>
 
-                { session?.user?.role === 'admin' && (
+                { session?.user?.isAdmin && (
                     <>
                         <li className='w-100 text-center'>
                             <H3 className='!text-b1'>Admin</H3>

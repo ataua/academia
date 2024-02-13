@@ -8,7 +8,7 @@ export interface IFullImage extends IImage {
     id: number;
 }
 
-type IRole = 'user' | 'admin' | 'instructor1' | 'instructor2' | 'gest';
+type IRole = 'user' | 'instructor1' | 'instructor2';
 
 export interface IUser {
     id?: string;
@@ -19,6 +19,8 @@ export interface IUser {
     whatsapp?: string;
     password?: string;
     role?: IRole;
+    isAdmin?: boolean;
+    isActive?: boolean;
     description?: string;
     instructorEvents?: IFullEvent[];
     createdAt?: Date;
@@ -28,6 +30,8 @@ export interface IUser {
 export interface IFullUser extends IUser {
     id: string;
     role: IRole;
+    isAdmin: boolean;
+    isActive: boolean;
 }
 
 export interface IStudio {

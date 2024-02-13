@@ -11,8 +11,8 @@ const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiReq
         if ( isGest ) throw new Err( 401, "Não autenticado" )
 
         const isUser = role === 'user' && !!token?.role
-        const isAdmin = role === 'admin' && token?.role === "admin";
-        const isInstructor = role === 'instructor' && ( token?.role === "instructor1" || token?.role === "instructor2" || token?.role === "admin" )
+        const isAdmin = role === 'admin' && token?.isAdmin;
+        const isInstructor = role === 'instructor' && ( token?.role === "instructor1" || token?.role === "instructor2" || token?.isAdmin )
 
         let isAuthorized = isAdmin || isInstructor || isUser
         if ( !isAuthorized ) throw new Err( 403, "Não autorizado" )

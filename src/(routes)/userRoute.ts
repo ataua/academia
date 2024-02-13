@@ -25,7 +25,7 @@ export const createUserRoute = async ( req: NextApiRequest, res: NextApiResponse
     try {
         const userData = req.body
         const token = await getToken( { req, secret: process.env.NEXTAUTH_SECRET } )
-        if ( token?.role !== 'admin' ) {
+        if ( !token?.isAdmin ) {
             userData.role = 'user'
         }
         const user = await createUserService( userData )

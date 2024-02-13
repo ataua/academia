@@ -100,7 +100,6 @@ export const getUserByEmail = async ( email: string ) => {
     try {
         const user = await UserModel.findOne( {
             where: { email },
-            plain: true,
         } );
         return user as unknown as IUser;
     } catch ( error: any ) {

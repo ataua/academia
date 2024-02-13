@@ -143,7 +143,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             repeat: 0,
             instructorId: session!.user.id,
             availableSpots: parseInt( availableSpots ),
-            isAuthorized: !![ 'admin', 'instructor2' ].includes( session?.user?.role as string ),
+            isAuthorized: session?.user?.role === 'instructor2' || session?.user?.isAdmin || false,
             start: startTime,
             end: endTime,
         };
