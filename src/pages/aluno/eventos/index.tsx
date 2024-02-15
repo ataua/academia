@@ -9,11 +9,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
-import useSWR, { SWRResponse } from 'swr';
+import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
-import { AxiosResponse } from 'axios';
 
 export const getServerSideProps = ( async ( context ) => {
     const [ instructors, studios ] = await Promise.all( [

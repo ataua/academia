@@ -14,7 +14,7 @@ const Layout = ( { children }: { children: React.ReactNode } ) => {
 
             { session?.user?.id && <Menu /> }
 
-            <div className={ `sticky top-[124px] ${ session?.user?.id ? 'left-[260px] ml-[260px]' : 'left-0 ml-0' } right-0 h-fit ` }>
+            <div className={ `sticky top-[124px] ${ session?.user?.id ? 'md:left-[260px] md:ml-[260px]' : 'left-0 ml-0' } right-0 h-fit ` }>
 
                 <main
                     className={ `flex flex-col items-center h-fit max-w-[960px] m-auto py-8 mt-[124px] ` }
