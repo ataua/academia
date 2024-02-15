@@ -21,16 +21,6 @@ export const getServerSideProps = ( async ( context ) => {
 const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } ) => {
     const { data: session } = useSession()
     const [ popupData, setPopupData ] = useState<{ show: boolean, event: IFullEvent }>( { show: false, event: {} as IFullEvent } )
-    // const { data: instructorEvents = [], mutate: mutateInstructorEvents } = useSWR<IFullEvent[]>( 'instructorEvents', () => {
-    //     const evts = api.client.get<IFullEvent[]>( `/instructors/${ session?.user?.id }/events` )
-    //         .then( ( { data } ) => data.map( evt => ( {
-    //             ...evt,
-    //             start: new Date( evt.start ),
-    //             end: new Date( evt.end ),
-    //             title: `${ evt.name } (${ evt.availableSpots } vagas)`
-    //         } ) ) )
-    //     return evts
-    // } )
 
     const { data: presenceList, isLoading, mutate: mutatePresenceList, } = useSWR<{ isPresent: boolean, userId: string, eventId: number }[]>( popupData?.event?.id ? `presenceList` : null, () => {
         const presLst = api.client.get( `/events/${ popupData?.event?.id }/presence` )
@@ -75,6 +65,18 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
         } )
     } ), [] )
 
+    const eventPropGetter = useCallback( ( { type, isAuthorized }: { type: string, isAuthorized: boolean } ) => (
+        // Define estilos dos eventos
+        {
+            ...( type === 'class' && {
+                className: '!bg-violet-400'
+            } ),
+            ...( type === 'meeting' && !isAuthorized && {
+                className: '!bg-yellow-600 !text-a1'
+            } ),
+        }
+    ), [] )
+
     return (
         <>
             <H1>Agenda - Instrutor</H1>
@@ -82,6 +84,7 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
                 selectable={ false }
                 onSelectEvent={ handleSelectEvent }
                 dayPropGetter={ dayPropGetter }
+                eventPropGetter={ eventPropGetter }
                 resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                 resourceIdAccessor={ event => ( event as IFullEvent ).id }
                 events={ instructorEvents }

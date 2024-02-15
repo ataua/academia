@@ -8,7 +8,6 @@ import { IFullUser } from '@/(types)/models'
 import {
     Button,
     Card,
-    Checkbox,
     Dialog,
     Elevation,
     Label,
@@ -18,13 +17,15 @@ import {
     Radio,
     H3,
     Divider,
-    H1
+    H1,
+    SwitchCard
 } from '@blueprintjs/core'
 import { ChangeEvent, FormEvent, useCallback, useMemo, useRef, useState } from 'react'
 import { ZodFormattedError } from 'zod';
-import type { GetServerSideProps } from 'next'
 import api from '@/(lib)/axios';
 import InputPassword from '@/(components)/InputPassword';
+import useSWR from 'swr';
+import Loading from '@/(components)/Loading';
 
 interface IError {
     name: string[];
@@ -35,60 +36,44 @@ interface IError {
     password_confirmation: string[];
 }
 
-export const getServerSideProps = ( async ( context ) => {
-    const { data: users } = await api.server( context ).get( `/users` )
-    return { props: { users } }
-} ) satisfies GetServerSideProps<{ users: IFullUser[] }>
-
-const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
+const AdminProfileComponent = () => {
     const { setToast } = useToaster()
-    const [ usersList, setUsersList ] = useState( users );
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ userRole, setUserRole ] = useState( 'user' )
-    const [ filteredUsers, setFilteredUsers ] = useState( usersList );
     const [ inputValue, setInputValue ] = useState( '' )
+    const [ isAdmin, setIsAdmin ] = useState( false )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
-    const whatsappRef = useRef<HTMLInputElement>( null )
-    const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '' } )
-    useMemo( () => {
-        const filtered = usersList.filter( user => {
-            if ( inputValue === '' ) {
-                return user;
-            }
-            return (
-                user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
-                user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() )
-            )
-        } )
-            .filter( user => {
-                if ( filterOptions.isAdmin ) {
-                    return user.role === 'admin'
-                }
-                return user
-            } )
-            .filter( user => {
-                if ( filterOptions.isInstructor ) {
-                    return user.role.startsWith( 'instructor' )
-                }
-                return user
-            } )
-        setFilteredUsers( filtered );
-    }, [ filterOptions, inputValue, usersList ] );
+    // const whatsappRef = useRef<HTMLInputElement>( null )
+    const [ whats, setWhats ] = useState( '' )
+    const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '', isAdmin: false } )
+    const { data: users, mutate, isLoading } = useSWR( '/users', async () => {
+        const { data } = await api.client.get( '/users' )
+        return data as IFullUser[]
+    } )
 
-    const changeRole = useCallback( ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
+    const filteredUsers = useMemo( () => users?.filter( user => {
+        if ( inputValue === '' ) {
+            return user;
+        }
+        return (
+            user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
+            user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() )
+        )
+    } )
+        .filter( user => filterOptions.isAdmin ? user.isAdmin : user )
+        .filter( user => filterOptions.isInstructor ? user.role.startsWith( 'instructor' ) : user )
+        , [ filterOptions, inputValue, users ] );
+
+    const changeRole = useCallback( ( id: string, role: 'user' | 'instructor1' | 'instructor2' ) => {
         api.client.post(
             `/roles/${ id }`,
             { role },
         )
             .then( ( status ) => {
                 if ( status.status === 200 ) {
-                    setUsersList(
-                        usersList.map( ( user ) => (
-                            user.id === id ? { ...user, role } : user
-                        ) )
-                    )
+                    mutate()
                     setToast( {
-                        message: 'Cargo alterado com sucesso',
+                        message: 'Perfil alterado com sucesso',
                         intent: 'success',
                         icon: 'tick',
                         key: Date.now()
@@ -112,35 +97,68 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 } )
                 console.log( error )
             } )
-    }, [ setToast, setUsersList, usersList, popupData, setPopupData ] )
+    }, [ mutate, setToast, popupData ] )
 
     const handleChangeRole = ( event: FormEvent<HTMLInputElement> ) => {
         const { value } = ( event as ChangeEvent<HTMLInputElement> ).target
         setUserRole( value );
     };
 
+    const changeIsAdmin = useCallback( async ( id: string ) => {
+        await api.client.patch( `/users/${ id }`, { isAdmin: !popupData?.isAdmin } )
+            .then( ( status ) => {
+                if ( status.status === 200 ) {
+                    mutate()
+                    setToast( {
+                        message: 'Perfil alterado com sucesso',
+                        intent: 'success',
+                        icon: 'tick',
+                        key: Date.now()
+                    } )
+                    setPopupData( { ...popupData, isAdmin: !popupData.isAdmin } )
+                } else {
+                    setToast( {
+                        message: 'Erro ao alterar perfil',
+                        intent: 'danger',
+                        icon: 'error',
+                        key: Date.now()
+                    } )
+                }
+            } )
+            .catch( error => {
+                setToast( {
+                    message: 'Erro ao alterar perfil',
+                    intent: 'danger',
+                    icon: 'error',
+                    key: Date.now()
+                } )
+                console.log( error )
+            } )
+    }, [ mutate, popupData, setToast ] )
+
     const handleCreateUser = useCallback( ( e: FormEvent<HTMLFormElement> ) => {
         e.preventDefault()
         const formData = new FormData( e.target as HTMLFormElement )
+        formData.append( 'isAdmin', String( isAdmin ) )
         const userData = Object.fromEntries( formData )
         const validation = NewUserSchema.safeParse( userData )
         if ( validation.success ) {
             setErrors( undefined )
+            console.log( whats )
             api.client.post( `/users`, userData )
-                .then( ( { data, status } ) => {
+                .then( ( { status } ) => {
                     if ( status === 201 || status === 200 ) {
                         ( e.target as HTMLFormElement ).reset()
-                        if ( whatsappRef!.current ) {
-                            whatsappRef.current.value = ''
-                        }
-                        setUsersList( [ ...usersList, data ] )
+                        setWhats( '' )
+                        setUserRole( 'user' )
+                        setIsAdmin( false )
+                        mutate()
                         setToast( {
                             message: 'Usuário criado com sucesso',
                             intent: 'success',
                             icon: 'tick',
                             key: Date.now()
                         } )
-                        setUserRole( 'user' )
                     }
                 } )
                 .catch( ( { response } ) => {
@@ -164,14 +182,14 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                 key: Date.now()
             } )
         }
-    }, [ setToast, setUsersList, usersList ] )
+    }, [ isAdmin, mutate, setToast, whats ] )
 
     const handleDeleteProfile = ( id: string ) => {
         api.client.delete( `/users/${ id }` )
             .then( ( { status } ) => {
                 if ( status === 204 || status === 200 ) {
-                    setUsersList( usersList.filter( ( user ) => user.id !== id ) )
-                    setPopupData( { open: false, id: '', role: '' } )
+                    mutate()
+                    setPopupData( { open: false, id: '', role: '', isAdmin: false } )
                 } else {
                     setToast( {
                         message: 'Erro ao deletar o usuário',
@@ -209,7 +227,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     <label
                         className='w-full flex flex-row gap-6'
                     >
-                        <h5 className='min-w-[90px]'>Nome</h5>
+                        <h5 className='w-[96px]'>Nome</h5>
                         <input id="name" name='name'
                             placeholder="Nome"
                             className='w-full'
@@ -221,7 +239,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><h5 className='min-w-[90px]'>Sobrenome</h5>
+                    ><h5 className='w-[96px]'>Sobrenome</h5>
                         <input id="lastname" name='lastName'
                             placeholder="Sobrenome"
                             className='w-full'
@@ -233,7 +251,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><h5 className='min-w-[90px]'>Email</h5>
+                    ><h5 className='w-[96px]'>Email</h5>
                         <input id="email" name='email'
                             placeholder="exemplo@email.com"
                             className='w-full'
@@ -245,14 +263,15 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><h5 className='min-w-[90px]'>WhatsApp</h5>
+                    ><h5 className='w-[96px]'>WhatsApp</h5>
                         <InputMask
                             type='tel'
                             mask="(99) 99999-9999"
                             id="whatsapp"
                             name='whatsapp'
                             placeholder="(41) 9xxxx-xxxx"
-                            inputRef={ whatsappRef }
+                            value={ whats }
+                            onChange={ e => setWhats( e.target.value ) }
                         />
                     </label>
                     { errors?.whatsapp?._errors?.map( error => (
@@ -261,7 +280,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><h5 className='min-w-[90px]'>Password</h5>
+                    ><h5 className='w-[96px]'>Password</h5>
                         <InputPassword
                             name='password'
                             placeholder="Aa12!@"
@@ -273,7 +292,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
                     <label
                         className='w-full flex flex-row gap-6'
-                    ><h5 className='min-w-[90px]'>Confirmar senha</h5>
+                    ><h5 className='w-[96px]'>Confirmar senha</h5>
                         <InputPassword
                             name='password_confirmation'
                             placeholder="Aa12!@"
@@ -285,7 +304,7 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                     ) ) }
 
                     <div className="flex flex-row border rounded-md border-gray-300 p-2 gap-6 items-center">
-                        <h5 className='min-w-[90px]'>Perfil</h5>
+                        <h5 className='w-[96px]'>Perfil</h5>
                         <RadioGroup
                             name='role'
                             inline
@@ -295,8 +314,16 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                             <Radio label="Aluno" value="user" />
                             <Radio label="Instrutor 1" value="instructor1" />
                             <Radio label="Instrutor 2" value="instructor2" />
-                            <Radio label="Admin" value="admin" />
                         </RadioGroup>
+                        <SwitchCard
+                            checked={ isAdmin }
+                            alignIndicator='right'
+                            compact={ true }
+                            label='Admin: '
+                            elevation={ 1 }
+                            onChange={ () => setIsAdmin( !isAdmin ) }
+                            className='px-2 w-fit ml-auto'
+                        />
                     </div>
 
                     <div className='flex gap-6'>
@@ -314,68 +341,87 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
 
             <Section title="Filtros" className='mb-4'>
                 <div className='flex flex-row gap-2 p-2 rounded-md w-full items-center'>
-                    <Label htmlFor='name' className='min-w-[280px] w-full'>
-                        <h5 className='min-w-[90px]'>Nome</h5>
+                    <Label htmlFor='name' className='min-w-[280px] w-full !m-auto'>
+                        <h5 className='w-[96px]'>Nome</h5>
                         <input name='name' type="text" placeholder="Nome ou Sobrenome" value={ inputValue } onChange={ e => setInputValue( e.target.value ) }
-                            className='rouded rounded-md'
+                            className='rouded rounded-md !m-0'
                         />
                     </Label>
-                    <Checkbox
+                    <SwitchCard
                         checked={ filterOptions.isAdmin }
-                        onChange={ () => setFilterOptions( { ...filterOptions, isAdmin: !filterOptions.isAdmin } ) }
-                        label="Admin"
-                        alignIndicator='center'
-                        className='px-2'
+                        alignIndicator='right'
+                        compact={ true }
+                        onChange={ () => setFilterOptions( ( prev ) => ( { ...prev, isAdmin: !prev.isAdmin } ) ) }
+                        label='Admin: '
+                        className='px-2 w-fit'
+                        elevation={ 1 }
                     />
-                    <Checkbox
+                    <SwitchCard
                         checked={ filterOptions.isInstructor }
-                        onChange={ () => setFilterOptions( { ...filterOptions, isInstructor: !filterOptions.isInstructor } ) }
-                        label="Instrutor"
-                        alignIndicator='center'
-                        className='px-2'
+                        alignIndicator='right'
+                        compact={ true }
+                        onChange={ () => setFilterOptions( ( prev ) => ( { ...prev, isInstructor: !prev.isInstructor } ) ) }
+                        label='Instrutor: '
+                        className='px-2 w-fit'
+                        elevation={ 1 }
                     />
                 </div>
             </Section>
 
             <Section title="Usuários" className='mb-4 rounded-md'>
-                <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
-                    { filteredUsers.map( ( { id, name, lastName, email, whatsapp, role, imageId } ) => (
-                        <Card key={ id } elevation={ Elevation.TWO }
-                            className="mb-4 gap-4 flex flex-col justify-between min-[400px]:flex-row"
-                        >
-                            <div className="flex flex-col w-full">
-                                <H3 className="truncate">{ name } { lastName }</H3>
-                                <Divider />
-                                <div className="flex flex-col min-[540px]:flex-row gap-4 w-full">
-                                    <div className="flex flex-col w-full">
-                                        <div className="text-gray-500 truncate">{ email }</div>
-                                        <div className="text-gray-500">{ whatsapp }</div>
-                                        <div>Perfil: <span className="text-gray-500">{ role }</span></div>
-                                    </div>
-                                    <div className='grid place-content-center w-full'>
-                                        <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role } ) }>Editar</Button>
-                                    </div>
-                                    <div className='grid place-content-center max-sm:hidden'>
-                                        <Image
-                                            alt='profile image'
-                                            src={ imageId
-                                                ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }`
-                                                : DefaultUserImage
-                                            }
-                                            width={ 120 }
-                                            height={ 120 }
-                                            className='max-w-[120px] max-h-[120px] aspect-auto object-cover'
-                                        />
+                { isLoading
+                    ? <Loading className='m-auto' />
+                    : <SectionCard padded={ true } className='w-full' aria-orientation='horizontal'>
+                        { filteredUsers?.map( ( { id, name, lastName, email, whatsapp, role, isAdmin, imageId } ) => (
+                            <Card key={ id } elevation={ Elevation.TWO }
+                                className="mb-4 gap-4 flex flex-col justify-between min-[400px]:flex-row"
+                            >
+                                <div className="flex flex-col w-full">
+                                    <H3 className="truncate">{ name } { lastName }</H3>
+                                    <Divider />
+                                    <div className="flex flex-col min-[540px]:flex-row gap-4 w-full">
+
+                                        <div className='grid place-content-center max-sm:hidden'>
+                                            <Image
+                                                alt='profile image'
+                                                src={ imageId
+                                                    ? `${ process.env.NEXT_PUBLIC_API_URL }/images/${ imageId }`
+                                                    : DefaultUserImage
+                                                }
+                                                width={ 120 }
+                                                height={ 120 }
+                                                className='max-w-[120px] max-h-[120px] aspect-auto object-cover'
+                                            />
+                                        </div>
+
+                                        <div className="flex flex-col w-full">
+                                            <p className="text-gray-500 truncate">{ email }</p>
+                                            <p className="text-gray-500">{ whatsapp }</p>
+                                            <p className='flex flex-row gap-2'>Perfil: <span className="text-gray-500">{ role }</span></p>
+                                        </div>
+
+                                        <div className='grid place-content-center gap-2'>
+                                            <SwitchCard
+                                                checked={ isAdmin }
+                                                alignIndicator='right'
+                                                compact={ true }
+                                                onClick={ () => changeIsAdmin( id ) }
+                                                label='Admin: '
+                                                className='mb-4 w-fit'
+                                            />
+                                            <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role, isAdmin } ) }>Editar</Button>
+                                        </div>
+
                                     </div>
                                 </div>
-                            </div>
-                        </Card>
-                    ) ) }
-                </SectionCard>
+                            </Card>
+                        ) ) }
+                    </SectionCard>
+                }
             </Section>
 
-            <Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "" } ) } isOpen={ popupData.open } >
-                <div className='flex flex-row p-2 gap-2 justify-between'>
+            <Dialog title="Mudar Perfil" onClose={ () => setPopupData( { open: false, id: "", role: "", isAdmin: false } ) } isOpen={ popupData.open } >
+                <div className='flex flex-row p-2 gap-2 justify-around'>
                     <Button intent='primary'
                         className='btn'
                         disabled={ popupData.role === "user" }
@@ -393,12 +439,6 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
                         disabled={ popupData.role === "instructor2" }
                         onClick={ () => changeRole( popupData.id, "instructor2" ) }>
                         Instrutor&nbsp;2
-                    </Button>
-                    <Button intent='primary'
-                        className='btn '
-                        disabled={ popupData.role === "admin" }
-                        onClick={ () => changeRole( popupData.id, "admin" ) }>
-                        Admin
                     </Button>
                 </div>
                 <Section
@@ -425,9 +465,9 @@ const AdminProfileComponent = ( { users }: { users: IFullUser[] } ) => {
     )
 }
 
-const AdminProfile = ( { users }: { users: IFullUser[] } ) => (
+const AdminProfile = () => (
     <WithAuth role='admin'>
-        <AdminProfileComponent users={ users } />
+        <AdminProfileComponent />
     </WithAuth>
 )
 

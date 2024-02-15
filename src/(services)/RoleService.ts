@@ -3,7 +3,7 @@ import { getUserById, updateUser } from "@/(repositories)/UserRepository"
 import { IFullUser, IUser } from "@/(types)/models"
 import Err from "@/(lib)/err"
 
-export const updateRoleService = async ( id: string, role: 'user' | 'instructor1' | 'instructor2' | 'admin' ) => {
+export const updateRoleService = async ( id: string, role: 'user' | 'instructor1' | 'instructor2'  ) => {
     try {
         const user = await getUserById( id ) as unknown as IFullUser
         if ( !user ) throw new Err( 404, 'Não encontrado' )

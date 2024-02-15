@@ -2,7 +2,7 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Divider, H1, H3, H5, Section } from "@blueprintjs/core"
+import { Button, Divider, H1, H3, H4, H5, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullUser } from '@/(types)/models';
 import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -146,13 +146,34 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     } ), [] )
 
     return <>
-        <H1>Aulas</H1>
+        <H1>Agendar Aulas</H1>
 
         <Section
-            title='Agendar aula'
+            title='Filtros'
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >
+
+            {/* <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+                <div className='w-full flex flex-col'>
+                    <H5 className='w-full'>Estúdio</H5>
+                    <div
+                        className="flex gap-2 flex-wrap"
+                    >
+                        { studios?.map( ( { id, name } ) => (
+                            <Button
+                                key={ id }
+                                className='btn'
+                                intent={ selectedStudio?.id === id ? 'primary' : undefined }
+                                text={ name }
+                                type='button'
+                                onClick={ () => handleSelectStudio( id ) }
+                            />
+                        ) ) }
+                    </div>
+                </div>
+            </div> */}
+
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Instrutor</H5>
