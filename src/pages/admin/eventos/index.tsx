@@ -140,21 +140,6 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     padded={ true }
                     className='flex flex-col gap-2 rounded-md'
                 >
-                    <Card elevation={ 2 }>
-                        <H5 className='text-b1'>Instrutor</H5>
-                        <div className="flex flex-row gap-2">
-                            { instructors.map( ( { id, name, lastName } ) => (
-                                <Button
-                                    key={ id }
-                                    onClick={ () => handleSelectInstructor( id ) }
-                                    text={ fullName( name, lastName ) }
-                                    intent={ selectedInstructor?.id === id ? 'primary' : 'none' }
-                                    className='btn'
-                                />
-
-                            ) ) }
-                        </div>
-                    </Card>
 
                     <Card className='flex flex-col gap-2' elevation={ 2 }>
                         <H5 className='text-b1'>Estúdio</H5>
@@ -184,6 +169,22 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                                 ) )
                                 : <p className='text-red-600'>Selecione um estúdio</p>
                             }
+                        </div>
+                    </Card>
+
+                    <Card elevation={ 2 }>
+                        <H5 className='text-b1'>Instrutor</H5>
+                        <div className="flex flex-row gap-2">
+                            { instructors.map( ( { id, name, lastName } ) => (
+                                <Button
+                                    key={ id }
+                                    onClick={ () => handleSelectInstructor( id ) }
+                                    text={ fullName( name, lastName ) }
+                                    intent={ selectedInstructor?.id === id ? 'primary' : 'none' }
+                                    className='btn'
+                                />
+
+                            ) ) }
                         </div>
                     </Card>
 
