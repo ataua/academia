@@ -38,41 +38,42 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
-        () => api.client.get( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data
+    const { data, mutate } = useSWR<[ IFullEvent[], IFullEvent[] ]>( 'userEvents', async () => {
+        const userEventsReq = api.client.get( `/users/${ session?.user.id }/events` )
+        const mainEventsReq = api.client.get( `/events?type=meeting&isAuthorized=true` )
+        const [ userEvents, mainEvents ] = await Promise.all( [ userEventsReq, mainEventsReq ] );
+        return [
+            userEvents.data
                 .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() && evt.type === 'meeting' )
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                .map( ( evt_1: IFullEvent ) => ( {
+                    ...evt_1,
+                    start: new Date( evt_1.start ),
+                    end: new Date( evt_1.end ),
+                    title: `${ evt_1.name } - ${ fullName( evt_1.instructor?.name, evt_1.instructor?.lastName ) } (${ evt_1.availableSpots } vagas)`,
                     allDay: false
-                } ) ) )
-        , { fallbackData: [] }
-    )
-
-    const { data: mainEvents, mutate: mutateMainEvents } = useSWR<IFullEvent[]>( 'mainEvents',
-        () => api.client.get( `/events` )
-            .then( ( { data } ) => data
-                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() && evt.type === 'meeting' )
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                } ) ),
+            mainEvents.data
+                .filter( ( evt_2: IFullEvent ) => new Date( evt_2.start ) > new Date() && evt_2.type === 'meeting' )
+                .map( ( evt_3: IFullEvent ) => ( {
+                    ...evt_3,
+                    start: new Date( evt_3.start ),
+                    end: new Date( evt_3.end ),
+                    title: `${ evt_3.name } - ${ fullName( evt_3.instructor?.name, evt_3.instructor?.lastName ) } (${ evt_3.availableSpots } vagas)`,
                     allDay: false
-                } ) ) )
-        , { fallbackData: [] }
-    )
+                } ) )
+        ];
+    }, {
+        fallbackData: [ [], [] ]
+    } )
 
-    const handleSelectEvent = useCallback( ( event: IFullEvent ): void => {
-        if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
+    const [ userEvents, mainEvents ] = data || [ [], [] ]
+
+    const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
+        if ( userEvents.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
             api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 204 ) {
-                        mutateUserEvents()
-                        mutateMainEvents()
+                        mutate()
                     } else {
                         setToast( errorMsg( 'Erro ao cancelar evento' ) )
                         console.log( data )
@@ -86,8 +87,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 201 ) {
-                        mutateUserEvents()
-                        mutateMainEvents()
+                        mutate()
                     } else {
                         setToast( errorMsg( 'Erro ao agendar evento' ) )
                         console.log( data )
@@ -98,7 +98,11 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     console.log( error )
                 } )
         }
-    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutate, session?.user.id, setToast, userEvents ] )
+
+    const handleSelectEvent = useCallback( ( event: IFullEvent ): void => {
+        toggleAttendToEvent( event )
+    }, [ toggleAttendToEvent ] )
 
     const eventPropGetter = useCallback( ( { id }: any ) => (
         {
@@ -114,11 +118,11 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             filtered = filtered?.filter( evt => evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) )
         }
         if ( selectedInstructor?.id ) {
-            filtered = filtered?.filter( evt => evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            filtered = filtered?.filter( evt => evt.instructorId === selectedInstructor.id )
         }
         return filtered
-    }
-        , [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms, userEvents ]
+    },
+        [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms ]
     )
 
     const handleSelectInstructor = useCallback( ( id: string ) => {
@@ -132,10 +136,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     }, [ selectedStudio?.id, studios ] )
 
     const dayPropGetter = useCallback( ( day: any ) => ( {
-        ...( day.getDay() === 0 && {
+        ...( day.getDay() === 0 && { // domingo
             className: '!w-0 !hidden'
         } ),
-        ...( day.getDay() === 6 && {
+        ...( day.getDay() === 6 && { // sábado
             className: '!bg-yellow-50'
         } )
     } ), [] )
@@ -190,19 +194,27 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             </div>
         </Section>
 
-        {/* <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: false } } className='w-full mb-4 rounded-md' >
-            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
-                { events?.map( evt => (
-                    <Button
-                        intent='primary'
+        <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
+            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center p-2'>
+                { events?.map( evt => {
+                    let intent = 'primary'
+                    if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
+                        intent = 'success'
+                    }
+                    return <Button
+                        intent={ intent as Intent }
                         title={ evt.title }
                         key={ evt.id }
+                        text={ evt.title }
+                        className='btn w-full'
+                        onClick={ () => handleSelectEvent( evt ) }
                     />
-                ) ) }
-            </div>
-        </Section> */}
 
-        <Section title='Calendário' collapsible collapseProps={ { defaultIsOpen: false } } className='rounded-md mb-4'>
+                } ) }
+            </div>
+        </Section>
+
+        <Section title='Calendário' collapsible collapseProps={ { defaultIsOpen: true } } className='rounded-md mb-4'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>

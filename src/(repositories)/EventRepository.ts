@@ -3,6 +3,7 @@ import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
 import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
+import { Op } from "sequelize";
 
 export const createEvent = async ( eventData: IEvent ) => {
     try {
@@ -22,9 +23,13 @@ export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
-export const getEvents = async () => {
+export const getEvents = async ( query?: any ) => {
     try {
         const events = await EventModel.findAll( {
+            where: {
+                end: { [ Op.gt ]: new Date() },
+                ...query,
+            },
             include: [
                 {
                     model: UserModel,

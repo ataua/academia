@@ -22,7 +22,8 @@ export const createEventRoute = async ( req: NextApiRequest, res: NextApiRespons
 }
 export const getEventsRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
-        const events = await getEventsService()
+        const query = req.query
+        const events = await getEventsService( query )
         return res.status( 200 ).json( events )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( { message: error?.message || error } )
