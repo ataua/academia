@@ -96,7 +96,11 @@ export const getEventAttendeesById = async ( eventId: number ) => {
     try {
         const event = await EventModel.findByPk( eventId, {
             include: [
-                { model: UserModel, as: 'eventAttendees' }
+                {
+                    model: UserModel,
+                    as: 'eventAttendees',
+                    order: [ [ 'start', 'ASC' ] ]
+                }
             ],
             order: [ [ 'start', 'ASC' ] ]
         } )
@@ -108,8 +112,7 @@ export const getEventAttendeesById = async ( eventId: number ) => {
 
 export const getEventPresenceList = async ( eventId: number ) => {
     const presenceList = await AttendeeModel.findAll( {
-        where: { eventId },
-        order: [ [ 'name', 'ASC' ] ]
+        where: { eventId }
     } )
     return presenceList
 }

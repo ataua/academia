@@ -2,7 +2,7 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Card, Dialog, Divider, H1, H2, H5, IconName, Intent, Section } from "@blueprintjs/core"
+import { Button, Card, Dialog, Divider, H1, H2, H5, Intent, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
 import { memo, useCallback, useMemo, useState } from 'react';
@@ -127,14 +127,13 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
         if ( selectedInstructor?.id ) {
             filtered = filtered?.filter( evt => evt.instructorId === selectedInstructor.id )
         }
-        return filtered
-            .map( ( evt: IFullEvent ) => ( {
-                ...evt,
-                start: new Date( evt.start ),
-                end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
-                allDay: false
-            } as IFullEvent ) )
+        return filtered?.map( ( evt: IFullEvent ) => ( {
+            ...evt,
+            start: new Date( evt.start ),
+            end: new Date( evt.end ),
+            title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+            allDay: false
+        } as IFullEvent ) )
     },
         [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms ]
     )

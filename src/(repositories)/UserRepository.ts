@@ -128,6 +128,7 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
             include: [ {
                 model: EventModel,
                 as: 'instructorEvents',
+                order: [ [ 'start', 'ASC' ] ]
             } ],
             attributes: {
                 exclude: [ 'password' ],
@@ -157,7 +158,8 @@ export const getUserEvents = async ( userId: string, query?: any ) => {
                 include: [ {
                     model: UserModel,
                     as: 'instructor',
-                    attributes: [ 'name', 'lastName' ]
+                    attributes: [ 'name', 'lastName' ],
+                    order: [ [ 'name', 'ASC' ] ]
                 }, {
                     model: RoomModel,
                     attributes: [ 'name' ],
