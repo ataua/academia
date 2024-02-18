@@ -2,10 +2,10 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Divider, H1, H3, H4, H5, Section } from "@blueprintjs/core"
+import { Button, Divider, H1, H5, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
-import { IEvent, IFullEvent, IFullUser } from '@/(types)/models';
-import { SyntheticEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
+import { useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
@@ -15,22 +15,24 @@ import { useToaster } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
-    const instructors = await api.server( context )
-        .get( `/instructors` )
-        .then( ( { data } ) => data )
-    return { props: { instructors } }
-} ) satisfies GetServerSideProps<{ instructors: IFullUser[] }>
 
-const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
+    const instructorsReq = await api.server( context ).get( `/instructors` )
+    const studiosReq = await api.server( context ).get( `/studios` )
+    const mainEventsReq = await api.server( context ).get( `/events` )
+
+    const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq, mainEventsReq ] ).then( ( [ instructors, studios, mainEvents ] ) => [ instructors.data, studios.data, mainEvents.data ] )
+    return { props: { instructors, studios, mainEvents } }
+} ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] }>
+
+const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
-    const [ eventsVersion, setEventsVersion ] = useState( 0 );
+    const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events?type=class` )
             .then( ( { data } ) => data
-                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
@@ -41,18 +43,12 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
         , { fallbackData: [] }
     )
 
-    const handleSelectEvent = useCallback( ( event: IFullEvent, e: SyntheticEvent<HTMLElement, Event> ) => {
-        e.preventDefault()
-        e.stopPropagation()
-
-        if ( userEvents?.find( evt => evt.id === event.id ) ) {
-            api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
+    const handleSelectEvent = useCallback( ( event: object ) => {
+        if ( userEvents?.find( evt => evt.id === ( event as IFullEvent ).id ) ) {
+            api.client.delete( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 204 ) {
                         mutateUserEvents()
-                            .then( () => {
-                                setEventsVersion( v => v + 1 )
-                            } )
                     } else {
                         setToast( {
                             message: 'Erro ao cancelar aula',
@@ -72,7 +68,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                     console.log( error )
                 } )
         } else {
-            if ( event.availableSpots === 0 ) {
+            if ( ( event as IFullEvent ).availableSpots === 0 ) {
                 setToast( {
                     message: 'Aula lotada',
                     intent: 'danger',
@@ -81,13 +77,10 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 } )
                 return
             }
-            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
+            api.client.post( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 201 ) {
                         mutateUserEvents()
-                            .then( () => {
-                                setEventsVersion( v => v + 1 )
-                            } )
                     } else {
                         setToast( {
                             message: 'Erro ao agendar aula',
@@ -109,6 +102,21 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
         }
     }, [ mutateUserEvents, session?.user.id, setToast, userEvents ] )
 
+    const handleSelectInstructor = ( id: string ) => {
+        if ( selectedInstructor?.id === id ) {
+            setSelectedInstructor( undefined )
+        } else {
+            setSelectedInstructor( instructors.find( instr => instr.id === id ) )
+        }
+    }
+    const handleSelectStudio = ( id: number ) => {
+        if ( selectedStudio?.id === id ) {
+            setSelectedStudio( undefined )
+        } else {
+            setSelectedStudio( studios.find( studio => studio.id === id ) )
+        }
+    }
+
     const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
         // Define estilos dos eventos
         {
@@ -124,16 +132,24 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     ), [ userEvents ] )
 
     const events = useMemo(
-        () => selectedInstructor?.instructorEvents?.filter( evt => evt.type === 'class' && evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
-            .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
-            .map( evt => ( {
+        () => {
+            let filtered = mainEvents
+            if ( selectedInstructor ) {
+                filtered = filtered?.filter( evt => evt.instructorId === selectedInstructor.id )
+            }
+            if ( selectedStudio ) {
+                filtered = filtered?.filter( evt =>
+                    selectedStudio?.rooms?.some( room => room.id === evt.roomId )
+                )
+            }
+            return filtered?.map( evt => ( {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( selectedInstructor?.name, selectedInstructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
-        , [ selectedInstructor?.instructorEvents, selectedInstructor?.name, selectedInstructor?.lastName, userEvents ]
+        }, [ mainEvents, selectedInstructor, selectedStudio ]
     )
 
     const dayPropGetter = useCallback( ( day: any ) => ( {
@@ -154,7 +170,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
             className='w-full mb-4 rounded-md'
         >
 
-            {/* <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Estúdio</H5>
                     <div
@@ -172,9 +188,9 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                         ) ) }
                     </div>
                 </div>
-            </div> */}
+            </div>
 
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Instrutor</H5>
                     <div
@@ -187,9 +203,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                                 intent={ selectedInstructor?.id === id ? 'primary' : undefined }
                                 text={ `${ name } ${ lastName }` }
                                 type='button'
-                                onClick={ () => {
-                                    setSelectedInstructor( instructors.find( instructor => instructor.id === id ) )
-                                } }
+                                onClick={ () => handleSelectInstructor( id ) }
                             />
                         ) ) }
                     </div>
@@ -212,39 +226,35 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <span>* Clique para agendar ou cancelar horário</span>
                 </span>
-                <span></span>
             </div>
 
             <Divider />
 
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
-                    { selectedInstructor
-                        ? <Calendar
-                            selectable={ false }
-                            onSelectEvent={ handleSelectEvent }
-                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                            resourceIdAccessor={ event => ( event as IEvent ).id }
-                            localizer={ localizer }
-                            events={ [ ...events as IFullEvent[], ...userEvents as IFullEvent[] ] }
-                            culture='pt-br'
-                            eventPropGetter={ eventPropGetter }
-                            dayPropGetter={ dayPropGetter }
-                            messages={ messages }
-                            defaultView="week"
-                            views={ [ 'week' ] }
-                            formats={ formats }
-                            min={ start }
-                            max={ end }
-                            dayLayoutAlgorithm='no-overlap'
-                            step={ 15 }
-                            timeslots={ 2 }
-                            allDayAccessor={ () => false }
-                            showAllEvents={ false }
-                            className="w-full"
-                        />
-                        : <p className='p-4 text-center'>Selecione um instrutor</p>
-                    }
+                    <Calendar
+                        selectable={ false }
+                        onSelectEvent={ handleSelectEvent }
+                        resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                        resourceIdAccessor={ event => ( event as IEvent ).id }
+                        localizer={ localizer }
+                        events={ events }
+                        culture='pt-br'
+                        eventPropGetter={ eventPropGetter }
+                        dayPropGetter={ dayPropGetter }
+                        messages={ messages }
+                        defaultView="week"
+                        views={ [ 'week' ] }
+                        formats={ formats }
+                        min={ start }
+                        max={ end }
+                        dayLayoutAlgorithm='no-overlap'
+                        step={ 15 }
+                        timeslots={ 2 }
+                        allDayAccessor={ () => false }
+                        showAllEvents={ false }
+                        className="w-full"
+                    />
                 </div>
             </div>
 
@@ -254,9 +264,13 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     </>
 }
 
-const UserClasses = ( { instructors }: { instructors: IFullUser[] } ) => (
+const UserClasses = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => (
     <WithAuth role='user'>
-        <Classes instructors={ instructors } />
+        <Classes
+            instructors={ instructors }
+            studios={ studios }
+            mainEvents={ mainEvents }
+        />
     </WithAuth>
 )
 
