@@ -174,7 +174,7 @@ export const getUserEventsRoute = async ( req: NextApiRequest, res: NextApiRespo
         if ( typeof userId === 'object' ) {
             userId = userId[ 0 ]
         }
-        const events = await getUserEventsService( userId )
+        const events = await getUserEventsService( userId, req.query )
         return res.status( 200 ).json( events )
     } catch ( error: any ) {
         return res.status( error?.code || 500 ).json( error?.message || error )

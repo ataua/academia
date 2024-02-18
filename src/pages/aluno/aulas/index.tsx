@@ -28,7 +28,7 @@ const Classes = ( { instructors }: { instructors: IFullUser[] } ) => {
     const [ eventsVersion, setEventsVersion ] = useState( 0 );
 
     const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
-        () => api.client.get( `/users/${ session?.user.id }/events` )
+        () => api.client.get( `/users/${ session?.user.id }/events?type=class` )
             .then( ( { data } ) => data
                 .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() )
                 .map( ( evt: IFullEvent ) => ( {

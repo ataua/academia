@@ -126,7 +126,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             return false;
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
-        let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
+        let maxH = new Date( new Date( slot.end ).setHours( 22, 0, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
             // Se clicar no slot do dia inteiro, o horário final é o dia seguinte às 0:00
             maxH = new Date( maxH.setDate( maxH.getDate() - 1 ) )
@@ -467,9 +467,15 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             onClose={ () => setEventPopup(
                 { show: false, event: undefined } )
             }
-            className='w-[30rem] p-4 rounded-md'
+            className='w-[30rem] p-4 rounded-md relative'
         >
             <H2 className='text-b1 text-center'>Dados do evento</H2>
+            <Button
+                icon='cross-circle'
+                intent='danger'
+                onClick={ () => setEventPopup( { show: false, event: undefined } ) }
+                className='!rounded-full absolute right-2 top-2'
+            />
             <form
                 ref={ eventForm }
                 className='flex flex-col gap-2'
@@ -489,6 +495,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         <span className='w-20'>Descrição: </span>
                         <textarea
                             name='description'
+                            rows={ 4 }
+                            minLength={ 0 }
                             defaultValue={ eventPopup.event!.description }
                         />
                     </label>
@@ -519,10 +527,10 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         { eventPopup.event.end >= new Date() ? (
                             <>
                                 <Button
-                                    intent='warning'
-                                    text='Deletar evento'
+                                    intent='danger'
+                                    text='Cancelar evento'
                                     onClick={ ( () => handleDeleteEvent( eventPopup?.event! ) ) }
-                                    className='btn'
+                                    className='btn ml-auto'
                                 />
                                 <Button
                                     intent='primary'
@@ -534,12 +542,6 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         ) : (
                             <p>Evento encerrado. Não é possível alterar.</p>
                         ) }
-                        < Button
-                            intent='danger'
-                            text='Cancelar'
-                            onClick={ () => setEventPopup( { show: false, event: undefined } ) }
-                            className='btn ml-auto'
-                        />
                     </div>
                 </> )
                 }

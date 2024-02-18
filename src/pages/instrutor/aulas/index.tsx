@@ -80,17 +80,17 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
 
-    const hasTimeConflict = useCallback( ( start: Date, end: Date, id?: number ) => {
-        // Identifica se o horário pesquisado (start, end) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
+    const hasTimeConflict = useCallback( ( evStart: Date, evEnd: Date, id?: number ) => {
+        // Identifica se o horário pesquisado (evStart, evEnd) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
         if ( !userEvents ) {
             return false
         }
         // pega todos os eventos do mesmo dia do evento atual para comparação
-        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === start.getDate() ) ].filter( evt => evt.id !== id ) ) {
+        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === evStart.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === evStart.getDate() ) ].filter( evt => evt.id !== id ) ) {
             // Termina antes do começo do outro evento
-            const isBefore = end <= existingEvent.start
+            const isBefore = evEnd <= existingEvent.start
             // Começa depois do fim do outro evento
-            const isAfter = start >= existingEvent.end
+            const isAfter = evStart >= existingEvent.end
             // se não termina antes nem começa depois, há sobreposição
             if ( !isBefore && !isAfter ) {
                 return true
@@ -119,7 +119,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             return
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
-        let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
+        let maxH = new Date( new Date( slot.end ).setHours( 22, 0, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
             // Se clicar no slot do dia inteiro, o horário final é o dia seguinte às 0:00
             maxH = new Date( maxH.setDate( maxH.getDate() - 1 ) )

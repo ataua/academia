@@ -36,7 +36,8 @@ export const getEvents = async ( query?: any ) => {
                     as: 'instructor',
                     attributes: [ 'name', 'lastName' ]
                 }
-            ]
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
         return events
     } catch ( error: any ) {
@@ -53,7 +54,8 @@ export const getEventsByInstructorId = async ( instructorId: string ) => {
                     model: UserModel,
                     as: 'eventAttendees',
                 }
-            ]
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
@@ -95,7 +97,8 @@ export const getEventAttendeesById = async ( eventId: number ) => {
         const event = await EventModel.findByPk( eventId, {
             include: [
                 { model: UserModel, as: 'eventAttendees' }
-            ]
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
         return event?.get( 'eventAttendees' )
     } catch ( error: any ) {
@@ -105,7 +108,8 @@ export const getEventAttendeesById = async ( eventId: number ) => {
 
 export const getEventPresenceList = async ( eventId: number ) => {
     const presenceList = await AttendeeModel.findAll( {
-        where: { eventId }
+        where: { eventId },
+        order: [ [ 'name', 'ASC' ] ]
     } )
     return presenceList
 }
