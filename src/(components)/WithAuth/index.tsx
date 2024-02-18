@@ -1,6 +1,6 @@
 "use client"
 import { memo, useEffect, useMemo, useState } from 'react';
-import { useToaster } from '@/(context)/toasterctx';
+import { useToaster, warn } from '@/(context)/toasterctx';
 import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
 import { useSession } from 'next-auth/react';
@@ -26,15 +26,10 @@ const WAuth = (
 
     useEffect( () => {
         if ( !toasted && !isAuthorized && status !== 'loading' ) {
-            setToast( {
-                message: 'Por favor, faça o login.',
-                intent: 'warning',
-                icon: 'warning-sign',
-                key: Date.now()
-            } )
+            setToast( warn( 'Por favor, faça o login.' ) )
             setToasted( true )
         }
-    }, [isAuthorized, setToast, status, toasted] );
+    }, [ isAuthorized, setToast, status, toasted ] );
 
     return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user?.role as string } />
 

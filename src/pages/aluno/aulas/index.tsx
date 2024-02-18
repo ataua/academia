@@ -11,7 +11,7 @@ import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
-import { useToaster } from '@/(context)/toasterctx';
+import { danger, useToaster } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
@@ -50,31 +50,16 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                     if ( status === 200 || status === 204 ) {
                         mutateUserEvents()
                     } else {
-                        setToast( {
-                            message: 'Erro ao cancelar aula',
-                            intent: 'danger',
-                            icon: 'error',
-                            key: Date.now()
-                        } )
+                        setToast( danger( 'Erro ao cancelar aula' ) )
                     }
                 } )
                 .catch( error => {
-                    setToast( {
-                        message: 'Erro ao cancelar aula',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao cancelar aula' ) )
                     console.log( error )
                 } )
         } else {
             if ( ( event as IFullEvent ).availableSpots === 0 ) {
-                setToast( {
-                    message: 'Aula lotada',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Aula lotada' ) )
                 return
             }
             api.client.post( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
@@ -82,21 +67,11 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                     if ( status === 200 || status === 201 ) {
                         mutateUserEvents()
                     } else {
-                        setToast( {
-                            message: 'Erro ao agendar aula',
-                            intent: 'danger',
-                            icon: 'error',
-                            key: Date.now()
-                        } )
+                        setToast( danger( 'Erro ao agendar aula' ) )
                     }
                 } )
                 .catch( error => {
-                    setToast( {
-                        message: 'Erro ao agendar aula',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao agendar aula' ) )
                     console.log( error )
                 } )
         }

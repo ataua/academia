@@ -11,7 +11,7 @@ import {
     Dialog,
     H2,
 } from "@blueprintjs/core"
-import { useToaster } from "@/(context)/toasterctx"
+import { danger, useToaster } from "@/(context)/toasterctx"
 import { SyntheticEvent, useCallback, useMemo, useRef, useState } from "react"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
@@ -42,9 +42,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     const [ priceInputValue, setPriceInputValue ] = useState( '250,00' )
     const [ availableSpots, setAvailableSpots ] = useState( '20' )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
-        () => api.client.get( '/events' )
+        () => api.client.get( '/events?type=meeting' )
             .then( ( { data } ) => data
-                .filter( ( evt: IFullEvent ) => ( evt.type === 'meeting' ) )
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
@@ -100,29 +99,20 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             const isAfter = start >= existingEvent.end
             // se não termina antes nem começa depois, há sobreposição
             if ( !isBefore && !isAfter ) {
+                setToast( danger( 'Horário indisponível' ) )
                 return true
             }
         }
         return false
-    }, [ backgroundEvents, userEvents ] )
+    }, [ backgroundEvents, setToast, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
         if ( slot.start >= slot.end ) {
-            setToast( {
-                message: 'O horário inicial deve ser menor que o final',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'O horário inicial deve ser menor que o final' ) )
             return false
         }
         if ( new Date( slot.start ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             return false;
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
@@ -156,36 +146,20 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     }
                 } )
                 .catch( error => {
+                    setToast( danger( 'Erro interno ao acessar o servidor' ) )
                     console.log( error )
                 } )
-        } else {
-            setToast( {
-                message: 'Horário indisponível',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
         }
 
     }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void | false => {
         if ( start >= end ) {
-            setToast( {
-                message: 'O horário inicial deve ser menor que o final',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'O horário inicial deve ser menor que o final' ) )
             return false
         }
         if ( ( evt as IFullEvent ).start < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             return false
         }
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
@@ -196,23 +170,13 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     }
                 } )
         } else {
-            setToast( {
-                message: 'Horário indisponível',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Horário indisponível' ) )
         }
     }, [ hasTimeConflict, mutate, setToast ] );
 
     const handleDeleteEvent = ( evt: object ) => {
         if ( new Date( ( evt as IFullEvent ).start ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             setEventPopup( { show: false, event: undefined } )
             return false
         }
@@ -223,12 +187,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         mutate()
                         setEventPopup( { show: false, event: undefined } )
                     } else {
-                        setToast( {
-                            message: 'Erro ao deletar evento',
-                            intent: 'danger',
-                            icon: 'error',
-                            key: Date.now()
-                        } )
+                        setToast( danger( 'Erro ao deletar evento', ) )
                     }
                 } )
         }
@@ -239,12 +198,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
         const eventData = new FormData( eventForm.current );
         const eventInfo = Object.fromEntries( eventData )
         if ( new Date( eventPopup!.event!.start ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             setEventPopup( { show: false, event: undefined } )
             return false
         }
@@ -257,21 +211,11 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                     mutate();
                     setEventPopup( { show: false, event: undefined } )
                 } else {
-                    setToast( {
-                        message: 'Erro ao atualizar evento',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao atualizar evento' ) )
                 }
             } )
             .catch( ( { response: { data } } ) => {
-                setToast( {
-                    message: 'Erro ao atualizar evento',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao atualizar evento' ) )
                 console.log( data.message )
             } )
     }

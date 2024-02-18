@@ -4,7 +4,7 @@ import { NewUserSchema } from '@/(schemas)/models.zod';
 import { ZodFormattedError } from "zod"
 
 import InputMask from 'react-input-mask';
-import { useToaster } from "@/(context)/toasterctx";
+import { danger, useToaster, warn } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
 import { Button, H1 } from "@blueprintjs/core";
 import InputPassword from "../InputPassword";
@@ -62,34 +62,18 @@ const NewUser = () => {
                         await signIn( 'credentials-login', { email: userInfo.email, password: userInfo.password, redirect: false }, '/' );
                         break
                     case 400:
-                        setToast( {
-                            message: res.data,
-                            intent: 'warning',
-                            icon: 'warning-sign',
-                        } )
+                        setToast( warn( res.data ) )
                         break
                     default:
-                        setToast( {
-                            message: 'Erro ao criar usuário. (Signin error)',
-                            intent: 'danger',
-                            icon: 'warning-sign',
-                        } );
+                        setToast( danger( 'Erro ao criar usuário. (Signin error)' ) );
                 }
             } else {
                 setErrors( validation?.error?.format() )
-                setToast( {
-                    message: 'Verifique os dados informados e tente novamente.',
-                    intent: 'warning',
-                    icon: 'warning-sign',
-                } );
+                setToast( warn( 'Verifique os dados informados e tente novamente.' ) );
             }
         } catch ( error: any ) {
             console.log( error?.response?.data )
-            setToast( {
-                message: `Erro ao criar usuário. ${ error?.response?.data }`,
-                intent: 'danger',
-                icon: 'warning-sign',
-            } );
+            setToast( danger( `Erro ao criar usuário. ${ error?.response?.data }` ) )
             if ( error.response.status === 400 ) {
                 setErrors( { email: { _errors: [ error?.response?.data ] } } as ZodFormattedError<IError, string> )
             }

@@ -11,7 +11,7 @@ import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
-import { useToaster } from '@/(context)/toasterctx';
+import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
@@ -24,13 +24,6 @@ export const getServerSideProps = ( async ( context ) => {
         ] )
     return { props: { instructors, studios } }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
-
-const errorMsg = ( message: string ) => ( {
-    message,
-    intent: 'danger' as unknown as Intent,
-    icon: 'error' as IconName,
-    key: Date.now()
-} )
 
 const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
     <Card
@@ -90,12 +83,12 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                         setEventPopup( { show: false, event: undefined } )
                         mutate()
                     } else {
-                        setToast( errorMsg( 'Erro ao cancelar evento' ) )
+                        setToast( danger( 'Erro ao cancelar evento' ) )
                         console.log( data )
                     }
                 } )
                 .catch( error => {
-                    setToast( errorMsg( 'Erro ao cancelar evento' ) )
+                    setToast( danger( 'Erro ao cancelar evento' ) )
                     console.log( error )
                 } )
         } else {
@@ -105,12 +98,12 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                         setEventPopup( { show: false, event: undefined } )
                         mutate()
                     } else {
-                        setToast( errorMsg( 'Erro ao agendar evento' ) )
+                        setToast( danger( 'Erro ao agendar evento' ) )
                         console.log( data )
                     }
                 } )
                 .catch( error => {
-                    setToast( errorMsg( 'Erro ao agendar evento' ) )
+                    setToast( danger( 'Erro ao agendar evento' ) )
                     console.log( error )
                 } )
         }
