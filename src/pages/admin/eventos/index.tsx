@@ -1,7 +1,7 @@
 import WithAuth from "@/(components)/WithAuth";
 import api from "@/(lib)/axios";
 import useSWR from "swr";
-import { useToaster } from "@/(context)/toasterctx";
+import { danger, useToaster } from "@/(context)/toasterctx";
 import { end, localizer, messages, start, formats } from "@/(lib)/calendar";
 import { IFullEvent, IFullRoom, IFullStudio, IFullUser } from "@/(types)/models"
 import { SyntheticEvent, useCallback, useMemo, useState } from "react"
@@ -110,12 +110,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                         setEventPopupData( { ...eventPopupData, event: { ...eventPopupData.event, isAuthorized } as IFullEvent } )
                         mutate()
                     } else {
-                        setToast( {
-                            message: 'Erro ao atualizar evento',
-                            intent: 'danger',
-                            icon: 'cross',
-                            key: Date.now()
-                        } )
+                        setToast( danger( 'Erro ao atualizar evento' ) )
                         setEventPopupData( { open: false, event: undefined } )
                     }
                 } )

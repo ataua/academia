@@ -1,4 +1,4 @@
-import { useToaster } from "@/(context)/toasterctx";
+import { danger, useToaster } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
 import Image from "next/image";
 import { Dispatch, SetStateAction, useRef, useState } from "react"
@@ -42,12 +42,7 @@ const ImageForm = (
             .then( ( { data } ) => setImageId( data ) )
             .catch( ( error ) => {
                 console.log( error )
-                setToast( {
-                    message: 'Erro ao criar imagem.',
-                    intent: 'danger',
-                    icon: 'warning-sign',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao criar imagem.' ) )
             } )
     }
 

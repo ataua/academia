@@ -7,6 +7,7 @@ import { EventModel } from "@/(models)/EventModel";
 import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { RoomModel } from "@/(models)/RoomModel";
 import { StudioModel } from "@/(models)/StudioModel";
+import { Op } from "sequelize";
 
 export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
     try {
@@ -88,6 +89,7 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
             attributes: {
                 exclude: [ 'password' ],
             },
+            order: [ [ 'name', 'ASC' ] ],
         } );
         return users;
     } catch ( error: any ) {
@@ -126,10 +128,12 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
             include: [ {
                 model: EventModel,
                 as: 'instructorEvents',
+                order: [ [ 'start', 'ASC' ] ]
             } ],
             attributes: {
                 exclude: [ 'password' ],
             },
+            order: [ [ 'name', 'ASC' ] ],
         } );
         return instructors;
     } catch ( error: any ) {
@@ -139,17 +143,23 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
 }
 
 
-export const getUserEvents = async ( userId: string ) => {
+export const getUserEvents = async ( userId: string, query?: any ) => {
     try {
+        delete query.userId
         const user = await UserModel.findByPk( userId, {
             include: [ {
                 model: EventModel,
                 as: 'enrolledEvents',
                 through: { attributes: [] },
+                where: {
+                    end: { [ Op.gt ]: new Date() },
+                    ...query,
+                },
                 include: [ {
                     model: UserModel,
                     as: 'instructor',
-                    attributes: [ 'name', 'lastName' ]
+                    attributes: [ 'name', 'lastName' ],
+                    order: [ [ 'name', 'ASC' ] ]
                 }, {
                     model: RoomModel,
                     attributes: [ 'name' ],
@@ -162,7 +172,8 @@ export const getUserEvents = async ( userId: string ) => {
                 } ],
                 attributes: {
                     exclude: [ 'attendees' ]
-                }
+                },
+                order: [ [ 'start', 'ASC' ] ],
             } ]
         } )
         const events = user?.get( 'enrolledEvents' )

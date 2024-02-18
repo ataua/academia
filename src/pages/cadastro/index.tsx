@@ -1,4 +1,4 @@
-import { useToaster } from "@/(context)/toasterctx";
+import { danger, success, useToaster } from "@/(context)/toasterctx";
 import { UpdateUserSchema } from "@/(schemas)/models.zod";
 import { signOut, useSession } from "next-auth/react";
 import { Suspense, useRef, useState } from 'react';
@@ -67,12 +67,7 @@ const ProfileComponent = () => {
                 )
                     .then( ( { data, status } ) => {
                         if ( status === 200 ) {
-                            setToast( {
-                                message: 'Imagem atualizada com sucesso',
-                                intent: 'success',
-                                icon: 'tick',
-                                key: Date.now()
-                            } )
+                            setToast( success( 'Imagem atualizada com sucesso' ) )
                             update( { user: { ...session?.user, imageId } } )
                         } else {
                             console.log( data )
@@ -81,12 +76,7 @@ const ProfileComponent = () => {
             } )
             .catch( ( error ) => {
                 console.log( error )
-                setToast( {
-                    message: 'Erro ao atualizar imagem',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao atualizar imagem' ) )
             } )
     }
 
@@ -105,34 +95,19 @@ const ProfileComponent = () => {
                 .then( ( { data, status } ) => {
                     if ( status === 200 ) {
                         update( { user: data } )
-                        setToast( {
-                            message: 'Usuário atualizado com sucesso',
-                            intent: 'success',
-                            icon: 'tick',
-                            key: Date.now()
-                        } )
+                        setToast( success( 'Usuário atualizado com sucesso' ) )
                     }
                 } )
                 .catch( ( { response } ) => {
                     console.log( { response } )
-                    setToast( {
-                        message: `Erro ao atualizar o usuário. ${ response.data }`,
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( `Erro ao atualizar o usuário. ${ response.data }` ) )
                     if ( response.status === 400 ) {
                         setErrors( { email: { _errors: [ 'Já existe um usuário com o e-mail informado' ] } } as ZodFormattedError<IError, string> )
                     }
                 } )
         } else {
             setErrors( validation?.error?.format() )
-            setToast( {
-                message: 'Erro ao validar dados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Erro ao validar dados' ) )
         }
     }
     const handleDeleteProfile = async () => {

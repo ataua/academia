@@ -10,7 +10,7 @@ import {
     Divider,
     H5,
 } from "@blueprintjs/core"
-import { useToaster } from "@/(context)/toasterctx"
+import { danger, useToaster } from "@/(context)/toasterctx"
 import { SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { useSession } from "next-auth/react"
@@ -41,8 +41,8 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     const [ eventInterval, setEventInterval ] = useState( 30 )
     const [ availableSpots, setAvailableSpots ] = useState( 20 )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
-        () => api.client.get( '/events' )
-            .then( ( { data } ) => data.filter( ( evt: IFullEvent ) => ( evt.type === 'class' ) ).map( ( evt: IFullEvent ) => ( {
+        () => api.client.get( '/events?type=class' )
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
@@ -70,56 +70,43 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
         // Define estilos dos eventos
         {
             // eventos de outros instrutores na sala atual
-            ...( instructorId !== session?.user?.id && {
+            ...( ( instructorId !== session?.user?.id || roomId !== selectedRoom?.id ) && {
                 className: '!bg-red-600'
-            } ),
-            // eventos do usuário atual em outras salas
-            ...( roomId !== selectedRoom?.id && {
-                className: '!bg-violet-400'
             } ),
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
 
-    const hasTimeConflict = useCallback( ( start: Date, end: Date, id?: number ) => {
-        // Identifica se o horário pesquisado (start, end) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
+    const hasTimeConflict = useCallback( ( evStart: Date, evEnd: Date, id?: number ) => {
+        // Identifica se o horário pesquisado (evStart, evEnd) se sobrepõe ao de outros eventos, do próprio usuário ou de outros usuários na mesma sala
         if ( !userEvents ) {
             return false
         }
         // pega todos os eventos do mesmo dia do evento atual para comparação
-        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === start.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === start.getDate() ) ].filter( evt => evt.id !== id ) ) {
+        for ( const existingEvent of [ ...userEvents.filter( evt => evt.start.getDate() === evStart.getDate() ), ...backgroundEvents.filter( evt => evt.start.getDate() === evStart.getDate() ) ].filter( evt => evt.id !== id ) ) {
             // Termina antes do começo do outro evento
-            const isBefore = end <= existingEvent.start
+            const isBefore = evEnd <= existingEvent.start
             // Começa depois do fim do outro evento
-            const isAfter = start >= existingEvent.end
+            const isAfter = evStart >= existingEvent.end
             // se não termina antes nem começa depois, há sobreposição
             if ( !isBefore && !isAfter ) {
+                setToast( danger( 'Horário indisponível' ) )
                 return true
             }
         }
         return false
-    }, [ backgroundEvents, userEvents ] )
+    }, [ backgroundEvents, setToast, userEvents ] )
 
     const handleCreateEvent = useCallback( ( slot: any ) => {
         if ( slot.start >= slot.end ) {
-            setToast( {
-                message: 'O horário inicial deve ser menor que o final',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'O horário inicial deve ser menor que o final' ) )
             return
         }
         if ( new Date( slot.start ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             return
         }
         const minH = new Date( new Date( slot.start ).setHours( 7, 0, 0, 0 ) )
-        let maxH = new Date( new Date( slot.end ).setHours( 18, 30, 0, 0 ) )
+        let maxH = new Date( new Date( slot.end ).setHours( 22, 0, 0, 0 ) )
         if ( slot.end.getDate() > slot.start.getDate() ) {
             // Se clicar no slot do dia inteiro, o horário final é o dia seguinte às 0:00
             maxH = new Date( maxH.setDate( maxH.getDate() - 1 ) )
@@ -155,6 +142,7 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     }
                 } )
                 .catch( error => {
+                    setToast( danger( 'Erro interno ao acessar o servidor' ) )
                     console.log( error )
                 } )
         }
@@ -162,30 +150,15 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void => {
         if ( new Date( start ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível criar / alterar eventos em horários passados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível criar / alterar eventos em horários passados' ) )
             return
         }
         if ( start >= end ) {
-            setToast( {
-                message: 'O horário inicial deve ser menor que o final',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'O horário inicial deve ser menor que o final' ) )
             return
         }
         if ( ( evt as IFullEvent )?.instructorId !== session?.user?.id ) {
-            setToast( {
-                message: 'Não é possível alterar eventos criados por outros usuários',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível alterar eventos de outros usuários' ) )
             return
         }
         if ( !hasTimeConflict( start as Date, end as Date, ( evt as IFullEvent ).id ) ) {
@@ -195,24 +168,12 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                         mutate()
                     }
                 } )
-        } else {
-            setToast( {
-                message: 'Horário indisponível',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
         }
     }, [ hasTimeConflict, mutate, session?.user?.id, setToast ] );
 
     const handleDeleteEvent = useCallback( ( evt: object, e: SyntheticEvent<HTMLElement, Event> ) => {
         if ( new Date( ( evt as IFullEvent ).end ) < new Date() ) {
-            setToast( {
-                message: 'Não é possível alterar / cancelar eventos já encerrados',
-                intent: 'danger',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( danger( 'Não é possível alterar / cancelar eventos já encerrados' ) )
             return
         }
         if ( ( evt as IFullEvent ).instructorId === session?.user.id ) {
