@@ -2,16 +2,16 @@ import 'react-big-calendar/lib/css/react-big-calendar.css';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import WithAuth from "@/(components)/WithAuth"
 import type { GetServerSideProps } from 'next'
-import { Button, Divider, H1, H5, IconName, Intent, Section } from "@blueprintjs/core"
+import { Button, Card, Dialog, Divider, H1, H2, H5, Intent, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
-import { useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
 import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
-import { useToaster } from '@/(context)/toasterctx';
+import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
@@ -25,80 +25,91 @@ export const getServerSideProps = ( async ( context ) => {
     return { props: { instructors, studios } }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
-const errorMsg = ( message: string ) => ( {
-    message,
-    intent: 'danger' as unknown as Intent,
-    icon: 'error' as IconName,
-    key: Date.now()
-} )
+const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
+    <Card
+        compact={ true }
+        title={ evt.title }
+        onClick={ onClick }
+        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? 'bg-green-500' : 'bg-blue-500' }` }
+    >
+        <span className={ `rounded-md py-1 px-2 bg-white text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
+        <span className='text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
+    </Card >
+), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
+);
+
+ButtonItem.displayName = 'ButtonItem';
 
 const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
+    const [ eventPopup, setEventPopup ] = useState( { show: false, event: undefined as IFullEvent | undefined } )
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
-        () => api.client.get( `/users/${ session?.user.id }/events` )
-            .then( ( { data } ) => data
-                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() && evt.type === 'meeting' )
+    const { data, mutate } = useSWR<[ IFullEvent[], IFullEvent[] ]>( 'userEvents', async () => {
+        const userEventsReq = api.client.get( `/users/${ session?.user.id }/events` )
+        const mainEventsReq = api.client.get( `/events?type=meeting&isAuthorized=true` )
+        const [ userEvents, mainEvents ] = await Promise.all( [ userEventsReq, mainEventsReq ] );
+        return [
+            userEvents.data
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
                     title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                     allDay: false
-                } ) ) )
-        , { fallbackData: [] }
-    )
-
-    const { data: mainEvents, mutate: mutateMainEvents } = useSWR<IFullEvent[]>( 'mainEvents',
-        () => api.client.get( `/events` )
-            .then( ( { data } ) => data
-                .filter( ( evt: IFullEvent ) => new Date( evt.start ) > new Date() && evt.type === 'meeting' )
+                } ) ),
+            mainEvents.data
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
                     start: new Date( evt.start ),
                     end: new Date( evt.end ),
                     title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                     allDay: false
-                } ) ) )
-        , { fallbackData: [] }
-    )
+                } ) )
+        ];
+    }, {
+        fallbackData: [ [], [] ]
+    } )
 
-    const handleSelectEvent = useCallback( ( event: IFullEvent ): void => {
+    const [ userEvents, mainEvents ] = data || [ [], [] ]
+
+    const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
         if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
             api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 204 ) {
-                        mutateUserEvents()
-                        mutateMainEvents()
+                        setEventPopup( { show: false, event: undefined } )
+                        mutate()
                     } else {
-                        setToast( errorMsg( 'Erro ao cancelar evento' ) )
+                        setToast( danger( 'Erro ao cancelar evento' ) )
                         console.log( data )
                     }
                 } )
                 .catch( error => {
-                    setToast( errorMsg( 'Erro ao cancelar evento' ) )
+                    setToast( danger( 'Erro ao cancelar evento' ) )
                     console.log( error )
                 } )
         } else {
             api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 201 ) {
-                        mutateUserEvents()
-                        mutateMainEvents()
+                        setEventPopup( { show: false, event: undefined } )
+                        mutate()
                     } else {
-                        setToast( errorMsg( 'Erro ao agendar evento' ) )
+                        setToast( danger( 'Erro ao agendar evento' ) )
                         console.log( data )
                     }
                 } )
                 .catch( error => {
-                    setToast( errorMsg( 'Erro ao agendar evento' ) )
+                    setToast( danger( 'Erro ao agendar evento' ) )
                     console.log( error )
                 } )
         }
-    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutate, session?.user.id, setToast, userEvents ] )
+
+    const handleSelectEvent = useCallback( ( event: IFullEvent ): void => setEventPopup( { show: true, event } ), [ setEventPopup ] )
 
     const eventPropGetter = useCallback( ( { id }: any ) => (
         {
@@ -114,11 +125,17 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             filtered = filtered?.filter( evt => evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) )
         }
         if ( selectedInstructor?.id ) {
-            filtered = filtered?.filter( evt => evt.id !== userEvents?.find( userEvt => userEvt.id === evt.id )?.id )
+            filtered = filtered?.filter( evt => evt.instructorId === selectedInstructor.id )
         }
-        return filtered
-    }
-        , [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms, userEvents ]
+        return filtered?.map( ( evt: IFullEvent ) => ( {
+            ...evt,
+            start: new Date( evt.start ),
+            end: new Date( evt.end ),
+            title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+            allDay: false
+        } as IFullEvent ) )
+    },
+        [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms ]
     )
 
     const handleSelectInstructor = useCallback( ( id: string ) => {
@@ -132,10 +149,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     }, [ selectedStudio?.id, studios ] )
 
     const dayPropGetter = useCallback( ( day: any ) => ( {
-        ...( day.getDay() === 0 && {
+        ...( day.getDay() === 0 && { // domingo
             className: '!w-0 !hidden'
         } ),
-        ...( day.getDay() === 6 && {
+        ...( day.getDay() === 6 && { // sábado
             className: '!bg-yellow-50'
         } )
     } ), [] )
@@ -148,7 +165,6 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >
-
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Estúdio</H5>
@@ -190,29 +206,36 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             </div>
         </Section>
 
-        {/* <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: false } } className='w-full mb-4 rounded-md' >
-            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
-                { events?.map( evt => (
-                    <Button
-                        intent='primary'
-                        title={ evt.title }
+        <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
+            <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
+                { events?.map( evt => {
+                    let intent = 'primary'
+                    if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
+                        intent = 'success'
+                    }
+                    const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
+                    return <ButtonItem
+                        intent={ intent as Intent }
+                        evt={ evt }
                         key={ evt.id }
+                        onClick={ () => handleSelectEvent( evt as IFullEvent ) }
+                        shouldUpdate={ shouldUpdate }
                     />
-                ) ) }
+                } ) }
             </div>
-        </Section> */}
+        </Section>
 
-        <Section title='Calendário' collapsible collapseProps={ { defaultIsOpen: false } } className='rounded-md mb-4'>
+        <Section title='Calendário' collapsible collapseProps={ { defaultIsOpen: true } } className='rounded-md mb-4'>
 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
                     <span>horários disponíveis</span>
                 </span>
-                <span className='flex flex-row flex-nowrap gap-2'>
+                {/* <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
                     <span>Aulas agendadas</span>
-                </span>
+                </span> */}
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
                     <span>Eventos agendados</span>
@@ -251,10 +274,74 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     }
                 </div>
             </div>
-
-
         </Section>
 
+        <Dialog
+            isOpen={ eventPopup.show }
+            onClose={ () => setEventPopup(
+                { show: false, event: undefined } )
+            }
+            className='w-[30rem] p-4 rounded-md relative'
+        >
+            <H2 className='text-b1 text-center'>{ eventPopup?.event?.name }</H2>
+            <Button
+                icon='cross-circle'
+                intent='danger'
+                onClick={ () => setEventPopup( { show: false, event: undefined } ) }
+                className='!rounded-full absolute right-2 top-2'
+            />
+            <div
+                className='flex flex-col gap-2'
+            >
+                { eventPopup.event && ( <>
+
+                    <p>{ eventPopup.event!.description }</p>
+
+                    <div className="flex flex-row gap-2 justify-between">
+                        <div>
+                            <strong>Data</strong>
+                            <span className='text-b1 text-lg'>{ eventPopup.event!.start.toLocaleDateString() }</span>
+                        </div>
+
+                        <div>
+                            <strong>Horário</strong>
+                            <span className='text-b1 text-lg'>{ eventPopup.event!.start.toLocaleTimeString().substring( 0, 5 ) } - { eventPopup.event!.end.toLocaleTimeString().substring( 0, 5 ) }</span>
+                        </div>
+
+                        <div>
+                            <strong>Preço</strong>
+                            <span className='text-b1 text-lg'>R$ { String( eventPopup.event!.price / 100 ) },00</span>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-row gap-2 mt-2">
+
+                        <div className='flex flex-row nowrap w-fit gap-2'>
+                            <span className='font-bold'>Vagas: </span>
+                            <span className='text-b1 text-lg'>{ eventPopup.event!.availableSpots }</span>
+                        </div>
+                        {
+                            !!userEvents?.find( evt => evt.id === eventPopup.event?.id )
+                                ? < Button
+                                    icon='cross-circle'
+                                    intent='danger'
+                                    text='Cancelar Agendamento'
+                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    className='btn ml-auto'
+                                />
+                                : < Button
+                                    icon='tick-circle'
+                                    intent='primary'
+                                    text='Participar'
+                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    className='btn ml-auto'
+                                />
+                        }
+                    </div>
+                </> )
+                }
+            </div>
+        </Dialog >
     </>
 }
 

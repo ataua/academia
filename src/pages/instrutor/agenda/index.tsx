@@ -3,7 +3,7 @@ import api from "@/(lib)/axios"
 import fullName from "@/(lib)/fullname"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { IFullEvent, IFullUser } from "@/(types)/models"
-import { Checkbox, Dialog, H1, H3, H5 } from "@blueprintjs/core"
+import { Checkbox, Dialog, Divider, H1,  Section } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Calendar } from "react-big-calendar"
@@ -68,8 +68,8 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
     const eventPropGetter = useCallback( ( { type, isAuthorized }: { type: string, isAuthorized: boolean } ) => (
         // Define estilos dos eventos
         {
-            ...( type === 'class' && {
-                className: '!bg-violet-400'
+            ...( type === 'meeting' && {
+                className: '!bg-green-500'
             } ),
             ...( type === 'meeting' && !isAuthorized && {
                 className: '!bg-yellow-600 !text-a1'
@@ -80,29 +80,42 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
     return (
         <>
             <H1>Agenda - Instrutor</H1>
-            <Calendar
-                selectable={ false }
-                onSelectEvent={ handleSelectEvent }
-                dayPropGetter={ dayPropGetter }
-                eventPropGetter={ eventPropGetter }
-                resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                resourceIdAccessor={ event => ( event as IFullEvent ).id }
-                events={ instructorEvents }
-                localizer={ localizer }
-                culture='pt-br'
-                messages={ messages }
-                defaultView="week"
-                views={ [ 'day', 'week' ] }
-                formats={ formats }
-                min={ start }
-                max={ end }
-                dayLayoutAlgorithm='no-overlap'
-                step={ 30 }
-                timeslots={ 1 }
-                allDayAccessor={ () => false }
-                showAllEvents={ true }
-                className="w-full bg-white text-b1"
-            />
+            <Section
+                title='Calendário'
+                className='rounded-md mb-4'
+            >
+                <div className="w-full flex md:flex-row flex-col bg-white p-2 gap-2 justify-around">
+                    <div className='flex flex-row gap-2'><div className="rounded-full bg-[#3174ad] w-[16px] h-[16px]"></div>Aula</div>
+                    <div className='flex flex-row gap-2'><div className="rounded-full bg-green-500 w-[16px] h-[16px]"></div>Evento</div>
+                    <div className='flex flex-row gap-2'><div className="rounded-full bg-a1 w-[16px] h-[16px]"></div>Evento não autorizado</div>
+                </div>
+
+                <Divider />
+
+                <Calendar
+                    selectable={ false }
+                    onSelectEvent={ handleSelectEvent }
+                    dayPropGetter={ dayPropGetter }
+                    eventPropGetter={ eventPropGetter }
+                    resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                    resourceIdAccessor={ event => ( event as IFullEvent ).id }
+                    events={ instructorEvents }
+                    localizer={ localizer }
+                    culture='pt-br'
+                    messages={ messages }
+                    defaultView="week"
+                    views={ [ 'day', 'week' ] }
+                    formats={ formats }
+                    min={ start }
+                    max={ end }
+                    dayLayoutAlgorithm='no-overlap'
+                    step={ 30 }
+                    timeslots={ 1 }
+                    allDayAccessor={ () => false }
+                    showAllEvents={ true }
+                    className="w-full bg-white text-b1"
+                />
+            </Section>
 
             <Dialog
                 title={ popupData.event?.name }

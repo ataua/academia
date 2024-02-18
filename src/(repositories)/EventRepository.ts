@@ -3,6 +3,7 @@ import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
 import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
+import { Op } from "sequelize";
 
 export const createEvent = async ( eventData: IEvent ) => {
     try {
@@ -22,16 +23,21 @@ export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
-export const getEvents = async () => {
+export const getEvents = async ( query?: any ) => {
     try {
         const events = await EventModel.findAll( {
+            where: {
+                end: { [ Op.gt ]: new Date() },
+                ...query,
+            },
             include: [
                 {
                     model: UserModel,
                     as: 'instructor',
                     attributes: [ 'name', 'lastName' ]
                 }
-            ]
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
         return events
     } catch ( error: any ) {
@@ -48,7 +54,8 @@ export const getEventsByInstructorId = async ( instructorId: string ) => {
                     model: UserModel,
                     as: 'eventAttendees',
                 }
-            ]
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
@@ -89,8 +96,13 @@ export const getEventAttendeesById = async ( eventId: number ) => {
     try {
         const event = await EventModel.findByPk( eventId, {
             include: [
-                { model: UserModel, as: 'eventAttendees' }
-            ]
+                {
+                    model: UserModel,
+                    as: 'eventAttendees',
+                    order: [ [ 'start', 'ASC' ] ]
+                }
+            ],
+            order: [ [ 'start', 'ASC' ] ]
         } )
         return event?.get( 'eventAttendees' )
     } catch ( error: any ) {

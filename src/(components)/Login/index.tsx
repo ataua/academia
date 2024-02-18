@@ -3,7 +3,7 @@ import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { LoginSchema } from "@/(schemas)/models.zod"
 import { ZodFormattedError } from "zod"
-import { useToaster } from "@/(context)/toasterctx"
+import { danger, useToaster } from "@/(context)/toasterctx"
 import { Button, H1, InputGroup } from "@blueprintjs/core"
 import { TbEye, TbEyeClosed } from "react-icons/tb";
 import InputPassword from "../InputPassword"
@@ -25,19 +25,11 @@ const Login = () => {
 
                 if ( res?.error ) {
                     console.log( data, res )
-                    setToast( {
-                        message: 'Usuário não encontrado ou senha incorreta.',
-                        intent: 'danger',
-                        icon: 'warning-sign',
-                    } );
+                    setToast( danger( 'Usuário não encontrado ou senha incorreta.' ) );
                 }
             } catch ( error ) {
                 console.error( error );
-                setToast( {
-                    message: 'Erro ao enviar dados.',
-                    intent: 'danger',
-                    icon: 'warning-sign',
-                } );
+                setToast( danger( 'Erro ao enviar dados.' ) );
             }
         } else {
             console.log( validation?.error?.format() );
