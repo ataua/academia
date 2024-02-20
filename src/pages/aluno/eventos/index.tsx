@@ -207,7 +207,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
             <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
-                { mainEvents?.length > 0
+                { !!mainEvents?.length
                     ? mainEvents?.map( evt => {
                         let intent = 'primary'
                         if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
