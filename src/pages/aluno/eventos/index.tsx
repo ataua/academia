@@ -31,10 +31,10 @@ const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Int
         compact={ true }
         title={ evt.title }
         onClick={ onClick }
-        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? 'bg-green-500' : 'bg-blue-500' }` }
+        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? '!bg-green-500' : '!bg-[#3174ad]' }` }
     >
-        <span className={ `rounded-md py-1 px-2 bg-white text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
-        <span className='text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
+        <span className={ `rounded-md py-1 px-2 !bg-white !text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
+        <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
     </Card >
 ), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
 );
