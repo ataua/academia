@@ -207,20 +207,23 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
             <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
-                { mainEvents?.map( evt => {
-                    let intent = 'primary'
-                    if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
-                        intent = 'success'
-                    }
-                    const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
-                    return <ButtonItem
-                        intent={ intent as Intent }
-                        evt={ evt }
-                        key={ evt.id }
-                        onClick={ () => handleSelectEvent( evt as IFullEvent ) }
-                        shouldUpdate={ shouldUpdate }
-                    />
-                } ) }
+                { mainEvents?.length > 0
+                    ? mainEvents?.map( evt => {
+                        let intent = 'primary'
+                        if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
+                            intent = 'success'
+                        }
+                        const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
+                        return <ButtonItem
+                            intent={ intent as Intent }
+                            evt={ evt }
+                            key={ evt.id }
+                            onClick={ () => handleSelectEvent( evt as IFullEvent ) }
+                            shouldUpdate={ shouldUpdate }
+                        />
+                    } )
+                    : <p>Não há eventos disponíveis. Confira os filtros utilizados.</p>
+                }
             </div>
         </Section>
 
