@@ -11,7 +11,7 @@ import {
 import WithAuth from "@/(components)/WithAuth";
 import { GetServerSideProps } from "next"
 import { useState } from "react"
-import { useToaster } from "@/(context)/toasterctx";
+import { danger, success, useToaster } from "@/(context)/toasterctx";
 import { NewStudioSchema } from "@/(schemas)/models.zod";
 import { IFullRoom, IFullStudio, IFullUser, IStudio } from "@/(types)/models";
 import Link from "next/link";
@@ -59,31 +59,16 @@ const AdminStudioComponent = (
             .then( ( { data } ) => {
                 if ( data.id ) {
                     mutateStudios()
-                    setToast( {
-                        message: 'Estúdio criado com sucesso.',
-                        intent: 'success',
-                        icon: 'tick',
-                        key: Date.now()
-                    } );
+                    setToast( success( 'Estúdio criado com sucesso.' ) );
                     return true
                 } else {
-                    setToast( {
-                        message: 'Erro ao criar estúdio.',
-                        intent: 'danger',
-                        icon: 'cross',
-                        key: Date.now()
-                    } );
+                    setToast( danger( 'Erro ao criar estúdio.' ) )
                     return false
                 }
             } )
             .catch( error => {
                 console.log( error )
-                setToast( {
-                    message: 'Erro ao criar estúdio.',
-                    intent: 'danger',
-                    icon: 'cross',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao criar estúdio.' ) )
                 return false
             } )
         return res
@@ -98,32 +83,17 @@ const AdminStudioComponent = (
             .then( ( { data } ) => {
                 if ( data.id ) {
                     mutateStudios()
-                    setToast( {
-                        message: 'Estúdio atualizado.',
-                        intent: 'success',
-                        icon: 'tick',
-                        key: Date.now()
-                    } );
+                    setToast( danger( 'Estúdio atualizado.' ) );
                     setStudioPopupData( { open: false, studio: undefined } )
                     return true
                 } else {
-                    setToast( {
-                        message: 'Erro ao atualizar estúdio.',
-                        intent: 'danger',
-                        icon: 'cross',
-                        key: Date.now()
-                    } );
+                    setToast( danger( 'Erro ao atualizar estúdio.' ) );
                     return false
                 }
             } )
             .catch( error => {
                 console.log( error )
-                setToast( {
-                    message: 'Erro ao atualizar estúdio.',
-                    intent: 'danger',
-                    icon: 'cross',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao atualizar estúdio.' ) )
                 return false
             } )
         return res

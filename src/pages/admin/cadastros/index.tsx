@@ -2,7 +2,7 @@ import DefaultUserImage from '@public/assets/images/default_profile.jpg'
 import WithAuth from '@/(components)/WithAuth';
 import Image from 'next/image';
 import InputMask, { ReactInputMask } from 'react-input-mask';
-import { useToaster } from '@/(context)/toasterctx';
+import { danger, success, useToaster, warn } from '@/(context)/toasterctx';
 import { NewUserSchema } from '@/(schemas)/models.zod';
 import { IFullUser } from '@/(types)/models'
 import {
@@ -72,29 +72,14 @@ const AdminProfileComponent = () => {
             .then( ( status ) => {
                 if ( status.status === 200 ) {
                     mutate()
-                    setToast( {
-                        message: 'Perfil alterado com sucesso',
-                        intent: 'success',
-                        icon: 'tick',
-                        key: Date.now()
-                    } )
+                    setToast( success( 'Perfil alterado com sucesso' ) )
                     setPopupData( { ...popupData, role } )
                 } else {
-                    setToast( {
-                        message: 'Erro ao alterar perfil',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao alterar perfil' ) )
                 }
             } )
             .catch( error => {
-                setToast( {
-                    message: 'Erro ao alterar perfil',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao alterar perfil' ) )
                 console.log( error )
             } )
     }, [ mutate, setToast, popupData ] )
@@ -109,29 +94,14 @@ const AdminProfileComponent = () => {
             .then( ( status ) => {
                 if ( status.status === 200 ) {
                     mutate()
-                    setToast( {
-                        message: 'Perfil alterado com sucesso',
-                        intent: 'success',
-                        icon: 'tick',
-                        key: Date.now()
-                    } )
+                    setToast( success( 'Perfil alterado com sucesso' ) )
                     setPopupData( { ...popupData, isAdmin: !popupData.isAdmin } )
                 } else {
-                    setToast( {
-                        message: 'Erro ao alterar perfil',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao alterar perfil' ) )
                 }
             } )
             .catch( error => {
-                setToast( {
-                    message: 'Erro ao alterar perfil',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao alterar perfil' ) )
                 console.log( error )
             } )
     }, [ mutate, popupData, setToast ] )
@@ -153,34 +123,19 @@ const AdminProfileComponent = () => {
                         setUserRole( 'user' )
                         setIsAdmin( false )
                         mutate()
-                        setToast( {
-                            message: 'Usuário criado com sucesso',
-                            intent: 'success',
-                            icon: 'tick',
-                            key: Date.now()
-                        } )
+                        setToast( success( 'Usuário criado com sucesso' ) )
                     }
                 } )
                 .catch( ( { response } ) => {
                     console.log( response.data )
-                    setToast( {
-                        message: `Erro ao criar o usuário: ${ response.data }`,
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( `Erro ao criar o usuário: ${ response.data }` ) )
                     if ( response.status === 400 ) {
                         setErrors( { email: { _errors: [ 'Já existe um usuário com o e-mail informado' ] } } as ZodFormattedError<IError, string> )
                     }
                 } )
         } else {
             setErrors( validation?.error?.format() )
-            setToast( {
-                message: `Verifique os dados digitados`,
-                intent: 'warning',
-                icon: 'error',
-                key: Date.now()
-            } )
+            setToast( warn( `Verifique os dados digitados` ) )
         }
     }, [ isAdmin, mutate, setToast, whats ] )
 
@@ -191,21 +146,11 @@ const AdminProfileComponent = () => {
                     mutate()
                     setPopupData( { open: false, id: '', role: '', isAdmin: false } )
                 } else {
-                    setToast( {
-                        message: 'Erro ao deletar o usuário',
-                        intent: 'danger',
-                        icon: 'error',
-                        key: Date.now()
-                    } )
+                    setToast( danger( 'Erro ao deletar o usuário' ) )
                 }
             } )
             .catch( error => {
-                setToast( {
-                    message: 'Erro ao deletar o usuário',
-                    intent: 'danger',
-                    icon: 'error',
-                    key: Date.now()
-                } )
+                setToast( danger( 'Erro ao deletar o usuário' ) )
                 console.log( error )
             } )
     }

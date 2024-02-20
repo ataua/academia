@@ -1,4 +1,4 @@
-import { useToaster } from "@/(context)/toasterctx"
+import { danger, success, useToaster } from "@/(context)/toasterctx"
 import api from "@/(lib)/axios"
 import { IFullRoom } from "@/(types)/models"
 import { Button } from "@blueprintjs/core"
@@ -10,7 +10,7 @@ const RoomForm = ( { room, action, mutateContainer }: { room: IFullRoom, action:
 
     const handleSubmit = ( e: React.FormEvent ) => {
         e.preventDefault()
-        let success = false
+        let _success = false
         const formData = new FormData( e.target as HTMLFormElement )
         formData.append( 'studioId', JSON.stringify( room.studioId ) )
         room?.id && formData.append( 'id', JSON.stringify( room.id ) )
@@ -21,42 +21,22 @@ const RoomForm = ( { room, action, mutateContainer }: { room: IFullRoom, action:
             : api.client.patch( `/rooms/${ room.id }`, roomData )
         fetcher.then( ( { data } ) => {
             if ( action === 'create' && data.id ) {
-                setToast( {
-                    message: 'Sala criada com sucesso',
-                    intent: 'success',
-                    icon: 'tick',
-                    key: Date.now()
-                } )
-                success = true
+                setToast( success('Sala criada com sucesso'))
+                _success = true
             } else if ( action === 'update' && ( data.name !== room.name || data.capacity !== room.capacity ) ) {
-                setToast( {
-                    message: 'Sala atualizada com sucesso',
-                    intent: 'success',
-                    icon: 'tick',
-                    key: Date.now()
-                } )
-                success = true
+                setToast( success('Sala atualizada com sucesso'))
+                _success = true
             } else {
-                setToast( {
-                    message: 'Erro ao criar / atualizar sala',
-                    intent: 'danger',
-                    icon: 'cross',
-                    key: Date.now()
-                } )
+                setToast( danger('Erro ao criar / atualizar sala'))
             }
         } )
             .catch( ( error ) => {
                 console.log( error )
-                setToast( {
-                    message: 'Erro ao criar / atualizar sala',
-                    intent: 'danger',
-                    icon: 'cross',
-                    key: Date.now()
-                } )
+                setToast(  danger('Erro ao criar / atualizar sala'))
             } )
             .finally( () => {
                 setIsEditing( false )
-                if ( success ) {
+                if ( _success ) {
                     mutateContainer()
                 }
             } )

@@ -138,9 +138,9 @@ export const deleteUserEventService = async ( userId: string, eventId: number ) 
     }
 }
 
-export const getUserEventsService = async ( userId: string ) => {
+export const getUserEventsService = async ( userId: string, query?: any ) => {
     try {
-        return await getUserEvents( userId )
+        return await getUserEvents( userId, query )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
     }
