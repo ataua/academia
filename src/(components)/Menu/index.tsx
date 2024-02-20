@@ -248,7 +248,7 @@ const Menu = () => {
                 onClose={ () => setIsOpen( false ) }
                 position='left'
                 size={ 'fit-content' }
-                className='md:hidden !bg-a1 overflow-y-auto !z-20 fixed mt-[124px] left-0 bottom-0 h-[calc(100vh-124px)] '
+                className='md:hidden !bg-a1 overflow-y-auto !z-20 fixed mt-[124px] left-0 !top-[124px] bottom-0 h-[calc(100vh-124px)] '
             >
                 <div
                     className={ `left-0 top-[124px] cursor-pointer ml-auto p-3 text-white` }
