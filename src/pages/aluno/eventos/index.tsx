@@ -5,7 +5,7 @@ import type { GetServerSideProps } from 'next'
 import { Button, Card, Dialog, Divider, H1, H2, H5, Intent, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
@@ -13,6 +13,7 @@ import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
+import Loading from '@/(components)/Loading';
 
 export const getServerSideProps = ( async ( context ) => {
     const [ instructors, studios ] = await Promise.all( [
@@ -46,34 +47,49 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
+    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
+        'userEvents',
+        async () => {
+            const { data } = await api.client.get( `/users/${ session?.user.id }/events` )
+            return data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) )
+        },
+        { fallbackData: [] }
+    )
 
-    const { data, mutate } = useSWR<[ IFullEvent[], IFullEvent[] ]>( 'userEvents', async () => {
-        const userEventsReq = api.client.get( `/users/${ session?.user.id }/events` )
-        const mainEventsReq = api.client.get( `/events?type=meeting&isAuthorized=true` )
-        const [ userEvents, mainEvents ] = await Promise.all( [ userEventsReq, mainEventsReq ] );
-        return [
-            userEvents.data
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
-                    allDay: false
-                } ) ),
-            mainEvents.data
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
-                    allDay: false
-                } ) )
-        ];
-    }, {
-        fallbackData: [ [], [] ]
-    } )
+    const { data: events, mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
+        'mainEvents',
+        async () => {
+            const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true` )
+            return data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) )
+        },
+        { fallbackData: [] }
+    )
 
-    const [ userEvents, mainEvents ] = data || [ [], [] ]
+    const mainEvents = useMemo(
+        () => {
+            let filtered = events
+            if ( filtered?.length && !!selectedStudio?.id ) {
+                filtered = filtered?.filter( ( evt: IFullEvent ) => evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) )
+            }
+            if ( filtered?.length && !!selectedInstructor?.id ) {
+                filtered = filtered?.filter( ( evt: IFullEvent ) => evt.instructorId === selectedInstructor.id )
+            }
+            return filtered
+        },
+        [ events, selectedStudio?.id, selectedStudio?.rooms, selectedInstructor?.id ]
+    )
 
     const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
         if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
@@ -81,7 +97,8 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 204 ) {
                         setEventPopup( { show: false, event: undefined } )
-                        mutate()
+                        mutateUserEvents()
+                        mutateMainEvents()
                     } else {
                         setToast( danger( 'Erro ao cancelar evento' ) )
                         console.log( data )
@@ -96,7 +113,8 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 201 ) {
                         setEventPopup( { show: false, event: undefined } )
-                        mutate()
+                        mutateUserEvents()
+                        mutateMainEvents()
                     } else {
                         setToast( danger( 'Erro ao agendar evento' ) )
                         console.log( data )
@@ -107,7 +125,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                     console.log( error )
                 } )
         }
-    }, [ mutate, session?.user.id, setToast, userEvents ] )
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
 
     const handleSelectEvent = useCallback( ( event: IFullEvent ): void => setEventPopup( { show: true, event } ), [ setEventPopup ] )
 
@@ -118,25 +136,6 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             } ),
         }
     ), [ userEvents ] )
-
-    const events = useMemo( () => {
-        let filtered = mainEvents
-        if ( selectedStudio?.id ) {
-            filtered = filtered?.filter( evt => evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) )
-        }
-        if ( selectedInstructor?.id ) {
-            filtered = filtered?.filter( evt => evt.instructorId === selectedInstructor.id )
-        }
-        return filtered?.map( ( evt: IFullEvent ) => ( {
-            ...evt,
-            start: new Date( evt.start ),
-            end: new Date( evt.end ),
-            title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
-            allDay: false
-        } as IFullEvent ) )
-    },
-        [ mainEvents, selectedInstructor?.id, selectedStudio?.id, selectedStudio?.rooms ]
-    )
 
     const handleSelectInstructor = useCallback( ( id: string ) => {
         const target = selectedInstructor?.id === id ? undefined : instructors.find( instructor => instructor?.id === id )
@@ -158,7 +157,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     } ), [] )
 
     return <>
-        <H1>Agendar Eventos</H1>
+        < H1 > Agendar Eventos</H1>
 
         <Section
             title='Filtros'
@@ -208,7 +207,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
             <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
-                { events?.map( evt => {
+                { mainEvents?.map( evt => {
                     let intent = 'primary'
                     if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
                         intent = 'success'
@@ -254,7 +253,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                             resourceTitleAccessor={ event => ( event as IFullEvent ).title }
                             resourceIdAccessor={ event => ( event as IEvent ).id }
                             localizer={ localizer }
-                            events={ events }
+                            events={ mainEvents }
                             culture='pt-br'
                             eventPropGetter={ eventPropGetter }
                             dayPropGetter={ dayPropGetter }
@@ -338,8 +337,8 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                                 />
                         }
                     </div>
-                </> )
-                }
+                </>
+                ) }
             </div>
         </Dialog >
     </>

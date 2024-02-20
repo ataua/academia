@@ -18,7 +18,7 @@ export const getServerSideProps = ( async ( context ) => {
 
     const instructorsReq = await api.server( context ).get( `/instructors` )
     const studiosReq = await api.server( context ).get( `/studios` )
-    const mainEventsReq = await api.server( context ).get( `/events` )
+    const mainEventsReq = await api.server( context ).get( `/events?type=class` )
 
     const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq, mainEventsReq ] ).then( ( [ instructors, studios, mainEvents ] ) => [ instructors.data, studios.data, mainEvents.data ] )
     return { props: { instructors, studios, mainEvents } }
