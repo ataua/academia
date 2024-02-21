@@ -15,7 +15,7 @@ export const ImageModel = db.define<Model<IImage>>( 'images', {
         autoIncrement: true,
     },
     name: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     data: {

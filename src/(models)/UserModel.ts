@@ -14,24 +14,24 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             defaultValue: UUIDV4,
         },
         name: {
-            type: STRING,
+            type: STRING( 191 ),
             allowNull: false,
         },
         lastName: {
-            type: STRING,
+            type: STRING( 191 ),
             allowNull: true,
         },
         email: {
-            type: STRING,
+            type: STRING( 191 ),
             allowNull: false,
             unique: true,
         },
         whatsapp: {
-            type: STRING,
+            type: STRING( 191 ),
             allowNull: true,
         },
         password: {
-            type: STRING,
+            type: STRING( 191 ),
             allowNull: false,
         },
         imageId: {
