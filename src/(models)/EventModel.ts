@@ -13,7 +13,7 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         autoIncrement: true,
     },
     name: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     type: {
