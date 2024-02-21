@@ -13,7 +13,7 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         autoIncrement: true,
     },
     name: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
         unique: true,
     },
@@ -22,19 +22,19 @@ export const StudioModel = db.define<Model<IStudio>>( 'studios', {
         allowNull: true,
     },
     address: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     phone: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     email: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     website: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: true,
     },
     description: {

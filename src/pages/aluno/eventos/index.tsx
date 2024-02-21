@@ -31,10 +31,10 @@ const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Int
         compact={ true }
         title={ evt.title }
         onClick={ onClick }
-        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? 'bg-green-500' : 'bg-blue-500' }` }
+        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? '!bg-green-500' : '!bg-[#3174ad]' }` }
     >
-        <span className={ `rounded-md py-1 px-2 bg-white text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
-        <span className='text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
+        <span className={ `rounded-md py-1 px-2 !bg-white !text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
+        <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
     </Card >
 ), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
 );
@@ -207,20 +207,23 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
         <Section title='Lista de Eventos' collapsible collapseProps={ { defaultIsOpen: true } } className='w-full mb-4 rounded-md' >
             <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
-                { mainEvents?.map( evt => {
-                    let intent = 'primary'
-                    if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
-                        intent = 'success'
-                    }
-                    const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
-                    return <ButtonItem
-                        intent={ intent as Intent }
-                        evt={ evt }
-                        key={ evt.id }
-                        onClick={ () => handleSelectEvent( evt as IFullEvent ) }
-                        shouldUpdate={ shouldUpdate }
-                    />
-                } ) }
+                { !!mainEvents?.length
+                    ? mainEvents?.map( evt => {
+                        let intent = 'primary'
+                        if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
+                            intent = 'success'
+                        }
+                        const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
+                        return <ButtonItem
+                            intent={ intent as Intent }
+                            evt={ evt }
+                            key={ evt.id }
+                            onClick={ () => handleSelectEvent( evt as IFullEvent ) }
+                            shouldUpdate={ shouldUpdate }
+                        />
+                    } )
+                    : <p>Não há eventos disponíveis. Confira os filtros utilizados.</p>
+                }
             </div>
         </Section>
 

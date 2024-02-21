@@ -13,7 +13,7 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
         autoIncrement: true,
     },
     name: {
-        type: STRING,
+        type: STRING( 191 ),
         allowNull: false,
     },
     imageId: {
