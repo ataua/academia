@@ -71,10 +71,10 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
 export const getUserImage = async ( id: string ) => {
     try {
         const user = await UserModel.findByPk(
-            id, { include: [ { model: ImageModel, as: 'userImage' } ], }
+            id, { include: [ { model: ImageModel, as: 'image' } ], }
         );
         if ( !user ) throw new Err( 404, 'Não encontrado' )
-        const image = user.get( 'userImage' );
+        const image = user.get( 'image' );
         if ( !image ) throw new Err( 404, 'Não encontrado' )
         return image
     } catch ( error: any ) {

@@ -43,7 +43,7 @@ export interface IStudio {
     email: string;
     website?: string;
     description?: string;
-    adminId: string;
+    adminId?: string;
     rooms?: IFullRoom[];
     createdAt?: Date;
     updatedAt?: Date;
@@ -57,7 +57,7 @@ export interface IRoom {
     id?: number;
     name: string;
     imageId?: number;
-    studioId: number;
+    studioId?: number;
     capacity: number;
     createdAt?: Date;
     updatedAt?: Date;
@@ -76,8 +76,8 @@ export interface IEvent {
     priceType: 'monthly' | 'once';
     repeat: number;
     imageId?: number;
-    instructorId: string;
-    roomId: number;
+    instructorId?: string;
+    roomId?: number;
     start: Date;
     end: Date;
     availableSpots: number;

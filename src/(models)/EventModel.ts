@@ -38,16 +38,8 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
         type: INTEGER,
         defaultValue: 0,
     },
-    imageId: {
-        type: INTEGER,
-        allowNull: true,
-    },
     instructorId: {
         type: UUID,
-        allowNull: false,
-    },
-    roomId: {
-        type: INTEGER,
         allowNull: false,
     },
     start: {
@@ -70,11 +62,11 @@ export const EventModel = db.define<Model<IEvent>>( 'events', {
     timestamps: true,
 } )
 
-EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', } )
-RoomModel.hasMany( EventModel, { foreignKey: 'roomId', onDelete: 'CASCADE', onUpdate: 'CASCADE', as: 'roomEvents' } )
+EventModel.belongsTo( RoomModel, { foreignKey: 'roomId', as: 'room', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+RoomModel.hasMany( EventModel, { foreignKey: 'roomId', as: 'events', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 
-EventModel.belongsTo( UserModel, { foreignKey: 'instructorId', as: 'instructor' } )
-UserModel.hasMany( EventModel, { foreignKey: 'instructorId', onDelete: 'CASCADE', onUpdate: 'CASCADE', as: 'instructorEvents' } )
+EventModel.belongsTo( UserModel, { foreignKey: 'instructorId', as: 'instructor', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+UserModel.hasMany( EventModel, { foreignKey: 'instructorId', as: 'instructorEvents', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 
-// as definições das relações many to many entre user e event estão em ./AttendeeModel.ts
+// as definições das relações many to many entre user (aluno) e event estão em ./AttendeeModel.ts
 
