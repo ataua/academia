@@ -8,25 +8,33 @@ import { useState } from "react";
 const DbContent = () => {
     const { setToast } = useToaster();
     const [ isLoading, setIsLoading ] = useState( [ false, false ] );
+
     const updateDb = async () => {
+        setIsLoading( [ true, isLoading[ 1 ] ] )
         try {
             const res = await api.client.get( '/_db_/updateDb' )
             setToast( success( 'Banco de dados atualizado com sucesso.' ) )
         } catch ( error ) {
             setToast( danger( 'Erro ao atualizar o banco de dados.' ) )
             console.log( { error } )
+        } finally {
+            setIsLoading( [ true, isLoading[ 1 ] ] )
         }
     };
+
     const createDb = async () => {
+        setIsLoading( [ isLoading[ 0 ], true ] )
         try {
             const res = await api.client.get( '/_db_/createDb' )
             setToast( success( 'Banco de dados (re)criado com sucesso.' ) )
         } catch ( error ) {
             setToast( danger( 'Erro ao (re)criar o banco de dados.' ) )
             console.log( { error } )
+        } finally {
+            setIsLoading( [ isLoading[ 0 ], false ] )
         }
-
     };
+
     return (
         <div>
             <h1>Database</h1>
@@ -53,9 +61,6 @@ const DbContent = () => {
                 }
 
                 <p className="text-red-600">* CUIDADO, isso irá limpar todos os dados do banco!</p>
-
-
-
             </div>
         </div>
     );
