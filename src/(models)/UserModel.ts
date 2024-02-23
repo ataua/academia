@@ -34,10 +34,6 @@ export const UserModel = db.define<Model<IUser>>( 'users',
             type: STRING( 191 ),
             allowNull: false,
         },
-        imageId: {
-            type: INTEGER,
-            allowNull: true,
-        },
         role: {
             type: ENUM,
             values: [ 'user', 'instructor1', 'instructor2' ],

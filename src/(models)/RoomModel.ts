@@ -16,14 +16,6 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
         type: STRING( 191 ),
         allowNull: false,
     },
-    imageId: {
-        type: INTEGER,
-        allowNull: true,
-    },
-    studioId: {
-        type: INTEGER,
-        allowNull: false,
-    },
     capacity: {
         type: INTEGER,
         allowNull: false,
@@ -31,7 +23,7 @@ export const RoomModel = db.define<Model<IRoom>>( 'rooms', {
 }, {
     timestamps: true,
 } )
-RoomModel.belongsTo( StudioModel, { foreignKey: 'studioId', } )
-StudioModel.hasMany( RoomModel, { foreignKey: 'studioId', onDelete: 'CASCADE', onUpdate: 'CASCADE', } )
+RoomModel.belongsTo( StudioModel, { foreignKey: 'studioId', as: 'studio', onDelete: 'CASCADE', onUpdate: 'CASCADE' } )
+StudioModel.hasMany( RoomModel, { foreignKey: 'studioId', as: 'rooms', onDelete: 'SET NULL', onUpdate: 'CASCADE' } )
 
 
