@@ -18,7 +18,7 @@ const DbContent = () => {
             setToast( danger( 'Erro ao atualizar o banco de dados.' ) )
             console.log( { error } )
         } finally {
-            setIsLoading( [ true, isLoading[ 1 ] ] )
+            setIsLoading( [ false, isLoading[ 1 ] ] )
         }
     };
 
@@ -41,7 +41,7 @@ const DbContent = () => {
             <div className="flex flex-col m-auto gap-4">
 
                 { isLoading[ 0 ]
-                    ? <Loading size={ 50 } className='mx-auto my-4' />
+                    ? <Loading size={ 40 } className='mx-auto' />
                     : <Button
                         intent='warning'
                         text='Atualizar o banco de dados'
@@ -51,7 +51,7 @@ const DbContent = () => {
                 }
 
                 { isLoading[ 1 ]
-                    ? <Loading size={ 50 } className='mx-auto my-4' />
+                    ? <Loading size={ 40 } className='mx-auto' />
                     : <Button
                         text='(Re)criar o banco de dados*'
                         intent='danger'
