@@ -28,6 +28,10 @@
         @apply font-mooli overflow-y-auto overflow-x-hidden h-screen bg-fixed;
     }
 
+    #__next {
+        @apply min-h-full;
+    }
+
     h1,
     h2,
     h3,

@@ -1,9 +1,15 @@
 import NextAuth, { NextAuthOptions, User } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
-// import GoogleProvider from "next-auth/providers/google";
-// import EmailProvider from 'next-auth/providers/email'
 import { IFullUser } from "@/(types)/models";
 import api from "@/(lib)/axios";
+
+// import GoogleProvider from "next-auth/providers/google";
+
+// import EmailProvider from 'next-auth/providers/email'
+// import SequelizeAdapter, { models } from "@auth/sequelize-adapter";
+// import db from "@/(models)/db";
+// import { UserModel } from "@/(models)/UserModel";
+// import { createTransport } from 'nodemailer'
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -49,28 +55,40 @@ export const authOptions: NextAuthOptions = {
             }
         } ),
         // GoogleProvider( { // https://next-auth.js.org/providers/google
+        //     id: 'google-login',
         //     clientId: process.env.GOOGLE_CLIENT_ID || '',
         //     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
         //     // userinfo: {}
         // } ),
         // EmailProvider( { // https://next-auth.js.org/providers/email
-        //     server: {
-        //         host: process.env.SMTP_SERVER_HOST,
-        //         port: process.env.SMTP_SERVER_PORT,
-        //         secure: true,
-        //         auth: {
-        //             user: process.env.SMTP_SERVER_USER,
-        //             pass: process.env.SMTP_SERVER_PASSWORD
-        //         }
-        //     },
-        //     from: process.env.EMAIL_FROM,
-        //     sendVerificationRequest ( {
-        //         identifier: email,
-        //         url,
-        //         provider: { server, from }
+        // id: 'email-login
+        // server: process.env.SMTP_SERVER,
+        // from: process.env.EMAIL_FROM,
+        // sendVerificationRequest: async ( {
+        //     identifier: email,
+        //     url,
+        //     provider: { from }
+        // } ) => {
+        //     const { host } = new URL( process.env.SMTP_SERVER! )
+        //     const transport = createTransport( { host } )
+        //     await transport.sendMail( {
+        //         to: email,
+        //         from,
+        //         subject: 'Confirmação de e-mail',
+        //         html: `<a href="${ url }">Confirmar e-mail</a>`,
+        //         text: `Confirme seu e-mail: ${ url }`
         //     } )
+        // }
         // } )
     ],
+    // adapter: SequelizeAdapter(
+    //     db,
+    //         {
+    //     models: {
+    //         User: UserModel
+    //     }
+    // }
+    // ),
     callbacks: {
         jwt: async ( { token, user, account, trigger, session } ) => {
             if ( trigger === "update" ) {
@@ -78,7 +96,6 @@ export const authOptions: NextAuthOptions = {
                     ...token,
                     ...session.user
                 }
-
             }
             return {
                 ...token,
