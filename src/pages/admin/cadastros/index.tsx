@@ -20,7 +20,7 @@ import {
     H1,
     SwitchCard
 } from '@blueprintjs/core'
-import { ChangeEvent, FormEvent, useCallback, useMemo, useRef, useState } from 'react'
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ZodFormattedError } from 'zod';
 import api from '@/(lib)/axios';
 import InputPassword from '@/(components)/InputPassword';
@@ -43,13 +43,14 @@ const AdminProfileComponent = () => {
     const [ inputValue, setInputValue ] = useState( '' )
     const [ isAdmin, setIsAdmin ] = useState( false )
     const [ filterOptions, setFilterOptions ] = useState<{ isAdmin: boolean, isInstructor: boolean }>( { isAdmin: false, isInstructor: false } );
-    // const whatsappRef = useRef<HTMLInputElement>( null )
     const [ whats, setWhats ] = useState( '' )
     const [ popupData, setPopupData ] = useState( { open: false, id: '', role: '', isAdmin: false } )
     const { data: users, mutate, isLoading } = useSWR( '/users', async () => {
         const { data } = await api.client.get( '/users' )
         return data as IFullUser[]
     } )
+    const passwordRef = useRef<HTMLInputElement>( null )
+    const [ isFetching, setIsFetching ] = useState( false )
 
     const filteredUsers = useMemo( () => users?.filter( user => {
         if ( inputValue === '' ) {
@@ -153,6 +154,27 @@ const AdminProfileComponent = () => {
                 setToast( danger( 'Erro ao deletar o usuário' ) )
                 console.log( error )
             } )
+    }
+
+    const handleupdatePassword = ( id: string ) => {
+        setIsFetching( true )
+        try {
+            if ( !passwordRef.current?.value || passwordRef.current?.value?.length < 2 ) {
+                setToast( danger( 'Insira uma senha com no mínimo 6 caracteres' ) )
+                return
+            }
+            api.client.patch( `/users/${ id }`, { password: passwordRef.current?.value } )
+                .then( ( { status } ) => {
+                    if ( status === 200 || status === 204 ) {
+                        setToast( success( 'Senha alterada com sucesso' ) )
+                    }
+                } )
+        } catch ( error ) {
+            setToast( danger( 'Erro ao alterar a senha' ) )
+            console.log( error )
+        } finally {
+            setIsFetching( false )
+        }
     }
 
     return (
@@ -386,13 +408,41 @@ const AdminProfileComponent = () => {
                         Instrutor&nbsp;2
                     </Button>
                 </div>
+
+                <Section
+                    title="Mudar senha"
+                    className='w-full mb-4 p-4 rounded-md'
+                    collapsible collapseProps={ { defaultIsOpen: false } }
+                >
+                    <div
+                        className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'
+                    >
+                        <label
+                            className='block w-full p-1'
+                        >
+                            <InputPassword
+                                name="password"
+                                autoComplete="off"
+                                placeholder="Nova senha"
+                                ref={ passwordRef }
+                            />
+                            <Button
+                                text='Alterar'
+                                intent='primary'
+                                onClick={ () => handleupdatePassword( popupData.id ) }
+                                className='btn ml-auto'
+                            />
+                        </label>
+                    </div>
+                </Section>
+
                 <Section
                     title="Excluir cadastro"
                     className='w-full mb-4 p-4 rounded-md'
                     collapsible collapseProps={ { defaultIsOpen: false } }
                 >
-                    <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-sky-200'>
-                        <label
+                    <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-red-200'>
+                        <div
                             className='block w-full p-1'
                         >
                             <span>Clique no botão &quot;Excluir&quot; para excluir esse usuário permanentemente.</span>
@@ -402,7 +452,7 @@ const AdminProfileComponent = () => {
                                 onClick={ () => handleDeleteProfile( popupData.id ) }
                                 className='btn ml-auto'
                             />
-                        </label>
+                        </div>
                     </div>
                 </Section>
             </Dialog >

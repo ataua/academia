@@ -27,10 +27,17 @@ export const getServerSideProps = ( async ( context ) => {
     const studios = await api.server( context )
         .get( `/studios` )
         .then( ( { data } ) => data )
-    return { props: { studios } }
-} ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
+    const rooms: IFullRoom[] = []
+    studios.forEach( ( st: IFullStudio ) => {
+        st?.rooms?.forEach( stRoom => {
+            if ( !rooms.some( r => r.id === stRoom.id ) )
+                rooms.push( stRoom )
+        } )
+    } )
+    return { props: { studios, rooms } }
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[], rooms: IFullRoom[] }>
 
-const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+const InstructorClassesComponent = ( { studios, rooms }: { studios: IFullStudio[], rooms: IFullRoom[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const nameRef = useRef<HTMLInputElement>( null )
@@ -72,6 +79,10 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
             // eventos de outros instrutores na sala atual
             ...( ( instructorId !== session?.user?.id || roomId !== selectedRoom?.id ) && {
                 className: '!bg-red-600'
+            } ),
+            // eventos do instrutor atual enm outras salas
+            ...( ( instructorId === session?.user?.id && roomId !== selectedRoom?.id ) && {
+                className: '!bg-violet-400'
             } ),
         }
     ), [ selectedRoom?.id, session?.user?.id ] )
@@ -360,6 +371,10 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                 ? <DnDCalendar
                     selectable={ true }
                     onSelectSlot={ handleCreateEvent }
+                    resizableAccessor={ isResizable }
+                    resizable={ true }
+                    onEventResize={ handleChangeEvent }
+                    onEventDrop={ handleChangeEvent }
                     onDoubleClickEvent={ handleDeleteEvent }
                     enableAutoScroll={ true }
                     resourceTitleAccessor={ event => ( event as IFullEvent ).title }
@@ -381,10 +396,6 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
                     timeslots={ 2 }
                     allDayAccessor={ () => false }
                     showAllEvents={ false }
-                    resizable={ true }
-                    resizableAccessor={ isResizable }
-                    onEventResize={ handleChangeEvent }
-                    onEventDrop={ handleChangeEvent }
                     className="w-full h-full"
                 />
                 : <p className='p-4 text-center'>Selecione uma sala</p>
@@ -394,9 +405,9 @@ const InstructorClassesComponent = ( { studios }: { studios: IFullStudio[] } ) =
     </>
 }
 
-const InstructorClasses = ( { studios }: { studios: IFullStudio[] } ) => (
+const InstructorClasses = ( { studios, rooms }: { studios: IFullStudio[], rooms: IFullRoom[] } ) => (
     <WithAuth role='instructor'>
-        <InstructorClassesComponent studios={ studios } />
+        <InstructorClassesComponent studios={ studios } rooms={ rooms } />
     </WithAuth>
 )
 
