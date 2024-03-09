@@ -13,7 +13,6 @@ import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
-import Loading from '@/(components)/Loading';
 
 export const getServerSideProps = ( async ( context ) => {
     const [ instructors, studios ] = await Promise.all( [

@@ -28,19 +28,26 @@ export const getServerSideProps = ( async ( context ) => {
     const studios = await api.server( context )
         .get( `/studios` )
         .then( ( { data } ) => data )
-    return { props: { studios } }
-} ) satisfies GetServerSideProps<{ studios: IFullStudio[] }>
+    const rooms: IFullRoom[] = []
+    studios.forEach( ( st: IFullStudio ) => {
+        st?.rooms?.forEach( stRoom => {
+            if ( !rooms.some( r => r.id === stRoom.id ) )
+                rooms.push( stRoom )
+        } )
+    } )
+    return { props: { studios, rooms } }
+} ) satisfies GetServerSideProps<{ studios: IFullStudio[], rooms: IFullRoom[] }>
 
-const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) => {
+const InstructorEventsComponent = ( { studios, rooms }: { studios: IFullStudio[], rooms: IFullRoom[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const nameRef = useRef<HTMLInputElement>( null )
     const eventForm = useRef<HTMLFormElement>( null )
-    const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
+    const priceRef = useRef<any>( null )
+    const createSpotsRef = useRef<HTMLInputElement>( null )
     const [ eventPopup, setEventPopup ] = useState<{ show: boolean, event: IFullEvent | undefined }>( { show: false, event: undefined } )
     const [ selectedRoom, setSelectedRoom ] = useState<IFullRoom | undefined>( undefined )
-    const [ priceInputValue, setPriceInputValue ] = useState( '250,00' )
-    const [ availableSpots, setAvailableSpots ] = useState( '20' )
+    const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
     const { data: events, mutate } = useSWR<IFullEvent[]>( 'events',
         () => api.client.get( '/events?type=meeting' )
             .then( ( { data } ) => data
@@ -126,13 +133,13 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
 
         const newEvent: IEvent = {
             name: nameRef.current?.value as string,
-            price: Number( priceInputValue.replace( /\D/g, '' ) ),
+            price: Number( priceRef.current.value.replace( /\D/g, '' ) ),
             roomId: selectedRoom?.id as number,
             type: 'meeting',
             priceType: 'monthly',
             repeat: 0,
             instructorId: session!.user.id,
-            availableSpots: parseInt( availableSpots ),
+            availableSpots: createSpotsRef.current ? parseInt( createSpotsRef.current?.value ) : 0,
             isAuthorized: session?.user?.role === 'instructor2' || session?.user?.isAdmin || false,
             start: startTime,
             end: endTime,
@@ -151,7 +158,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                 } )
         }
 
-    }, [ availableSpots, hasTimeConflict, mutate, priceInputValue, selectedRoom?.id, session, setToast ] );
+    }, [ hasTimeConflict, mutate, selectedRoom?.id, session, setToast ] );
 
     const handleChangeEvent = useCallback( ( { event: evt, start, end }: EventInteractionArgs<object> ): void | false => {
         if ( start >= end ) {
@@ -169,8 +176,6 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         mutate()
                     }
                 } )
-        } else {
-            setToast( danger( 'Horário indisponível' ) )
         }
     }, [ hasTimeConflict, mutate, setToast ] );
 
@@ -223,6 +228,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     const isResizable = useCallback( ( event: object ) => ( event as IFullEvent ).instructorId === session?.user.id, [ session?.user.id ] )
 
     const handleSelectEvent = useCallback( ( event: object, e: SyntheticEvent<HTMLElement, Event> ) => {
+        e.stopPropagation()
         e.preventDefault()
         if ( ( event as IFullEvent ).instructorId === session?.user.id ) {
             setEventPopup( { show: true, event: event as IFullEvent } )
@@ -269,8 +275,8 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         <input
                             type='number'
                             name='availableSpots'
-                            value={ availableSpots }
-                            onChange={ e => setAvailableSpots( e.target.value ) }
+                            ref={ createSpotsRef }
+                            defaultValue={ 20 }
                             className='w-[6rem]'
                         />
                     </label>
@@ -281,9 +287,9 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                         <ReactInputMask
                             name='price'
                             mask='999,00'
-                            value={ priceInputValue }
-                            onChange={ e => setPriceInputValue( e.target.value ) }
-                            maskChar=''
+                            defaultValue={ '250,00' }
+                            ref={ priceRef }
+                            maskChar='0'
                             className='w-[6rem]'
                         />
                     </label>
@@ -361,7 +367,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
             <Divider />
 
             <div className='px-4 w-full flex flex-col gap-2 content-center justify-between'>
-                <span className=''>*clique num espaço livre para criar novo evento. Selecione um intervalo de tempo (clique e arraste) para definir o horário total do evento.</span>
+                <span className=''>* clique num espaço livre para criar novo evento. Selecione um intervalo de tempo (clique e arraste) para definir o horário total do evento.</span>
                 <span className=''>** arraste as bodas do evento para cima ou para baixo para alterar o horário de início ou fim.</span>
                 <span className=''>*** clique no evento para editá-lo; clique e arraste para alterar seu horário</span>
             </div>
@@ -434,6 +440,14 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             className='w-full'
                         />
                     </label>
+                    <div className='flex flex-row nowrap'>
+                        <span className='w-20'>Estúdio: </span>
+                        <span className='flex flex-row gap-2'>{ studios?.find( st => st.rooms?.some( room => room.id === eventPopup.event?.roomId ) )?.name }</span>
+                    </div>
+                    <div className='flex flex-row nowrap'>
+                        <span className='w-20'>Sala: </span>
+                        <span className='flex flex-row gap-2'>{ rooms?.find( room => room.id === eventPopup.event?.roomId )?.name }</span>
+                    </div>
 
                     <label>
                         <span className='w-20'>Descrição: </span>
@@ -451,7 +465,6 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                                 type='number'
                                 name='availableSpots'
                                 defaultValue={ eventPopup.event!.availableSpots }
-                                onChange={ e => setAvailableSpots( e.target.value ) }
                                 className='w-[6rem] -ml-[16px]'
                             />
                         </label>
@@ -461,6 +474,7 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
                             <ReactInputMask
                                 mask='999,00'
                                 name='price'
+                                maskChar='0'
                                 defaultValue={ eventPopup.event!.price }
                                 className='w-28 ml-auto'
                             />
@@ -494,9 +508,9 @@ const InstructorEventsComponent = ( { studios }: { studios: IFullStudio[] } ) =>
     </>
 }
 
-const InstructorEvents = ( { studios }: { studios: IFullStudio[] } ) => (
+const InstructorEvents = ( { studios, rooms }: { studios: IFullStudio[], rooms: IFullRoom[] } ) => (
     <WithAuth role='instructor'>
-        <InstructorEventsComponent studios={ studios } />
+        <InstructorEventsComponent studios={ studios } rooms={ rooms } />
     </WithAuth>
 )
 
