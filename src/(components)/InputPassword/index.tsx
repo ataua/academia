@@ -1,5 +1,5 @@
 import { Button, Icon, InputGroup } from "@blueprintjs/core"
-import { useState } from "react"
+import { forwardRef, useState } from "react"
 import { TbEye, TbEyeClosed } from "react-icons/tb"
 
 const Visibility = ( { onClick }: { onClick: () => void } ) => {
@@ -18,21 +18,38 @@ const Visibility = ( { onClick }: { onClick: () => void } ) => {
     )
 }
 
-const InputPassword = ( { name, autoComplete, placeholder, className }: { name: string, autoComplete?: string, placeholder?: string, className?: string } ) => {
-    const [ pwdType, setPwdType ] = useState( 'password' )
-    const handleClick = () => {
-        setPwdType( pwdType === 'password' ? 'text' : 'password' )
-    }
+const InputPassword = forwardRef(
+    function InputPWD (
+        {
+            name,
+            autoComplete,
+            placeholder,
+            className
+        }: {
+            name: string,
+            autoComplete?: string,
+            placeholder?: string,
+            className?: string
+        },
+        ref?: any
+    ) {
+        const [ pwdType, setPwdType ] = useState( 'password' )
+        const handleClick = () => {
+            setPwdType( pwdType === 'password' ? 'text' : 'password' )
+        }
 
-    return ( <div className='flex flex-row gap-2 w-full'>
-        <input
-            name={ name }
-            type={ pwdType }
-            autoComplete={ autoComplete }
-            placeholder={ placeholder }
-            className={ `!w-full ${ className }` }
-        />
-        <Visibility onClick={ handleClick } />
-    </div> )
-}
+        return ( <div className='flex flex-row gap-2 w-full' >
+            <input
+                name={ name }
+                type={ pwdType }
+                autoComplete={ autoComplete }
+                placeholder={ placeholder }
+                className={ `!w-full ${ className }` }
+                ref={ ref }
+            />
+            <Visibility onClick={ handleClick } />
+        </div > )
+    }
+)
+
 export default InputPassword

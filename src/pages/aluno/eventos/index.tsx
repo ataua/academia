@@ -13,7 +13,6 @@ import useSWR from 'swr';
 import { useSession } from 'next-auth/react';
 import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
-import Loading from '@/(components)/Loading';
 
 export const getServerSideProps = ( async ( context ) => {
     const [ instructors, studios ] = await Promise.all( [
@@ -55,7 +54,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId)?.name } - ${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         },

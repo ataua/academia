@@ -17,10 +17,6 @@ const dbOptions = {
     dialectModule: DB_DIALECT === 'postgres' ? pg : mysql2
 };
 
-// if ( !dbOptions.dialectModule ) {
-//     delete dbOptions.dialectModule;
-// }
-
 const db = new Sequelize(
     DB_NAME,
     DB_USERNAME,

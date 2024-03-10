@@ -84,27 +84,16 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             setSelectedInstructor( instructors.find( instr => instr.id === id ) )
         }
     }
+
     const handleSelectStudio = ( id: number ) => {
         if ( selectedStudio?.id === id ) {
             setSelectedStudio( undefined )
         } else {
-            setSelectedStudio( studios.find( studio => studio.id === id ) )
+            const studio = studios.find( studio => studio.id === id )
+            setSelectedStudio( studio )
         }
+        setSelectedInstructor( undefined )
     }
-
-    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
-        // Define estilos dos eventos
-        {
-            // eventos do usuário atual
-            ...( !!userEvents?.find( evt => evt.id === id ) && {
-                className: '!bg-green-500'
-            } ),
-            // eventos com vagas esgotadas
-            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
-                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
-            } ),
-        }
-    ), [ userEvents ] )
 
     const events = useMemo(
         () => {
@@ -121,11 +110,41 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.name } - ${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         }, [ mainEvents, selectedInstructor, selectedStudio ]
     )
+
+    const availableInstructors = useMemo(
+        () => {
+            let filtered = instructors
+            if ( selectedStudio ) {
+                filtered = filtered?.filter( instr =>
+                    mainEvents.some( evt =>
+                        selectedStudio?.rooms?.some( room => room.id === evt.roomId && evt.instructorId === instr.id )
+                    )
+                );
+            }
+            return filtered
+        },
+        [ instructors, mainEvents, selectedStudio ]
+    )
+
+    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
+        // Define estilos dos eventos
+        {
+            // eventos do usuário atual
+            ...( !!userEvents?.find( evt => evt.id === id ) && {
+                className: '!bg-green-500'
+            } ),
+            // eventos com vagas esgotadas
+            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
+                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
+            } ),
+        }
+    ), [ userEvents ] )
+
 
     const dayPropGetter = useCallback( ( day: any ) => ( {
         ...( day.getDay() === 0 && {
@@ -171,7 +190,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                     <div
                         className="flex gap-2 flex-wrap"
                     >
-                        { instructors?.map( ( { id, name, lastName } ) => (
+                        { availableInstructors?.map( ( { id, name, lastName } ) => (
                             <Button
                                 key={ id }
                                 className='btn'
@@ -207,29 +226,32 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
 
             <div className='w-full flex flex-row gap-6 content-center'>
                 <div className='w-full flex flex-row gap-6 content-center'>
-                    <Calendar
-                        selectable={ false }
-                        onSelectEvent={ handleSelectEvent }
-                        resourceTitleAccessor={ event => ( event as IFullEvent ).title }
-                        resourceIdAccessor={ event => ( event as IEvent ).id }
-                        localizer={ localizer }
-                        events={ events }
-                        culture='pt-br'
-                        eventPropGetter={ eventPropGetter }
-                        dayPropGetter={ dayPropGetter }
-                        messages={ messages }
-                        defaultView="week"
-                        views={ [ 'week' ] }
-                        formats={ formats }
-                        min={ start }
-                        max={ end }
-                        dayLayoutAlgorithm='no-overlap'
-                        step={ 15 }
-                        timeslots={ 2 }
-                        allDayAccessor={ () => false }
-                        showAllEvents={ false }
-                        className="w-full"
-                    />
+                    { selectedInstructor
+                        ? <Calendar
+                            selectable={ false }
+                            onSelectEvent={ handleSelectEvent }
+                            resourceTitleAccessor={ event => ( event as IFullEvent ).title }
+                            resourceIdAccessor={ event => ( event as IEvent ).id }
+                            localizer={ localizer }
+                            events={ events }
+                            culture='pt-br'
+                            eventPropGetter={ eventPropGetter }
+                            dayPropGetter={ dayPropGetter }
+                            messages={ messages }
+                            defaultView="week"
+                            views={ [ 'week' ] }
+                            formats={ formats }
+                            min={ start }
+                            max={ end }
+                            dayLayoutAlgorithm='no-overlap'
+                            step={ 15 }
+                            timeslots={ 2 }
+                            allDayAccessor={ () => false }
+                            showAllEvents={ false }
+                            className="w-full"
+                        />
+                        : <p className='p-4 text-center'>Selecione um instrutor</p>
+                    }
                 </div>
             </div>
 
