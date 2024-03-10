@@ -54,7 +54,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId)?.name } - ${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         },
