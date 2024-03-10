@@ -18,7 +18,7 @@ const DbContent = () => {
             setToast( danger( 'Erro ao atualizar o banco de dados.' ) )
             console.log( { error } )
         } finally {
-            setIsLoading( [ true, isLoading[ 1 ] ] )
+            setIsLoading( [ false, isLoading[ 1 ] ] )
         }
     };
 
