@@ -84,15 +84,15 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             setSelectedInstructor( instructors.find( instr => instr.id === id ) )
         }
     }
+
     const handleSelectStudio = ( id: number ) => {
         if ( selectedStudio?.id === id ) {
             setSelectedStudio( undefined )
-            setSelectedInstructor( undefined )
         } else {
             const studio = studios.find( studio => studio.id === id )
             setSelectedStudio( studio )
-            setSelectedInstructor( undefined )
         }
+        setSelectedInstructor( undefined )
     }
 
     const events = useMemo(
@@ -110,7 +110,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.name } - ${ evt.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         }, [ mainEvents, selectedInstructor, selectedStudio ]
