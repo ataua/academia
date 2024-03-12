@@ -77,9 +77,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
     )
 
     const mainEvents = useMemo( () => {
-        if ( !events ) return []; // Retorna um array vazio se events for undefined
-
-        return events.filter( ev => {
+        return events?.filter( ev => {
             // Verifica se selectedStudio e selectedInstructor são undefined
             const isStudioMatch = !selectedStudio || selectedStudio?.rooms?.some( room => room.id === ev.roomId );
             const isInstructorMatch = !selectedInstructor || ev.instructorId === selectedInstructor.id;
@@ -207,17 +205,14 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             <div className='px-4 w-full flex flex-col gap-2 content-center p-2'>
                 { !!mainEvents?.length
                     ? mainEvents?.map( evt => {
-                        let intent = 'primary'
-                        if ( !!userEvents?.find( userEvt => userEvt.id === evt.id ) ) {
-                            intent = 'success'
-                        }
-                        const shouldUpdate: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
+                        const isEnrolled: boolean = !!userEvents?.find( userEvt => userEvt.id === evt.id )
+                        const intent = isEnrolled ? 'success' : 'primary'
                         return <ButtonItem
                             intent={ intent as Intent }
                             evt={ evt }
                             key={ evt.id }
                             onClick={ () => handleSelectEvent( evt as IFullEvent ) }
-                            shouldUpdate={ shouldUpdate }
+                            shouldUpdate={ isEnrolled }
                         />
                     } )
                     : <p>Não há eventos disponíveis. Confira os filtros utilizados.</p>

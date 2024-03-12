@@ -29,6 +29,7 @@ export const getEvents = async ( query?: any ) => {
             where: {
                 end: { [ Op.gt ]: new Date() },
                 ...query,
+                ...( query.isAuthorized === 'true' && { isAuthorized: true } )
             },
             include: [
                 {
