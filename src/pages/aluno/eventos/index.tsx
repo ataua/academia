@@ -54,7 +54,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId)?.name } - ${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
+                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.name } - ${ evt.name } - ${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         },
@@ -76,19 +76,18 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
         { fallbackData: [] }
     )
 
-    const mainEvents = useMemo(
-        () => {
-            let filtered = events
-            if ( filtered?.length && !!selectedStudio?.id ) {
-                filtered = filtered?.filter( ( evt: IFullEvent ) => evt.roomId === ( selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.id ) )
-            }
-            if ( filtered?.length && !!selectedInstructor?.id ) {
-                filtered = filtered?.filter( ( evt: IFullEvent ) => evt.instructorId === selectedInstructor.id )
-            }
-            return filtered
-        },
-        [ events, selectedStudio?.id, selectedStudio?.rooms, selectedInstructor?.id ]
-    )
+    const mainEvents = useMemo( () => {
+        if ( !events ) return []; // Retorna um array vazio se events for undefined
+
+        return events.filter( ev => {
+            // Verifica se selectedStudio e selectedInstructor são undefined
+            const isStudioMatch = !selectedStudio || selectedStudio?.rooms?.some( room => room.id === ev.roomId );
+            const isInstructorMatch = !selectedInstructor || ev.instructorId === selectedInstructor.id;
+
+            // Retorna true se ambos os filtros forem verdadeiros ou se selectedStudio/selectedInstructor forem undefined
+            return isStudioMatch && isInstructorMatch;
+        } );
+    }, [ events, selectedStudio, selectedInstructor ] );
 
     const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
         if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
