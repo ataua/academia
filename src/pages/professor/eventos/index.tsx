@@ -78,7 +78,7 @@ const InstructorEventsComponent = ( { studios, rooms }: { studios: IFullStudio[]
     const eventPropGetter = useCallback( ( { instructorId, roomId, isAuthorized }: any ) => (
         // Define estilos dos eventos
         {
-            // eventos de outros instrutores na sala atual
+            // eventos de outros professores na sala atual
             ...( instructorId !== session?.user?.id && {
                 className: '!bg-red-500'
             } ),

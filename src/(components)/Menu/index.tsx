@@ -89,17 +89,17 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
             { session?.user?.role.startsWith( 'instructor' ) && (
                 <>
                     <li className='w-100 text-center'>
-                        <H3 className='!text-b1'>Instrutor</H3>
+                        <H3 className='!text-b1'>Professor</H3>
                     </li>
 
                     <li>
-                        <Link href='/instrutor/agenda'>
+                        <Link href='/professor/agenda'>
                             <Button
                                 type='button'
                                 intent='primary'
                                 fill large
                                 icon={ <FaCalendarDay /> }
-                                className={ `btn w-full ${ pathname === '/instrutor/agenda' && 'currentpath' }` }
+                                className={ `btn w-full ${ pathname === '/professor/agenda' && 'currentpath' }` }
                                 text='Agenda'
                                 onClick={ onClick }
                             />
@@ -107,13 +107,13 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                     </li>
 
                     <li>
-                        <Link href='/instrutor/aulas'>
+                        <Link href='/professor/aulas'>
                             <Button
                                 type='button'
                                 intent='primary'
                                 fill large
                                 icon={ <MdOutlineSelfImprovement size={ 24 } /> }
-                                className={ `btn w-full ${ pathname === '/instrutor/aulas' && 'currentpath' }` }
+                                className={ `btn w-full ${ pathname === '/professor/aulas' && 'currentpath' }` }
                                 text='Cadastrar Aulas'
                                 onClick={ onClick }
                             />
@@ -122,13 +122,13 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                     </li>
 
                     <li>
-                        <Link href='/instrutor/eventos'>
+                        <Link href='/professor/eventos'>
                             <Button
                                 type='button'
                                 intent='primary'
                                 fill large
                                 icon={ <FaCalendarPlus /> }
-                                className={ `btn w-full ${ pathname === '/instrutor/eventos' && 'currentpath' }` }
+                                className={ `btn w-full ${ pathname === '/professor/eventos' && 'currentpath' }` }
                                 text='Cadastrar Eventos'
                                 onClick={ onClick }
                             />
