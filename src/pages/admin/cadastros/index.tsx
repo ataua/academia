@@ -279,8 +279,8 @@ const AdminProfileComponent = () => {
                             onChange={ handleChangeRole }
                         >
                             <Radio label="Aluno" value="user" />
-                            <Radio label="Instrutor 1" value="instructor1" />
-                            <Radio label="Instrutor 2" value="instructor2" />
+                            <Radio label="Professor 1" value="instructor1" />
+                            <Radio label="Professor 2" value="instructor2" />
                         </RadioGroup>
                         <SwitchCard
                             checked={ isAdmin }
@@ -328,7 +328,7 @@ const AdminProfileComponent = () => {
                         alignIndicator='right'
                         compact={ true }
                         onChange={ () => setFilterOptions( ( prev ) => ( { ...prev, isInstructor: !prev.isInstructor } ) ) }
-                        label='Instrutor: '
+                        label='Professor: '
                         className='px-2 w-fit'
                         elevation={ 1 }
                     />
@@ -399,13 +399,13 @@ const AdminProfileComponent = () => {
                         className='btn '
                         disabled={ popupData.role === "instructor1" }
                         onClick={ () => changeRole( popupData.id, "instructor1" ) }>
-                        Instrutor&nbsp;1
+                        Professor&nbsp;1
                     </Button>
                     <Button intent='primary'
                         className='btn '
                         disabled={ popupData.role === "instructor2" }
                         onClick={ () => changeRole( popupData.id, "instructor2" ) }>
-                        Instrutor&nbsp;2
+                        Professor&nbsp;2
                     </Button>
                 </div>
 

@@ -186,7 +186,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
 
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-orange-200' >
                 <div className='w-full flex flex-col'>
-                    <H5 className='w-full'>Instrutor</H5>
+                    <H5 className='w-full'>Professor</H5>
                     <div
                         className="flex gap-2 flex-wrap"
                     >
@@ -250,7 +250,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                             showAllEvents={ false }
                             className="w-full"
                         />
-                        : <p className='p-4 text-center'>Selecione um instrutor</p>
+                        : <p className='p-4 text-center'>Selecione um professor</p>
                     }
                 </div>
             </div>

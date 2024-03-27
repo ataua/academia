@@ -3,7 +3,7 @@ import api from "@/(lib)/axios"
 import fullName from "@/(lib)/fullname"
 import { end, formats, localizer, messages, start } from "@/(lib)/calendar"
 import { IFullEvent, IFullUser } from "@/(types)/models"
-import { Checkbox, Dialog, Divider, H1,  Section } from "@blueprintjs/core"
+import { Checkbox, Dialog, Divider, H1, Section } from "@blueprintjs/core"
 import { useSession } from "next-auth/react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Calendar } from "react-big-calendar"
@@ -79,7 +79,7 @@ const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } 
 
     return (
         <>
-            <H1>Agenda - Instrutor</H1>
+            <H1>Agenda - Professor</H1>
             <Section
                 title='Calendário'
                 className='rounded-md mb-4'

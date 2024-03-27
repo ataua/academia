@@ -168,7 +168,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     </Card>
 
                     <Card elevation={ 2 }>
-                        <H5 className='text-b1'>Instrutor</H5>
+                        <H5 className='text-b1'>Professor</H5>
                         <div className="flex flex-row gap-2">
                             { instructors.map( ( { id, name, lastName } ) => (
                                 <Button
@@ -224,7 +224,7 @@ const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], 
                     { !!eventPopupData.event && ( <>
                         <h3>{ eventPopupData?.event?.name }</h3>
                         <p>{ eventPopupData?.event?.description }</p>
-                        <p className='flex'>Instrutor:&nbsp;<span className="text-b1">{ fullName(
+                        <p className='flex'>Professor:&nbsp;<span className="text-b1">{ fullName(
                             ( instructors.find(
                                 ( inst ) => inst.id === eventPopupData?.event?.instructorId
                             ) as IFullUser )?.name,

@@ -102,7 +102,7 @@ const UserScheduleComponent = () => {
             >
                 <H1>{ eventPopup.event?.name }</H1>
                 {/* @ts-ignore */ }
-                { eventPopup.event?.instructor && <H2>Instrutor: { fullName( eventPopup.event?.instructor?.name, eventPopup.event?.instructor?.lastName ) }</H2> }
+                { eventPopup.event?.instructor && <H2>Professor: { fullName( eventPopup.event?.instructor?.name, eventPopup.event?.instructor?.lastName ) }</H2> }
                 <p>{ eventPopup.event?.description }</p>
                 <p className='flex flex-row'>Data: &nbsp;<span className="text-b1">
                     { eventPopup.event?.start.getDate() } /

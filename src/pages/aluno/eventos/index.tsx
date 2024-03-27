@@ -92,9 +92,9 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 204 ) {
-                        setEventPopup( { show: false, event: undefined } )
-                        mutateUserEvents()
                         mutateMainEvents()
+                        mutateUserEvents()
+                        setEventPopup( { show: false, event: undefined } )
                     } else {
                         setToast( danger( 'Erro ao cancelar evento' ) )
                         console.log( data )
@@ -108,9 +108,9 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
                 .then( ( { status, data } ) => {
                     if ( status === 200 || status === 201 ) {
-                        setEventPopup( { show: false, event: undefined } )
-                        mutateUserEvents()
                         mutateMainEvents()
+                        mutateUserEvents()
+                        setEventPopup( { show: false, event: undefined } )
                     } else {
                         setToast( danger( 'Erro ao agendar evento' ) )
                         console.log( data )
@@ -182,7 +182,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
 
             <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
                 <div className='w-full flex flex-col'>
-                    <H5 className='w-full'>Instrutor</H5>
+                    <H5 className='w-full'>Professor</H5>
                     <div
                         className="flex gap-2 flex-wrap"
                     >
