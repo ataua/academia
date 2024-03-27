@@ -96,6 +96,12 @@ interface IFullEvent extends IEvent {
         name: string;
         lastName: string;
     }
+    room?: {
+        name: string;
+        studio?: {
+            name: string;
+        }
+    }
 }
 
 export interface IAttendee {

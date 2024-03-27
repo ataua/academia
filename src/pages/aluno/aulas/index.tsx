@@ -18,20 +18,32 @@ export const getServerSideProps = ( async ( context ) => {
 
     const instructorsReq = await api.server( context ).get( `/instructors` )
     const studiosReq = await api.server( context ).get( `/studios` )
-    const mainEventsReq = await api.server( context ).get( `/events?type=class` )
 
-    const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq, mainEventsReq ] ).then( ( [ instructors, studios, mainEvents ] ) => [ instructors.data, studios.data, mainEvents.data ] )
-    return { props: { instructors, studios, mainEvents } }
-} ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] }>
+    const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq ] ).then( ( [ instructors, studios ] ) => [ instructors.data, studios.data ] )
+    return { props: { instructors, studios } }
+} ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
-const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => {
+const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
+    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events?type=class` )
+            .then( ( { data } ) => data
+                .map( ( evt: IFullEvent ) => ( {
+                    ...evt,
+                    start: new Date( evt.start ),
+                    end: new Date( evt.end ),
+                    title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
+                    allDay: false
+                } ) ) )
+        , { fallbackData: [] }
+    )
+
+    const { data: mainEvents = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>( 'mainEvents',
+        () => api.client.get( `/events?type=class&isAuthorized=true` )
             .then( ( { data } ) => data
                 .map( ( evt: IFullEvent ) => ( {
                     ...evt,
@@ -48,6 +60,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             api.client.delete( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 204 ) {
+                        mutateMainEvents()
                         mutateUserEvents()
                     } else {
                         setToast( danger( 'Erro ao cancelar aula' ) )
@@ -65,6 +78,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             api.client.post( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 201 ) {
+                        mutateMainEvents()
                         mutateUserEvents()
                     } else {
                         setToast( danger( 'Erro ao agendar aula' ) )
@@ -75,7 +89,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                     console.log( error )
                 } )
         }
-    }, [ mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
 
     const handleSelectInstructor = ( id: string ) => {
         if ( selectedInstructor?.id === id ) {
@@ -110,7 +124,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.name } - ${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - Sala: ${ evt.room?.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         }, [ mainEvents, selectedInstructor, selectedStudio ]
@@ -261,12 +275,11 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
     </>
 }
 
-const UserClasses = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => (
+const UserClasses = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => (
     <WithAuth role='user'>
         <Classes
             instructors={ instructors }
             studios={ studios }
-            mainEvents={ mainEvents }
         />
     </WithAuth>
 )

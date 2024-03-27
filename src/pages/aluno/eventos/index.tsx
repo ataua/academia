@@ -34,6 +34,7 @@ const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Int
     >
         <span className={ `rounded-md py-1 px-2 !bg-white !text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
         <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
+        <span className='!text-white'>{ `${ evt.room?.studio?.name }, sala ${ evt.room?.name } ` }</span>
     </Card >
 ), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
 );
