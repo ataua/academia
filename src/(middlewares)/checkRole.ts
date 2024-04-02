@@ -19,7 +19,7 @@ const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiReq
         return NextResponse.next()
 
     } catch ( error: any ) {
-        throw new Err( error?.code || 500, error?.message || error )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
     }
 }
 
