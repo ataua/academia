@@ -13,9 +13,14 @@ import { GetServerSideProps } from "next"
 import Loading from "@/(components)/Loading"
 
 export const getServerSideProps = ( async ( context ) => {
-    const token = await getToken( { req: context.req, secret: process.env.NEXTAUTH_SECRET } )
-    const { data } = await api.server( context ).get<IFullEvent[]>( `/instructors/${ token?.id }/events` )
-    return { props: { events: data } }
+    try {
+        const token = await getToken( { req: context.req, secret: process.env.NEXTAUTH_SECRET } )
+        const { data } = await api.server( context ).get<IFullEvent[]>( `/instructors/${ token?.id }/events` )
+        return { props: { events: data } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { events: [] } }
+    }
 } ) satisfies GetServerSideProps<{ events: IFullEvent[] }>
 
 const InstructorScheduleComponent = ( { events = [] }: { events: IFullEvent[] } ) => {

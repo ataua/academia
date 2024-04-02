@@ -20,15 +20,21 @@ import { GetServerSideProps } from "next";
 import fullName from "@/(lib)/fullname";
 
 export const getServerSideProps = ( async ( context ) => {
-    const studiosRequest = api.server( context )
-        .get( `/studios` )
-        .then( ( { data } ) => data )
-    const instructorsRequest = api.server( context )
-        .get( `/instructors` )
-        .then( ( { data } ) => data )
-    const [ studios, instructors ] = await Promise.all( [ studiosRequest, instructorsRequest ] )
-        .then( ( [ studios, instructors ] ) => [ studios, instructors ] )
-    return { props: { studios, instructors } }
+    try {
+
+        const studiosRequest = api.server( context )
+            .get( `/studios` )
+            .then( ( { data } ) => data )
+        const instructorsRequest = api.server( context )
+            .get( `/instructors` )
+            .then( ( { data } ) => data )
+        const [ studios, instructors ] = await Promise.all( [ studiosRequest, instructorsRequest ] )
+            .then( ( [ studios, instructors ] ) => [ studios, instructors ] )
+        return { props: { studios, instructors } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { studios: [], instructors: [] } }
+    }
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[], instructors: IFullUser[] }>
 
 const AdminEventContent = ( { studios, instructors }: { studios: IFullStudio[], instructors: IFullUser[] } ) => {

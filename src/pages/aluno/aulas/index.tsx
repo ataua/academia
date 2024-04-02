@@ -15,12 +15,16 @@ import { danger, useToaster } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
+    try {
+        const instructorsReq = await api.server( context ).get( `/instructors` )
+        const studiosReq = await api.server( context ).get( `/studios` )
 
-    const instructorsReq = await api.server( context ).get( `/instructors` )
-    const studiosReq = await api.server( context ).get( `/studios` )
-
-    const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq ] ).then( ( [ instructors, studios ] ) => [ instructors.data, studios.data ] )
-    return { props: { instructors, studios } }
+        const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq ] ).then( ( [ instructors, studios ] ) => [ instructors.data, studios.data ] )
+        return { props: { instructors, studios } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { instructors: [], studios: [] } }
+    }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
 const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {

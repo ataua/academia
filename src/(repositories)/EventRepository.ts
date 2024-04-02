@@ -37,17 +37,17 @@ export const getEvents = async ( query?: any ) => {
                 {
                     model: UserModel,
                     as: 'instructor',
-                    attributes: [ 'name', 'lastName' ]
+                    attributes: [ 'id', 'name', 'lastName' ]
                 },
                 {
                     model: RoomModel,
                     as: 'room',
-                    attributes: [ 'name' ],
+                    attributes: [ 'id', 'name' ],
                     include: [
                         {
                             model: StudioModel,
                             as: 'studio',
-                            attributes: [ 'name' ]
+                            attributes: [ 'id', 'name' ]
                         }
                     ]
                 }
