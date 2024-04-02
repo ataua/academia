@@ -5,7 +5,7 @@ import type { GetServerSideProps } from 'next'
 import { Button, Card, Dialog, Divider, H1, H2, H5, Intent, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
@@ -40,13 +40,15 @@ const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Int
 
 ButtonItem.displayName = 'ButtonItem';
 
-const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
+const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
-    const [ eventPopup, setEventPopup ] = useState( { show: false, event: undefined as IFullEvent | undefined } )
     const { setToast } = useToaster()
+
+    const [ eventPopup, setEventPopup ] = useState( { show: false, event: undefined as IFullEvent | undefined } )
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
+
+    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
         'userEvents',
         async () => {
             const { data } = await api.client.get( `/users/${ session?.user.id }/events` )
@@ -58,10 +60,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
         },
-        { fallbackData: [] }
+        { dedupingInterval: 800 }
     )
 
-    const { data: events, mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
+    const { data: events = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
         'mainEvents',
         async () => {
             const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true` )
@@ -73,8 +75,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
         },
-        { fallbackData: [] }
+        { dedupingInterval: 800 }
     )
+
+    console.log( 'rendered', Date.now() )
 
     const mainEvents = useMemo( () => {
         return events?.filter( ev => {
@@ -87,41 +91,40 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
         } );
     }, [ events, selectedStudio, selectedInstructor ] );
 
-    const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
-        if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
-            api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
-                .then( ( { status, data } ) => {
-                    if ( status === 200 || status === 204 ) {
-                        mutateMainEvents()
-                        mutateUserEvents()
-                        setEventPopup( { show: false, event: undefined } )
-                    } else {
-                        setToast( danger( 'Erro ao cancelar evento' ) )
-                        console.log( data )
-                    }
-                } )
-                .catch( error => {
-                    setToast( danger( 'Erro ao cancelar evento' ) )
-                    console.log( error )
-                } )
-        } else {
-            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
-                .then( ( { status, data } ) => {
-                    if ( status === 200 || status === 201 ) {
-                        mutateMainEvents()
-                        mutateUserEvents()
-                        setEventPopup( { show: false, event: undefined } )
-                    } else {
-                        setToast( danger( 'Erro ao agendar evento' ) )
-                        console.log( data )
-                    }
-                } )
-                .catch( error => {
-                    setToast( danger( 'Erro ao agendar evento' ) )
-                    console.log( error )
-                } )
+    const attendToEvent = useCallback( async ( event: IFullEvent ): Promise<void> => {
+        try {
+            const { data, status } = await api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
+            if ( status === 201 ) {
+                await mutateMainEvents()
+                await mutateUserEvents()
+                setEventPopup( { show: false, event: undefined } )
+            } else {
+                setToast( danger( 'Erro ao agendar evento' ) )
+                console.log( data )
+            }
+
+        } catch ( error ) {
+            setToast( danger( 'Erro ao agendar evento' ) )
+            console.log( error )
         }
-    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast ] )
+
+    const dontAttendToEvent = useCallback( async ( event: IFullEvent ): Promise<void> => {
+        try {
+            const { data, status } = await api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
+            if ( status === 204 ) {
+                await mutateMainEvents()
+                await mutateUserEvents()
+                setEventPopup( { show: false, event: undefined } )
+            } else {
+                setToast( danger( 'Erro ao cancelar evento' ) )
+                console.log( data )
+            }
+        } catch ( error ) {
+            setToast( danger( 'Erro ao cancelar evento' ) )
+            console.log( error )
+        }
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast ] )
 
     const handleSelectEvent = useCallback( ( event: IFullEvent ): void => setEventPopup( { show: true, event } ), [ setEventPopup ] )
 
@@ -321,14 +324,14 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                                     icon='cross-circle'
                                     intent='danger'
                                     text='Cancelar Agendamento'
-                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    onClick={ () => attendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                                 : < Button
                                     icon='tick-circle'
                                     intent='primary'
                                     text='Participar'
-                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    onClick={ () => dontAttendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                         }
@@ -338,7 +341,9 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             </div>
         </Dialog >
     </>
-}
+} )
+
+Events.displayName = 'Events'
 
 const PupilEvents = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => (
     <WithAuth role='user'>
