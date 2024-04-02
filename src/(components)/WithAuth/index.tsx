@@ -1,19 +1,17 @@
 "use client"
-import { memo, useEffect, useMemo, useState } from 'react';
-import { useToaster, warn } from '@/(context)/toasterctx';
+import { memo, useMemo } from 'react';
 import Loading from '../Loading';
 import Unauthorized from '../Unauthorized';
 import { useSession } from 'next-auth/react';
 
-const WAuth = (
+const WithAuth = memo( (
     { role, children }: {
         role: 'user' | 'admin' | 'instructor',
         children: JSX.Element[] | JSX.Element
     }
 ) => {
     const { data: session, status } = useSession()
-    const { setToast } = useToaster()
-    const [ toasted, setToasted ] = useState( false )
+
     const isAuthorized = useMemo( () => {
         const isAdmin = session?.user?.isAdmin
         const isInstructor = session?.user?.role.startsWith( 'instructor' ) || isAdmin
@@ -24,16 +22,8 @@ const WAuth = (
             ( role === 'user' && isLoggedIn )
     }, [ session?.user, role ] )
 
-    useEffect( () => {
-        if ( !toasted && !isAuthorized && status !== 'loading' ) {
-            setToast( warn( 'Por favor, faça o login.' ) )
-            setToasted( true )
-        }
-    }, [ isAuthorized, setToast, status, toasted ] );
-
     return status === 'loading' ? <Loading /> : isAuthorized ? children : <Unauthorized role={ session?.user?.role as string } />
-
-};
-const WithAuth = memo( WAuth );
+} )
+WithAuth.displayName = 'WithAuth';
 
 export default WithAuth;

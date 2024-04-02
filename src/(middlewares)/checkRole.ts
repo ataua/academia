@@ -17,9 +17,8 @@ const checkRole = async ( role: 'user' | 'instructor' | 'admin', req: NextApiReq
         let isAuthorized = isAdmin || isInstructor || isUser
         if ( !isAuthorized ) throw new Err( 403, "Não autorizado" )
         return NextResponse.next()
-
     } catch ( error: any ) {
-        return res.status( error?.code || 500 ).json( { message: error?.message || error } )
+        return res.status( error?.code || 500 ).json( { message: error?.message || error, data: null } )
     }
 }
 
