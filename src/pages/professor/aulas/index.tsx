@@ -24,17 +24,22 @@ import fullName from '@/(lib)/fullname';
 const DnDCalendar = withDragAndDrop( Calendar )
 
 export const getServerSideProps = ( async ( context ) => {
-    const studios = await api.server( context )
-        .get( `/studios` )
-        .then( ( { data } ) => data )
-    const rooms: IFullRoom[] = []
-    studios.forEach( ( st: IFullStudio ) => {
-        st?.rooms?.forEach( stRoom => {
-            if ( !rooms.some( r => r.id === stRoom.id ) )
-                rooms.push( stRoom )
+    try {
+        const studios = await api.server( context )
+            .get( `/studios` )
+            .then( ( { data } ) => data )
+        const rooms: IFullRoom[] = []
+        studios.forEach( ( st: IFullStudio ) => {
+            st?.rooms?.forEach( stRoom => {
+                if ( !rooms.some( r => r.id === stRoom.id ) )
+                    rooms.push( stRoom )
+            } )
         } )
-    } )
-    return { props: { studios, rooms } }
+        return { props: { studios, rooms } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { studios: [], rooms: [] } }
+    }
 } ) satisfies GetServerSideProps<{ studios: IFullStudio[], rooms: IFullRoom[] }>
 
 const InstructorClassesComponent = ( { studios, rooms }: { studios: IFullStudio[], rooms: IFullRoom[] } ) => {

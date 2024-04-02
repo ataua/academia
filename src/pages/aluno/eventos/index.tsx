@@ -15,14 +15,19 @@ import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
-    const [ instructors, studios ] = await Promise.all( [
-        api.server( context ).get( `/instructors` ),
-        api.server( context ).get( `/studios` )
-    ] )
-        .then( ( [ instructors, studios ] ) => [
-            instructors.data, studios.data
+    try {
+        const [ instructors, studios ] = await Promise.all( [
+            api.server( context ).get( `/instructors` ),
+            api.server( context ).get( `/studios` )
         ] )
-    return { props: { instructors, studios } }
+            .then( ( [ instructors, studios ] ) => [
+                instructors.data, studios.data
+            ] )
+        return { props: { instructors, studios } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { instructors: [], studios: [] } }
+    }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
 const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
