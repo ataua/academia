@@ -36,19 +36,19 @@ const swrOptions = {
     refreshInterval: 0 // não atualiza os dados automaticamente
 }
 
-const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
+const ButtonItem = memo( ( { intent, evt, onClick, isEnrolled }: { intent: Intent, evt: IFullEvent, onClick: () => void, isEnrolled?: boolean } ) => (
     <Card
         compact={ true }
         title={ evt.title }
-        onClick={ onClick }
-        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? '!bg-green-500' : '!bg-[#3174ad]' }` }
+        onClick={ evt.availableSpots <= 0 && !isEnrolled ? undefined : onClick }
+        className={ `flex flex-row gap-4 flex-wrap !p-2 w-full ${ evt.availableSpots <= 0 && !isEnrolled ? 'cursor-not-allowed !bg-gray-300' : intent === 'success' ? 'cursor-pointer !bg-green-500' : 'cursor-pointer !bg-[#3174ad]' }` }
     >
         <span className={ `rounded-md py-1 px-2 !bg-white !text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
-        <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
-        <span className='!text-white'>{ `${ evt.room?.studio?.name }, sala ${ evt.room?.name } ` }</span>
+        <span className='!text-white font-bold'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name } ` }</span>
+        <span className='!text-white font-bold'>{ `${ evt.room?.studio?.name }, sala ${ evt.room?.name } ( ${ evt.availableSpots } vagas)` }</span>
     </Card >
 ),
-    ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
+    // ( prevProps, nextProps ) => prevProps.isEnrolled === nextProps.isEnrolled
 );
 
 ButtonItem.displayName = 'ButtonItem';
@@ -143,10 +143,14 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
 
     const handleSelectEvent = useCallback( ( event: IFullEvent ): void => setEventPopup( { show: true, event } ), [ setEventPopup ] )
 
-    const eventPropGetter = useCallback( ( { id }: any ) => (
+    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
         {
             ...( !!userEvents?.find( evt => evt.id === id ) && {
                 className: '!bg-green-500'
+            } ),
+            // eventos com vagas esgotadas
+            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
+                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
             } ),
         }
     ), [ userEvents ] )
@@ -230,7 +234,7 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                             evt={ evt }
                             key={ evt.id }
                             onClick={ () => handleSelectEvent( evt as IFullEvent ) }
-                            shouldUpdate={ isEnrolled }
+                            isEnrolled={ isEnrolled }
                         />
                     } )
                     : <p>Não há eventos disponíveis. Confira os filtros utilizados.</p>
@@ -243,7 +247,7 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
-                    <span>horários disponíveis</span>
+                    <span>Disponível</span>
                 </span>
                 {/* <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
@@ -251,9 +255,11 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                 </span> */}
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>Eventos agendados</span>
+                    <span>Agendado</span>
                 </span>
-                <span></span>
+                <span>
+                    <div className="w-4 h-4 bg-gray-300 rounded-full sm:ml-4"></div>
+                    <span>Sem vagas</span></span>
             </div>
 
             <Divider />

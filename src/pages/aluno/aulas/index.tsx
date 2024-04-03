@@ -235,15 +235,19 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
-                    <span>Horários disponíveis</span>
+                    <span>Disponível</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>Horários confirmados</span>
+                    <span>Agendado</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
-                    <span>* Clique para agendar ou cancelar horário</span>
+                    <div className="w-4 h-4 bg-green-300 rounded-full sm:ml-4"></div>
+                    <span>Sem vagas</span>
                 </span>
+            </div>
+            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
+                <span>* Clique para agendar ou cancelar um horário</span>
             </div>
 
             <Divider />
