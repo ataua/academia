@@ -30,6 +30,12 @@ export const getServerSideProps = ( async ( context ) => {
     }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
+const swrOptions = {
+    dedupingInterval: 400, // requisições feitas nesse intervalo serão consideradas a mesma
+    revalidateOnFocus: false, // altera comportamento padrão do SWR
+    refreshInterval: 0 // não atualiza os dados automaticamente
+}
+
 const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
     <Card
         compact={ true }
@@ -41,7 +47,8 @@ const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Int
         <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
         <span className='!text-white'>{ `${ evt.room?.studio?.name }, sala ${ evt.room?.name } ` }</span>
     </Card >
-), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
+),
+    ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
 );
 
 ButtonItem.displayName = 'ButtonItem';
@@ -66,13 +73,13 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                 allDay: false
             } ) )
         },
-        { dedupingInterval: 800 }
+        swrOptions
     )
 
     const { data: events = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
         'mainEvents',
         async () => {
-            const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true` )
+            const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true&t=${ new Date().getTime() }` )
             return data.map( ( evt: IFullEvent ) => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -81,7 +88,7 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                 allDay: false
             } ) )
         },
-        { dedupingInterval: 800 }
+        swrOptions
     )
 
     console.log( 'rendered', Date.now() )
@@ -97,35 +104,37 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
         } );
     }, [ events, selectedStudio, selectedInstructor ] );
 
-    const attendToEvent = useCallback( async ( event: IFullEvent ): Promise<void> => {
+    const attendToEvent = useCallback( ( event: IFullEvent ): void => {
         try {
-            const { data, status } = await api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
-            if ( status === 201 ) {
-                await mutateMainEvents()
-                await mutateUserEvents()
-                setEventPopup( { show: false, event: undefined } )
-            } else {
-                setToast( danger( 'Erro ao agendar evento' ) )
-                console.log( data )
-            }
-
+            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` ).then( ( { data, status } ) => {
+                if ( status === 201 ) {
+                    mutateMainEvents()
+                    mutateUserEvents( ( currentEvents = [] ) => [ ...currentEvents, event ] )
+                    setEventPopup( { show: false, event: undefined } )
+                } else {
+                    setToast( danger( 'Erro ao agendar evento' ) )
+                    console.log( data )
+                }
+            } )
         } catch ( error ) {
             setToast( danger( 'Erro ao agendar evento' ) )
             console.log( error )
         }
     }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast ] )
 
-    const dontAttendToEvent = useCallback( async ( event: IFullEvent ): Promise<void> => {
+    const dontAttendToEvent = useCallback( ( event: IFullEvent ): void => {
         try {
-            const { data, status } = await api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
-            if ( status === 204 ) {
-                await mutateMainEvents()
-                await mutateUserEvents()
-                setEventPopup( { show: false, event: undefined } )
-            } else {
-                setToast( danger( 'Erro ao cancelar evento' ) )
-                console.log( data )
-            }
+            api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
+                .then( ( { status, data } ): void => {
+                    if ( status === 204 ) {
+                        mutateMainEvents()
+                        mutateUserEvents( currentEvents => currentEvents?.filter( evt => evt.id !== event.id ) )
+                        setEventPopup( { show: false, event: undefined } )
+                    } else {
+                        setToast( danger( 'Erro ao cancelar evento' ) )
+                        console.log( data )
+                    }
+                } )
         } catch ( error ) {
             setToast( danger( 'Erro ao cancelar evento' ) )
             console.log( error )
@@ -330,14 +339,14 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                                     icon='cross-circle'
                                     intent='danger'
                                     text='Cancelar Agendamento'
-                                    onClick={ () => attendToEvent( eventPopup.event! ) }
+                                    onClick={ () => dontAttendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                                 : < Button
                                     icon='tick-circle'
                                     intent='primary'
                                     text='Participar'
-                                    onClick={ () => dontAttendToEvent( eventPopup.event! ) }
+                                    onClick={ () => attendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                         }

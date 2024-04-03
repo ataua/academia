@@ -27,36 +27,42 @@ export const getServerSideProps = ( async ( context ) => {
     }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
+const swrOptions = {
+    dedupingInterval: 400, // requisições feitas nesse intervalo serão consideradas a mesma
+    revalidateOnFocus: false, // altera comportamento padrão do SWR
+    refreshInterval: 0 // não atualiza os dados automaticamente
+}
+
 const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
-    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
+    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
+        'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events?type=class` )
-            .then( ( { data } ) => data
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
-                    allDay: false
-                } ) ) )
-        , { fallbackData: [] }
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) ) ),
+        swrOptions
     )
 
-    const { data: mainEvents = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>( 'mainEvents',
-        () => api.client.get( `/events?type=class&isAuthorized=true` )
-            .then( ( { data } ) => data
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
-                    allDay: false
-                } ) ) )
-        , { fallbackData: [] }
+    const { data: mainEvents = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
+        'mainEvents',
+        () => api.client.get( `/events?type=class&isAuthorized=true&t=${ new Date().getTime() }` )
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) ) ),
+        swrOptions
     )
 
     const handleSelectEvent = useCallback( ( event: object ) => {
@@ -65,7 +71,7 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 204 ) {
                         mutateMainEvents()
-                        mutateUserEvents()
+                        mutateUserEvents( currentEvents => currentEvents?.filter( evt => evt.id !== ( event as IFullEvent ).id ) )
                     } else {
                         setToast( danger( 'Erro ao cancelar aula' ) )
                     }
@@ -83,7 +89,7 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 201 ) {
                         mutateMainEvents()
-                        mutateUserEvents()
+                        mutateUserEvents( ( currentEvents = [] ) => [ ...currentEvents, event as IFullEvent ] )
                     } else {
                         setToast( danger( 'Erro ao agendar aula' ) )
                     }

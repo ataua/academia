@@ -25,6 +25,7 @@ export const createEventService = async ( eventData: IEvent | IEvent[] ) => {
 
 export const getEventsService = async ( query?: any ) => {
     try {
+        delete query.t
         return await getEvents( query )
     } catch ( error: any ) {
         throw new Err( error?.code || 500, error?.message || error )
