@@ -5,7 +5,7 @@ import type { GetServerSideProps } from 'next'
 import { Button, Card, Dialog, Divider, H1, H2, H5, Intent, Section } from "@blueprintjs/core"
 import { RiAdminFill } from 'react-icons/ri';
 import { IEvent, IFullEvent, IFullStudio, IFullUser } from '@/(types)/models';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Calendar } from 'react-big-calendar';
 import api from '@/(lib)/axios';
 import { end, formats, localizer, messages, start } from '@/(lib)/calendar';
@@ -15,38 +15,53 @@ import { useToaster, danger } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
-    const [ instructors, studios ] = await Promise.all( [
-        api.server( context ).get( `/instructors` ),
-        api.server( context ).get( `/studios` )
-    ] )
-        .then( ( [ instructors, studios ] ) => [
-            instructors.data, studios.data
+    try {
+        const [ instructors, studios ] = await Promise.all( [
+            api.server( context ).get( `/instructors` ),
+            api.server( context ).get( `/studios` )
         ] )
-    return { props: { instructors, studios } }
+            .then( ( [ instructors, studios ] ) => [
+                instructors.data, studios.data
+            ] )
+        return { props: { instructors, studios } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { instructors: [], studios: [] } }
+    }
 } ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
-const ButtonItem = memo( ( { intent, evt, onClick, shouldUpdate }: { intent: Intent, evt: IFullEvent, onClick: () => void, shouldUpdate: boolean } ) => (
+const swrOptions = {
+    dedupingInterval: 400, // requisições feitas nesse intervalo serão consideradas a mesma
+    revalidateOnFocus: false, // altera comportamento padrão do SWR
+    refreshInterval: 0 // não atualiza os dados automaticamente
+}
+
+const ButtonItem = memo( ( { intent, evt, onClick, isEnrolled }: { intent: Intent, evt: IFullEvent, onClick: () => void, isEnrolled?: boolean } ) => (
     <Card
         compact={ true }
         title={ evt.title }
-        onClick={ onClick }
-        className={ `flex flex-row gap-4 flex-wrap font-bold w-full cursor-pointer ${ intent === 'success' ? '!bg-green-500' : '!bg-[#3174ad]' }` }
+        onClick={ evt.availableSpots <= 0 && !isEnrolled ? undefined : onClick }
+        className={ `flex flex-row gap-4 flex-wrap !p-2 w-full ${ evt.availableSpots <= 0 && !isEnrolled ? 'cursor-not-allowed !bg-gray-300' : intent === 'success' ? 'cursor-pointer !bg-green-500' : 'cursor-pointer !bg-[#3174ad]' }` }
     >
         <span className={ `rounded-md py-1 px-2 !bg-white !text-black` }>{ `${ evt.start.toLocaleString().substring( 0, 17 ) } - ${ evt.end.toLocaleTimeString().substring( 0, 5 ) } ` }</span>
-        <span className='!text-white'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name }` }</span>
+        <span className='!text-white font-bold'>{ `${ fullName( evt.instructor?.name, evt.instructor?.lastName ) } - ${ evt.name } ` }</span>
+        <span className='!text-white font-bold'>{ `${ evt.room?.studio?.name }, sala ${ evt.room?.name } ( ${ evt.availableSpots } vagas)` }</span>
     </Card >
-), ( prevProps, nextProps ) => prevProps.shouldUpdate === nextProps.shouldUpdate
+),
+    // ( prevProps, nextProps ) => prevProps.isEnrolled === nextProps.isEnrolled
 );
 
 ButtonItem.displayName = 'ButtonItem';
 
-const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
+const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
-    const [ eventPopup, setEventPopup ] = useState( { show: false, event: undefined as IFullEvent | undefined } )
     const { setToast } = useToaster()
+
+    const [ eventPopup, setEventPopup ] = useState( { show: false, event: undefined as IFullEvent | undefined } )
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
+
+    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
         'userEvents',
         async () => {
             const { data } = await api.client.get( `/users/${ session?.user.id }/events` )
@@ -58,13 +73,13 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
         },
-        { fallbackData: [] }
+        swrOptions
     )
 
-    const { data: events, mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
+    const { data: events = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
         'mainEvents',
         async () => {
-            const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true` )
+            const { data } = await api.client.get( `/events?type=meeting&isAuthorized=true&t=${ new Date().getTime() }` )
             return data.map( ( evt: IFullEvent ) => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -73,8 +88,10 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 allDay: false
             } ) )
         },
-        { fallbackData: [] }
+        swrOptions
     )
+
+    console.log( 'rendered', Date.now() )
 
     const mainEvents = useMemo( () => {
         return events?.filter( ev => {
@@ -87,48 +104,53 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
         } );
     }, [ events, selectedStudio, selectedInstructor ] );
 
-    const toggleAttendToEvent = useCallback( ( event: IFullEvent ): void => {
-        if ( userEvents?.find( ( evt: IFullEvent ) => evt.id === event.id ) ) {
+    const attendToEvent = useCallback( ( event: IFullEvent ): void => {
+        try {
+            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` ).then( ( { data, status } ) => {
+                if ( status === 201 ) {
+                    mutateMainEvents()
+                    mutateUserEvents( ( currentEvents = [] ) => [ ...currentEvents, event ] )
+                    setEventPopup( { show: false, event: undefined } )
+                } else {
+                    setToast( danger( 'Erro ao agendar evento' ) )
+                    console.log( data )
+                }
+            } )
+        } catch ( error ) {
+            setToast( danger( 'Erro ao agendar evento' ) )
+            console.log( error )
+        }
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast ] )
+
+    const dontAttendToEvent = useCallback( ( event: IFullEvent ): void => {
+        try {
             api.client.delete( `/users/${ session?.user.id }/events/${ event.id }` )
-                .then( ( { status, data } ) => {
-                    if ( status === 200 || status === 204 ) {
+                .then( ( { status, data } ): void => {
+                    if ( status === 204 ) {
                         mutateMainEvents()
-                        mutateUserEvents()
+                        mutateUserEvents( currentEvents => currentEvents?.filter( evt => evt.id !== event.id ) )
                         setEventPopup( { show: false, event: undefined } )
                     } else {
                         setToast( danger( 'Erro ao cancelar evento' ) )
                         console.log( data )
                     }
                 } )
-                .catch( error => {
-                    setToast( danger( 'Erro ao cancelar evento' ) )
-                    console.log( error )
-                } )
-        } else {
-            api.client.post( `/users/${ session?.user.id }/events/${ event.id }` )
-                .then( ( { status, data } ) => {
-                    if ( status === 200 || status === 201 ) {
-                        mutateMainEvents()
-                        mutateUserEvents()
-                        setEventPopup( { show: false, event: undefined } )
-                    } else {
-                        setToast( danger( 'Erro ao agendar evento' ) )
-                        console.log( data )
-                    }
-                } )
-                .catch( error => {
-                    setToast( danger( 'Erro ao agendar evento' ) )
-                    console.log( error )
-                } )
+        } catch ( error ) {
+            setToast( danger( 'Erro ao cancelar evento' ) )
+            console.log( error )
         }
-    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast ] )
 
     const handleSelectEvent = useCallback( ( event: IFullEvent ): void => setEventPopup( { show: true, event } ), [ setEventPopup ] )
 
-    const eventPropGetter = useCallback( ( { id }: any ) => (
+    const eventPropGetter = useCallback( ( { id, availableSpots }: any ) => (
         {
             ...( !!userEvents?.find( evt => evt.id === id ) && {
                 className: '!bg-green-500'
+            } ),
+            // eventos com vagas esgotadas
+            ...( !userEvents?.find( evt => evt.id === id ) && ( availableSpots <= 0 ) && {
+                className: '!bg-gray-300 !pointer-events-none !cursor-not-allowed'
             } ),
         }
     ), [ userEvents ] )
@@ -212,7 +234,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                             evt={ evt }
                             key={ evt.id }
                             onClick={ () => handleSelectEvent( evt as IFullEvent ) }
-                            shouldUpdate={ isEnrolled }
+                            isEnrolled={ isEnrolled }
                         />
                     } )
                     : <p>Não há eventos disponíveis. Confira os filtros utilizados.</p>
@@ -225,7 +247,7 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
-                    <span>horários disponíveis</span>
+                    <span>Disponível</span>
                 </span>
                 {/* <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-violet-400 rounded-full sm:ml-4"></div>
@@ -233,9 +255,11 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                 </span> */}
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>Eventos agendados</span>
+                    <span>Agendado</span>
                 </span>
-                <span></span>
+                <span>
+                    <div className="w-4 h-4 bg-gray-300 rounded-full sm:ml-4"></div>
+                    <span>Sem vagas</span></span>
             </div>
 
             <Divider />
@@ -321,14 +345,14 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
                                     icon='cross-circle'
                                     intent='danger'
                                     text='Cancelar Agendamento'
-                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    onClick={ () => dontAttendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                                 : < Button
                                     icon='tick-circle'
                                     intent='primary'
                                     text='Participar'
-                                    onClick={ () => toggleAttendToEvent( eventPopup.event! ) }
+                                    onClick={ () => attendToEvent( eventPopup.event! ) }
                                     className='btn ml-auto'
                                 />
                         }
@@ -338,7 +362,9 @@ const Events = ( { instructors, studios }: { instructors: IFullUser[], studios: 
             </div>
         </Dialog >
     </>
-}
+} )
+
+Events.displayName = 'Events'
 
 const PupilEvents = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => (
     <WithAuth role='user'>

@@ -23,10 +23,15 @@ import { MdOutlineAlternateEmail } from "react-icons/md";
 import { ImHome } from "react-icons/im";
 import useSWR, { mutate } from "swr";
 export const getServerSideProps = ( async ( context ) => {
-    const adminList = await api.server( context ).get( `/users` )
-        .then( res => res.data )
-        .then( res => res.filter( ( user: IFullUser ) => user.isAdmin ) )
-    return { props: { adminList } }
+    try {
+        const adminList = await api.server( context ).get( `/users` )
+            .then( res => res.data )
+            .then( res => res.filter( ( user: IFullUser ) => user.isAdmin ) )
+        return { props: { adminList } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { adminList: [] } }
+    }
 } ) satisfies GetServerSideProps<{ adminList: IFullUser[] }>
 
 interface IError {

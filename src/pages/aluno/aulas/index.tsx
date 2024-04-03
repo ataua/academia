@@ -15,32 +15,54 @@ import { danger, useToaster } from '@/(context)/toasterctx';
 import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
+    try {
+        const instructorsReq = await api.server( context ).get( `/instructors` )
+        const studiosReq = await api.server( context ).get( `/studios` )
 
-    const instructorsReq = await api.server( context ).get( `/instructors` )
-    const studiosReq = await api.server( context ).get( `/studios` )
-    const mainEventsReq = await api.server( context ).get( `/events?type=class` )
+        const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq ] ).then( ( [ instructors, studios ] ) => [ instructors.data, studios.data ] )
+        return { props: { instructors, studios } }
+    } catch ( error: any ) {
+        console.error( error.status, error.message )
+        return { props: { instructors: [], studios: [] } }
+    }
+} ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[] }>
 
-    const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq, mainEventsReq ] ).then( ( [ instructors, studios, mainEvents ] ) => [ instructors.data, studios.data, mainEvents.data ] )
-    return { props: { instructors, studios, mainEvents } }
-} ) satisfies GetServerSideProps<{ instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] }>
+const swrOptions = {
+    dedupingInterval: 400, // requisições feitas nesse intervalo serão consideradas a mesma
+    revalidateOnFocus: false, // altera comportamento padrão do SWR
+    refreshInterval: 0 // não atualiza os dados automaticamente
+}
 
-const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => {
+const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
     const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ selectedInstructor, setSelectedInstructor ] = useState<IFullUser | undefined>( undefined )
     const [ selectedStudio, setSelectedStudio ] = useState<IFullStudio | undefined>( undefined )
 
-    const { data: userEvents, mutate: mutateUserEvents } = useSWR<IFullEvent[]>( 'userEvents',
+    const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
+        'userEvents',
         () => api.client.get( `/users/${ session?.user.id }/events?type=class` )
-            .then( ( { data } ) => data
-                .map( ( evt: IFullEvent ) => ( {
-                    ...evt,
-                    start: new Date( evt.start ),
-                    end: new Date( evt.end ),
-                    title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
-                    allDay: false
-                } ) ) )
-        , { fallbackData: [] }
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) ) ),
+        swrOptions
+    )
+
+    const { data: mainEvents = [], mutate: mutateMainEvents } = useSWR<IFullEvent[]>(
+        'mainEvents',
+        () => api.client.get( `/events?type=class&isAuthorized=true&t=${ new Date().getTime() }` )
+            .then( ( { data } ) => data.map( ( evt: IFullEvent ) => ( {
+                ...evt,
+                start: new Date( evt.start ),
+                end: new Date( evt.end ),
+                title: `${ evt.name } - ${ fullName( evt.instructor!.name, evt.instructor!.lastName ) } (${ evt.availableSpots } vagas)`,
+                allDay: false
+            } ) ) ),
+        swrOptions
     )
 
     const handleSelectEvent = useCallback( ( event: object ) => {
@@ -48,7 +70,8 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             api.client.delete( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 204 ) {
-                        mutateUserEvents()
+                        mutateMainEvents()
+                        mutateUserEvents( currentEvents => currentEvents?.filter( evt => evt.id !== ( event as IFullEvent ).id ) )
                     } else {
                         setToast( danger( 'Erro ao cancelar aula' ) )
                     }
@@ -65,7 +88,8 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             api.client.post( `/users/${ session?.user.id }/events/${ ( event as IFullEvent ).id }` )
                 .then( ( { status } ) => {
                     if ( status === 200 || status === 201 ) {
-                        mutateUserEvents()
+                        mutateMainEvents()
+                        mutateUserEvents( ( currentEvents = [] ) => [ ...currentEvents, event as IFullEvent ] )
                     } else {
                         setToast( danger( 'Erro ao agendar aula' ) )
                     }
@@ -75,7 +99,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                     console.log( error )
                 } )
         }
-    }, [ mutateUserEvents, session?.user.id, setToast, userEvents ] )
+    }, [ mutateMainEvents, mutateUserEvents, session?.user.id, setToast, userEvents ] )
 
     const handleSelectInstructor = ( id: string ) => {
         if ( selectedInstructor?.id === id ) {
@@ -110,7 +134,7 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
                 ...evt,
                 start: new Date( evt.start ),
                 end: new Date( evt.end ),
-                title: `Sala: ${ selectedStudio?.rooms?.find( room => room.id === evt.roomId )?.name } - ${ evt.name } (${ evt.availableSpots } vagas)`,
+                title: `${ evt.name } - Sala: ${ evt.room?.name } (${ evt.availableSpots } vagas)`,
                 allDay: false
             } ) )
         }, [ mainEvents, selectedInstructor, selectedStudio ]
@@ -211,15 +235,19 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
             <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-[#3174ad] rounded-full"></div>
-                    <span>Horários disponíveis</span>
+                    <span>Disponível</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
                     <div className="w-4 h-4 bg-green-500 rounded-full sm:ml-4"></div>
-                    <span>Horários confirmados</span>
+                    <span>Agendado</span>
                 </span>
                 <span className='flex flex-row flex-nowrap gap-2'>
-                    <span>* Clique para agendar ou cancelar horário</span>
+                    <div className="w-4 h-4 bg-green-300 rounded-full sm:ml-4"></div>
+                    <span>Sem vagas</span>
                 </span>
+            </div>
+            <div className='px-4 w-full flex flex-col sm:flex-row gap-2 content-center justify-between'>
+                <span>* Clique para agendar ou cancelar um horário</span>
             </div>
 
             <Divider />
@@ -261,12 +289,11 @@ const Classes = ( { instructors, studios, mainEvents }: { instructors: IFullUser
     </>
 }
 
-const UserClasses = ( { instructors, studios, mainEvents }: { instructors: IFullUser[], studios: IFullStudio[], mainEvents: IFullEvent[] } ) => (
+const UserClasses = ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => (
     <WithAuth role='user'>
         <Classes
             instructors={ instructors }
             studios={ studios }
-            mainEvents={ mainEvents }
         />
     </WithAuth>
 )

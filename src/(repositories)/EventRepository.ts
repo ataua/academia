@@ -1,6 +1,8 @@
 import Err from "@/(lib)/err";
 import { AttendeeModel } from "@/(models)/AttendeeModel";
 import { EventModel } from "@/(models)/EventModel";
+import { RoomModel } from "@/(models)/RoomModel";
+import { StudioModel } from "@/(models)/StudioModel";
 import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
 import { Op } from "sequelize";
@@ -35,7 +37,19 @@ export const getEvents = async ( query?: any ) => {
                 {
                     model: UserModel,
                     as: 'instructor',
-                    attributes: [ 'name', 'lastName' ]
+                    attributes: [ 'id', 'name', 'lastName' ]
+                },
+                {
+                    model: RoomModel,
+                    as: 'room',
+                    attributes: [ 'id', 'name' ],
+                    include: [
+                        {
+                            model: StudioModel,
+                            as: 'studio',
+                            attributes: [ 'id', 'name' ]
+                        }
+                    ]
                 }
             ],
             order: [ [ 'start', 'ASC' ] ]

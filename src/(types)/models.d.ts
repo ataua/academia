@@ -93,8 +93,17 @@ interface IFullEvent extends IEvent {
     id: number;
     price: number;
     instructor?: {
+        id: string;
         name: string;
         lastName: string;
+    }
+    room?: {
+        id: string;
+        name: string;
+        studio?: {
+            id: string;
+            name: string;
+        }
     }
 }
 

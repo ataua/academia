@@ -49,3 +49,6 @@ credentials.json
 !.env.project
 
 TODO.md
+*.csv
+*.log
+/logs
