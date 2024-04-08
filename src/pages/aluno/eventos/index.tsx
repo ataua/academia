@@ -16,13 +16,10 @@ import fullName from '@/(lib)/fullname';
 
 export const getServerSideProps = ( async ( context ) => {
     try {
-        const [ instructors, studios ] = await Promise.all( [
-            api.server( context ).get( `/instructors` ),
-            api.server( context ).get( `/studios` )
-        ] )
-            .then( ( [ instructors, studios ] ) => [
-                instructors.data, studios.data
-            ] )
+        const instructorsReq = await api.server( context ).get( `/instructors` )
+        const studiosReq = await api.server( context ).get( `/studios` )
+
+        const [ instructors, studios, mainEvents ] = await Promise.all( [ instructorsReq, studiosReq ] ).then( ( [ instructors, studios ] ) => [ instructors.data, studios.data ] )
         return { props: { instructors, studios } }
     } catch ( error: any ) {
         console.error( error.status, error.message )
@@ -50,7 +47,6 @@ const ButtonItem = memo( ( { intent, evt, onClick, isEnrolled }: { intent: Inten
 ),
     // ( prevProps, nextProps ) => prevProps.isEnrolled === nextProps.isEnrolled
 );
-
 ButtonItem.displayName = 'ButtonItem';
 
 const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], studios: IFullStudio[] } ) => {
@@ -64,7 +60,7 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
     const { data: userEvents = [], mutate: mutateUserEvents } = useSWR<IFullEvent[]>(
         'userEvents',
         async () => {
-            const { data } = await api.client.get( `/users/${ session?.user.id }/events` )
+            const { data } = await api.client.get( `/users/${ session?.user.id }/events?type=meeting` )
             return data.map( ( evt: IFullEvent ) => ( {
                 ...evt,
                 start: new Date( evt.start ),
@@ -91,8 +87,6 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
         swrOptions
     )
 
-    console.log( 'rendered', Date.now() )
-
     const mainEvents = useMemo( () => {
         return events?.filter( ev => {
             // Verifica se selectedStudio e selectedInstructor são undefined
@@ -103,6 +97,21 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
             return isStudioMatch && isInstructorMatch;
         } );
     }, [ events, selectedStudio, selectedInstructor ] );
+
+    const availableInstructors = useMemo(
+        () => {
+            let filtered = instructors
+            if ( selectedStudio ) {
+                filtered = filtered?.filter( instr =>
+                    mainEvents.some( evt =>
+                        selectedStudio?.rooms?.some( room => room.id === evt.roomId && evt.instructorId === instr.id )
+                    )
+                );
+            }
+            return selectedStudio ? filtered : []
+        },
+        [ instructors, mainEvents, selectedStudio ]
+    )
 
     const attendToEvent = useCallback( ( event: IFullEvent ): void => {
         try {
@@ -182,7 +191,7 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
             icon={ <RiAdminFill size={ 25 } /> }
             className='w-full mb-4 rounded-md'
         >
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-100 text-b1' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Estúdio</H5>
                     <div
@@ -202,22 +211,27 @@ const Events = memo( ( { instructors, studios }: { instructors: IFullUser[], stu
                 </div>
             </div>
 
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-100 text-b1' >
                 <div className='w-full flex flex-col'>
                     <H5 className='w-full'>Professor</H5>
                     <div
                         className="flex gap-2 flex-wrap"
                     >
-                        { instructors?.map( ( { id, name, lastName } ) => (
-                            <Button
-                                key={ id }
-                                className='btn'
-                                intent={ selectedInstructor?.id === id ? 'primary' : undefined }
-                                text={ `${ name } ${ lastName }` }
-                                type='button'
-                                onClick={ () => handleSelectInstructor( id ) }
-                            />
-                        ) ) }
+                        { !!selectedStudio
+                            ? !!availableInstructors.length
+                                ? availableInstructors?.map( ( { id, name, lastName } ) => (
+                                    <Button
+                                        key={ id }
+                                        className='btn'
+                                        intent={ selectedInstructor?.id === id ? 'primary' : undefined }
+                                        text={ `${ name } ${ lastName }` }
+                                        type='button'
+                                        onClick={ () => handleSelectInstructor( id ) }
+                                    />
+                                ) )
+                                : <p>Não há eventos cadastradas para esse estúdio</p>
+                            : <p>Por favor, selecione um estúdio</p>
+                        }
                     </div>
                 </div>
             </div>

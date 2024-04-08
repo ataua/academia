@@ -26,6 +26,7 @@ import api from '@/(lib)/axios';
 import InputPassword from '@/(components)/InputPassword';
 import useSWR from 'swr';
 import Loading from '@/(components)/Loading';
+import { useSession } from 'next-auth/react';
 
 interface IError {
     name: string[];
@@ -37,6 +38,7 @@ interface IError {
 }
 
 const AdminProfileComponent = () => {
+    const { data: session } = useSession()
     const { setToast } = useToaster()
     const [ errors, setErrors ] = useState<ZodFormattedError<IError, string>>()
     const [ userRole, setUserRole ] = useState( 'user' )
@@ -58,7 +60,9 @@ const AdminProfileComponent = () => {
         }
         return (
             user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
-            user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() )
+            user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
+            user?.email?.includes( inputValue.toLowerCase() ) ||
+            user?.whatsapp?.includes( inputValue )
         )
     } )
         .filter( user => filterOptions.isAdmin ? user.isAdmin : user )
@@ -282,15 +286,17 @@ const AdminProfileComponent = () => {
                             <Radio label="Professor 1" value="instructor1" />
                             <Radio label="Professor 2" value="instructor2" />
                         </RadioGroup>
-                        <SwitchCard
-                            checked={ isAdmin }
-                            alignIndicator='right'
-                            compact={ true }
-                            label='Admin: '
-                            elevation={ 1 }
-                            onChange={ () => setIsAdmin( !isAdmin ) }
-                            className='px-2 w-fit ml-auto'
-                        />
+                        { session?.user.isAdmin && (
+                            <SwitchCard
+                                checked={ isAdmin }
+                                alignIndicator='right'
+                                compact={ true }
+                                label='Admin: '
+                                elevation={ 1 }
+                                onChange={ () => setIsAdmin( !isAdmin ) }
+                                className='px-2 w-fit ml-auto'
+                            />
+                        ) }
                     </div>
 
                     <div className='flex gap-6'>
@@ -310,7 +316,7 @@ const AdminProfileComponent = () => {
                 <div className='flex flex-row gap-2 p-2 rounded-md w-full items-center'>
                     <Label htmlFor='name' className='min-w-[280px] w-full !m-auto'>
                         <h5 className='w-[96px]'>Nome</h5>
-                        <input name='name' type="text" placeholder="Nome ou Sobrenome" value={ inputValue } onChange={ e => setInputValue( e.target.value ) }
+                        <input name='name' type="text" placeholder="Termo da busca" value={ inputValue } onChange={ e => setInputValue( e.target.value ) }
                             className='rouded rounded-md !m-0'
                         />
                     </Label>
@@ -368,14 +374,16 @@ const AdminProfileComponent = () => {
                                         </div>
 
                                         <div className='grid place-content-center gap-2'>
-                                            <SwitchCard
-                                                checked={ isAdmin }
-                                                alignIndicator='right'
-                                                compact={ true }
-                                                onClick={ () => changeIsAdmin( id ) }
-                                                label='Admin: '
-                                                className='mb-4 w-fit'
-                                            />
+                                            { session?.user.isAdmin && (
+                                                <SwitchCard
+                                                    checked={ isAdmin }
+                                                    alignIndicator='right'
+                                                    compact={ true }
+                                                    onClick={ () => changeIsAdmin( id ) }
+                                                    label='Admin: '
+                                                    className='mb-4 w-fit'
+                                                />
+                                            ) }
                                             <Button intent='primary' className='btn' onClick={ () => setPopupData( { open: true, id, role, isAdmin } ) }>Editar</Button>
                                         </div>
 
@@ -443,7 +451,7 @@ const AdminProfileComponent = () => {
                 >
                     <div className='mx-auto mb-4 w-full flex flex-row content-stretch p-1 rounded-md bg-red-200'>
                         <div
-                            className='block w-full p-1'
+                            className='flex flex-row w-full p-1'
                         >
                             <span>Clique no botão &quot;Excluir&quot; para excluir esse usuário permanentemente.</span>
                             <Button
@@ -461,7 +469,7 @@ const AdminProfileComponent = () => {
 }
 
 const AdminProfile = () => (
-    <WithAuth role='admin'>
+    <WithAuth role='instructor'>
         <AdminProfileComponent />
     </WithAuth>
 )
