@@ -130,13 +130,7 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
                     selectedStudio?.rooms?.some( room => room.id === evt.roomId )
                 )
             }
-            return filtered?.map( evt => ( {
-                ...evt,
-                start: new Date( evt.start ),
-                end: new Date( evt.end ),
-                title: `${ evt.name } - Sala: ${ evt.room?.name } (${ evt.availableSpots } vagas)`,
-                allDay: false
-            } ) )
+            return filtered
         }, [ mainEvents, selectedInstructor, selectedStudio ]
     )
 
@@ -150,7 +144,7 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
                     )
                 );
             }
-            return filtered
+            return selectedStudio ? filtered : []
         },
         [ instructors, mainEvents, selectedStudio ]
     )
@@ -214,16 +208,21 @@ const Classes = ( { instructors, studios }: { instructors: IFullUser[], studios:
                     <div
                         className="flex gap-2 flex-wrap"
                     >
-                        { availableInstructors?.map( ( { id, name, lastName } ) => (
-                            <Button
-                                key={ id }
-                                className='btn'
-                                intent={ selectedInstructor?.id === id ? 'primary' : undefined }
-                                text={ `${ name } ${ lastName }` }
-                                type='button'
-                                onClick={ () => handleSelectInstructor( id ) }
-                            />
-                        ) ) }
+                        { !!selectedStudio
+                            ? !!availableInstructors.length
+                                ? availableInstructors?.map( ( { id, name, lastName } ) => (
+                                    <Button
+                                        key={ id }
+                                        className='btn'
+                                        intent={ selectedInstructor?.id === id ? 'primary' : undefined }
+                                        text={ `${ name } ${ lastName }` }
+                                        type='button'
+                                        onClick={ () => handleSelectInstructor( id ) }
+                                    />
+                                ) )
+                                : <p>Não há aulas cadastradas para esse estúdio</p>
+                            : <p>Por favor, selecione um estúdio</p>
+                        }
                     </div>
                 </div>
 

@@ -257,7 +257,7 @@ const InstructorEventsComponent = ( { studios, rooms }: { studios: IFullStudio[]
             icon={ <FaClipboardList size={ 25 } /> }
             className='w-full mb-4 rounded-md text-b1'
         >
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-200 text-b1' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-100 text-b1' >
 
                 <label
                     className='w-full flex flex-row gap-6'
@@ -307,7 +307,7 @@ const InstructorEventsComponent = ( { studios, rooms }: { studios: IFullStudio[]
             icon={ <FaHouseChimneyWindow size={ 25 } /> }
             className='w-full mb-4 rounded-md text-b1'
         >
-            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-200 text-b1' >
+            <div className='flex flex-col p-4 m-4 gap-2 rounded-md border border-gray-300 bp5-elevation-2 bg-indigo-100 text-b1' >
 
                 <div className='w-full flex flex-col gap-2'>
                     <h5 className='w-full'>Estúdio</h5>
