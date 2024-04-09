@@ -11,7 +11,6 @@ const Home = () => {
             <H1 className='!text-b1'>Olá, { fullName( session?.user?.name as string, session?.user?.lastName as string ) }.</H1>
             <br />
             <p>Selecione uma opção no menu lateral, clicando na imagem do aplicativo.</p>
-            <p>Novos usuários podem agendar uma aula gratuita.</p>
             <br />
             <p>Saiba mais sobre nossos espaços e nossa história, visite nosso site principal:</p>
             <p className='flex gap-4 mt-4'>
