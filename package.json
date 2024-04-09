@@ -44,6 +44,7 @@
         "react-dom": "18.2.0",
         "react-icons": "^4.12.0",
         "react-input-mask": "^2.0.4",
+        "resend": "^3.2.0",
         "sequelize": "^6.33.0",
         "sharp": "^0.32.6",
         "swr": "^2.2.4",
