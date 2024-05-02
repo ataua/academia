@@ -8,7 +8,7 @@ export const createStudioService = async ( studioData: IStudio ) => {
         return await createStudio( studioData )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -17,7 +17,7 @@ export const getStudioByIdService = async ( id: number ) => {
         return await getStudioById( id )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -26,7 +26,7 @@ export const getStudiosService = async () => {
         return await getStudios()
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -35,7 +35,7 @@ export const deleteStudioService = async ( id: number ) => {
         return await deleteStudio( id )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -44,6 +44,6 @@ export const updateStudioService = async ( id: number, studioData: IStudio ) => 
         return await updateStudio( id, studioData )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
