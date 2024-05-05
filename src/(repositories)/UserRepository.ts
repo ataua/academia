@@ -18,7 +18,7 @@ export const createUser = async ( userData: IUser ): Promise<Model<IUser>> => {
         return user
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -38,7 +38,7 @@ export const updateUser = async ( userData: IUser, id: string ): Promise<IUser |
         return null
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -47,7 +47,7 @@ export const getUserWithPassword = async ( id: string ): Promise<Model<IUser> | 
         return await UserModel.findByPk( id );
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -64,7 +64,7 @@ export const getUserById = async ( id: string ): Promise<Model<IUser> | null> =>
         return user;
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -79,7 +79,7 @@ export const getUserImage = async ( id: string ) => {
         return image
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -94,7 +94,7 @@ export const getUsers = async (): Promise<Model<IUser>[] | null> => {
         return users;
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -106,7 +106,7 @@ export const getUserByEmail = async ( email: string ) => {
         return user as unknown as IUser;
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -115,7 +115,7 @@ export const deleteUser = async ( id: string ): Promise<number> => {
         return await UserModel.destroy( { where: { id }, truncate: false } );
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -138,7 +138,7 @@ export const getInstructors = async (): Promise<Model<IUser>[] | null> => {
         return instructors;
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -179,7 +179,7 @@ export const getUserEvents = async ( userId: string, query?: any ) => {
         const events = user?.get( 'enrolledEvents' )
         return events as IFullEvent[]
     } catch ( error: any ) {
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -191,7 +191,7 @@ export const deleteUserEvent = async ( userId: string, eventId: number ) => {
         }
         return deleted
     } catch ( error: any ) {
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -206,7 +206,7 @@ export const createUserEvent = async ( userId: string, eventId: number ) => {
         )
         return created
     } catch ( error: any ) {
-        throw new Err( 500, error?.message )
+        throw new Err( error.code || 500, error?.message )
     }
 }
 
@@ -217,6 +217,6 @@ export const updateIsPresent = async ( userId: string, eventId: number ) => {
         } )
         await AttendeeModel.update( { isPresent: !attendee?.get( 'isPresent' ) }, { where: { userId, eventId } } )
     } catch ( error: any ) {
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
