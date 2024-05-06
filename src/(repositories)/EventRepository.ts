@@ -37,7 +37,8 @@ export const getEvents = async ( query?: any ) => {
                 {
                     model: UserModel,
                     as: 'instructor',
-                    attributes: [ 'id', 'name', 'lastName' ]
+                    attributes: [ 'id', 'name', 'lastName' ],
+                    order: [ [ 'name', 'ASC' ] ]
                 },
                 {
                     model: RoomModel,
@@ -68,6 +69,7 @@ export const getEventsByInstructorId = async ( instructorId: string ) => {
                 {
                     model: UserModel,
                     as: 'eventAttendees',
+                    order: [ [ 'name', 'ASC' ] ]
                 }
             ],
             order: [ [ 'start', 'ASC' ] ]
@@ -114,7 +116,7 @@ export const getEventAttendeesById = async ( eventId: number ) => {
                 {
                     model: UserModel,
                     as: 'eventAttendees',
-                    order: [ [ 'start', 'ASC' ] ]
+                    order: [ [ 'name', 'ASC' ] ]
                 }
             ],
             order: [ [ 'start', 'ASC' ] ]

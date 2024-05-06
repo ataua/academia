@@ -60,21 +60,6 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                     </li>
 
                     <li>
-                        <Link href='/admin/cadastros'>
-                            <Button
-                                type='button'
-                                intent='primary'
-                                fill large
-                                icon={ <FaCircleUser /> }
-                                className={ `btn w-full ${ pathname === '/admin/cadastros' && 'currentpath' }` }
-                                text='Usuários'
-                                onClick={ onClick }
-                            />
-
-                        </Link>
-                    </li>
-
-                    <li>
                         <Link href='/admin/estudios'>
                             <Button
                                 type='button'

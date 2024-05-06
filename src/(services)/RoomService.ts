@@ -7,7 +7,7 @@ export const createRoomService = async ( roomData: IRoom ) => {
         return await createRoom( roomData )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -16,7 +16,7 @@ export const getRoomsService = async () => {
         return await getRooms()
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -25,7 +25,7 @@ export const getRoomByIdService = async ( id: number ) => {
         return await getRoomById( id )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -34,7 +34,7 @@ export const updateRoomService = async ( id: number, roomData: IRoom ) => {
         return await updateRoom( id, roomData )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
 
@@ -43,6 +43,6 @@ export const deleteRoomService = async ( id: number ): Promise<number> => {
         return await deleteRoom( id )
     } catch ( error: any ) {
         if ( error?.code ) throw error
-        throw new Err( 500, error?.message )
+        throw new Err( error?.code || 500, error?.message )
     }
 }
