@@ -58,12 +58,9 @@ const AdminProfileComponent = () => {
         if ( inputValue === '' ) {
             return user;
         }
-        return (
-            user.name.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
-            user?.lastName?.toLocaleLowerCase().includes( inputValue.toLowerCase() ) ||
-            user?.email?.includes( inputValue.toLowerCase() ) ||
-            user?.whatsapp?.includes( inputValue )
-        )
+        const query = inputValue.toLocaleLowerCase().split( ' ' )
+        const searchData = [ user.name, user.lastName, user.email, user.whatsapp ].join( ' ' ).toLocaleLowerCase()
+        return query.every( q => searchData.includes( q ) )
     } )
         .filter( user => filterOptions.isAdmin ? user.isAdmin : user )
         .filter( user => filterOptions.isInstructor ? user.role.startsWith( 'instructor' ) : user )
