@@ -1,7 +1,7 @@
 import { Button, Drawer, H3 } from "@blueprintjs/core"
 import { useSession, signOut } from "next-auth/react"
 import Link from "next/link"
-import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck } from "react-icons/fa6"
+import { FaCalendarCheck, FaCalendarDay, FaCalendarPlus, FaCircleUser, FaHouseCircleCheck, FaDatabase } from "react-icons/fa6"
 import { ImExit } from "react-icons/im"
 import { MdOutlineSelfImprovement } from "react-icons/md"
 import { useRouter } from 'next/router';
@@ -57,6 +57,36 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                 <>
                     <li className='w-100 text-center'>
                         <H3 className='!text-b1'>Admin</H3>
+                    </li>
+
+                    <li>
+                        <Link href='/admin/db'>
+                            <Button
+                                type='button'
+                                intent='primary'
+                                fill large
+                                icon={ <FaDatabase /> }
+                                className={ `btn w-full ${ pathname === '/admin/db' && 'currentpath' }` }
+                                text='Banco de dados'
+                                onClick={ onClick }
+                            />
+
+                        </Link>
+                    </li>
+
+                    <li>
+                        <Link href='/admin/cadastros'>
+                            <Button
+                                type='button'
+                                intent='primary'
+                                fill large
+                                icon={ <FaCircleUser /> }
+                                className={ `btn w-full ${ pathname === '/admin/cadastros' && 'currentpath' }` }
+                                text='Usuários'
+                                onClick={ onClick }
+                            />
+
+                        </Link>
                     </li>
 
                     <li>

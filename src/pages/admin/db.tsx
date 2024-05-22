@@ -1,14 +1,25 @@
 import WithAuth from "@/(components)/WithAuth";
 import { useToaster, success, danger } from "@/(context)/toasterctx";
 import api from "@/(lib)/axios";
+import { IFullEvent, IFullStudio, IFullUser } from "@/(types)/models";
 import { Button } from "@blueprintjs/core";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import jsonexport from 'jsonexport';
+import getDateTime from "@/(lib)/getdatetime";
+
 const Loading = await import( "@/(components)/Loading" ).then( res => res.default ) // para evitar o lazy loading, que faz com que o botão 'pisque' enquanto carrega o componente.
+
+interface IDb {
+    users?: IFullUser[];
+    events?: IFullEvent[];
+    studios?: IFullStudio[];
+}
 
 const DbContent = () => {
     const { setToast } = useToaster();
     const [ isLoading, setIsLoading ] = useState( [ false, false, false ] );
     const inputRef = useRef<HTMLInputElement>( null );
+    const exportRef = useRef<HTMLFormElement>( null )
 
     const updateDb = async () => {
         setIsLoading( [ true, isLoading[ 1 ], isLoading[ 2 ] ] )
@@ -77,50 +88,158 @@ const DbContent = () => {
         }
     }
 
+    const exportDb = async ( format: 'csv' | 'json' ) => {
+        const formData = new FormData( exportRef.current! )
+        if ( !Array.from( formData.entries() ).length ) {
+            setToast( danger( "Selecione ao menus uma opção para exportação" ) )
+            return
+        }
+        const exportData: Record<string, string[]> = {};
+        formData.forEach( ( value, key ) => {
+            if ( exportData[ key ] ) {
+                exportData[ key ].push( value as string );
+            } else {
+                exportData[ key ] = [ value as string ];
+            }
+        } );
+        const { data } = await api.client.post<IDb>( `/_db_/export`, {
+            options: exportData.options
+        } )
+        if ( format == 'json' ) {
+            const jsonData = JSON.stringify( data, null, 2 )
+            const blob = new Blob( [ jsonData ], { type: 'application/json' } )
+            const url = window.URL.createObjectURL( blob! );
+            const a = document.createElement( 'a' );
+            a.href = url;
+            a.setAttribute( 'download', `agendamento-${ getDateTime() }.${ format }` );
+            document.body.appendChild( a );
+            a.click();
+            window.URL.revokeObjectURL( url );
+            document.body.removeChild( a );
+        }
+        if ( format == 'csv' ) {
+            ( data as [] ).forEach( ( el, key ) => {
+                jsonexport( el, ( err, csv ) => {
+                    if ( err ) {
+                        console.error( 'Erro ao converter JSON para CSV:', err );
+                        return;
+                    }
+
+                    // Criar um blob com o conteúdo CSV
+                    const blob = new Blob( [ csv ], { type: 'text/csv' } );
+
+                    // Criar uma URL para o blob
+                    const url = window.URL.createObjectURL( blob );
+
+                    // Criar um link de download
+                    const a = document.createElement( 'a' );
+                    a.href = url;
+                    a.download = `agendamento-${ ++key }-${ getDateTime() }.csv`; // Nome do arquivo de download
+                    document.body.appendChild( a );
+
+                    // Simular um clique no link para iniciar o download
+                    a.click();
+
+                    // Limpar a URL do objeto blob
+                    window.URL.revokeObjectURL( url );
+                    document.body.removeChild( a );
+                } )
+            } );
+        }
+    }
+
     return (
         <div>
-            <h1>Database</h1>
+            <h1>Banco de Dados</h1>
             <div className="flex flex-col m-auto gap-4">
 
-                <Button
-                    intent='warning'
-                    onClick={ updateDb }
-                    className='btn'
-                    disabled={ isLoading[ 0 ] }
-                >
-                    { isLoading[ 0 ]
-                        ? <Loading size={ 24 } className='mx-auto' />
-                        : 'Atualizar o banco de dados'
-                    }
-                </Button>
+                <div className='rounded-md p-2 bg-orange-50 border border-cyan-100'>
+                    <p>Exportar banco de dados</p>
+                    <form ref={ exportRef } className="flex flex-col p-2 gap-2">
+                        <label>
+                            <input id="users" type="checkbox" value="users" name="options" />
+                            <span>Usuários</span>
+                        </label>
+                        <label>
+                            <input id="studios" type="checkbox" value="studios" name="options" />
+                            <span>Estúdios</span>
+                        </label>
+                        <label>
+                            <input id="events" type="checkbox" value="events" name="options" />
+                            <span>Eventos</span>
+                        </label>
+                    </form>
+                    <div className="flex flex-row gap-2">
+                        <Button
+                            intent='primary'
+                            onClick={ () => exportDb( 'json' ) }
+                            disabled={ isLoading[ 2 ] }
+                            className="ml-auto"
+                        >
+                            { isLoading[ 2 ]
+                                ? <Loading size={ 24 } className='mx-auto' />
+                                : 'JSON'
+                            }
+                        </Button>
+                        <Button
+                            intent='primary'
+                            onClick={ () => exportDb( 'csv' ) }
+                            disabled={ isLoading[ 2 ] }
+                        >
+                            { isLoading[ 2 ]
+                                ? <Loading size={ 24 } className='mx-auto' />
+                                : 'CSV'
+                            }
+                        </Button>
+                    </div>
+                </div>
 
-                <Button
-                    intent='danger'
-                    onClick={ createDb }
-                    className='btn'
-                    disabled={ isLoading[ 1 ] }
-                >
-                    { isLoading[ 1 ]
-                        ? <Loading size={ 24 } className='mx-auto' />
-                        : '( Re )criar o banco de dados*'
-                    }
-                </Button>
+                <div className='flex flex-col rounded-md p-2 bg-orange-50 mb-2 gap-2 border border-cyan-100'>
+                    <p>Inserir dados no banco de dados (arquivo .csv)</p>
+                    <input type="file" name="file" ref={ inputRef } accept=".csv" />
 
-                <p className="text-red-600">* CUIDADO, isso irá limpar todos os dados do banco!</p>
+                    <Button
+                        intent='primary'
+                        onClick={ insertDb }
+                        className='ml-auto'
+                        disabled={ isLoading[ 2 ] }
+                    >
+                        { isLoading[ 2 ]
+                            ? <Loading size={ 24 } className='mx-auto' />
+                            : 'Inserir'
+                        }
+                    </Button>
+                </div>
 
-                <input type="file" name="file" ref={ inputRef } accept=".csv" />
+                <div className='flex flex-col rounded-md p-2 bg-orange-50 mb-2 gap-2 border border-cyan-100'>
+                    <p>Estrutura do banco de dados</p>
+                    <Button
+                        intent='warning'
+                        onClick={ updateDb }
+                        className='btn'
+                        disabled={ isLoading[ 0 ] }
+                    >
+                        { isLoading[ 0 ]
+                            ? <Loading size={ 24 } className='mx-auto' />
+                            : 'Atualizar estrutura'
+                        }
+                    </Button>
 
-                <Button
-                    intent='primary'
-                    onClick={ insertDb }
-                    className='btn'
-                    disabled={ isLoading[ 2 ] }
-                >
-                    { isLoading[ 2 ]
-                        ? <Loading size={ 24 } className='mx-auto' />
-                        : 'Inserir dados no banco de dados'
-                    }
-                </Button>
+                    <Button
+                        intent='danger'
+                        onClick={ createDb }
+                        className='btn'
+                        disabled={ isLoading[ 1 ] }
+                    >
+                        { isLoading[ 1 ]
+                            ? <Loading size={ 24 } className='mx-auto' />
+                            : '( Re )criar o banco de dados*'
+                        }
+                    </Button>
+
+                    <p className="text-red-600">* CUIDADO, isso irá limpar todos os dados do banco!</p>
+                </div>
+
             </div>
         </div>
     );
