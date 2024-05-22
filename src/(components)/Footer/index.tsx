@@ -3,7 +3,7 @@ import Link from "next/link"
 import Shiva from '@public/assets/images/shiva.png'
 import Image from "next/image"
 
-const Footer = ( { className }: { className?: string } ) => {
+const Footer = () => {
     return (
         <>
             <div className='w-full pt-10 relative'>
@@ -11,8 +11,7 @@ const Footer = ( { className }: { className?: string } ) => {
                     src={ Shiva }
                     alt='shiva'
                     width={ 420 }
-                    loading='lazy'
-                    priority={ false }
+                    priority
                     className='mx-auto mb-2 z-10'
                 />
             </div>
