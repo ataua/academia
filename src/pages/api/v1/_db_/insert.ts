@@ -2,7 +2,7 @@ import checkRole from "@/(middlewares)/checkRole"
 import { NextApiRequest, NextApiResponse } from "next"
 import { UserModel } from "@/(models)/UserModel";
 import { hashPassword } from "@/(lib)/hash";
-import { IRole, IUser } from "@/(types)/models";
+import { IUser } from "@/(types)/models";
 
 const InsertDbRoute = async ( req: NextApiRequest, res: NextApiResponse ) => {
     try {
