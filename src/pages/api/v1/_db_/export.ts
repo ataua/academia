@@ -5,7 +5,12 @@ import { UserModel } from "@/(models)/UserModel";
 import { StudioModel } from "@/(models)/StudioModel";
 import { EventModel } from "@/(models)/EventModel";
 import { AttendeeModel } from "@/(models)/AttendeeModel";
-import { Sequelize } from "sequelize";
+
+export const config = {
+    api: {
+        responseLimit: '10mb',
+    },
+}
 
 const ExportDbRoute = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
@@ -29,10 +34,10 @@ const ExportDbRoute = async (req: NextApiRequest, res: NextApiResponse) => {
                     AttendeeModel.sync().then(() =>
                         EventModel.findAll({
                             include: [{
-                                    model: UserModel,
-                                    as: "instructor",
-                                    attributes: ["name", "lastName"]
-                                }, {
+                                model: UserModel,
+                                as: "instructor",
+                                attributes: ["name", "lastName"]
+                            }, {
                                 model: UserModel,
                                 as: "eventAttendees",
                                 attributes: ["name", "lastName"],
