@@ -203,7 +203,6 @@ const AdminStudioComponent = (
                         handleApiRequest={updateStudio}
                         adminList={adminList}
                         studioData={studioPopupData.studio}
-                        admin={adminList.find(user => user.id === studioPopupData.studio?.adminId)}
                     />
                 </Dialog>
             </Section >
