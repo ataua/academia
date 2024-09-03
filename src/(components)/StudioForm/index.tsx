@@ -31,7 +31,7 @@ const StudioForm = ({
 }) => {
     const [errors, setErrors] = useState<ZodFormattedError<IError, string>>()
     const [imageId, setImageId] = useState<number | undefined>(undefined)
-    const [studioAdmin, setStudioAdmin] = useState<IFullUser | undefined>(undefined)
+    const [studioAdmin, setStudioAdmin] = useState<IFullUser | undefined>(studioData?.adminId ? adminList.find(admin => admin.id === studioData?.adminId) : undefined)
     const [studioAdminPopupData, setStudioAdminPopupData] = useState({ open: false, id: '', name: '' })
 
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -158,7 +158,7 @@ const StudioForm = ({
                         <h5 className='min-w-[90px] h-fit my-auto'>Responsável</h5>
                         {studioAdmin && <span className='font-bold text-b1 text-xl'>{studioAdmin.name} {studioAdmin.lastName}</span>}
                         <Button
-                            text={studioAdmin ? 'Aterar ' : 'Adicionar '}
+                            text={studioAdmin ? 'Alterar ' : 'Adicionar '}
                             type="button"
                             onClick={() => setStudioAdminPopupData((data) => ({ ...data, open: true }))}
                             intent='primary'
@@ -186,7 +186,7 @@ const StudioForm = ({
                             text="Limpar"
                             type="reset"
                             intent='danger'
-                            onClick={() => { setStudioAdmin(undefined); setErrors(undefined) }}
+                            onClick={() => { setStudioAdmin(undefined); setErrors(undefined)}}
                         />
                         <Button
                             className='btn ml-4'
@@ -216,6 +216,7 @@ const StudioForm = ({
                         onClick={() => {
                             setStudioAdmin(admin);
                             setStudioAdminPopupData((data) => ({ ...data, open: false }))
+                            setErrors(errors => errors ? { ...errors, adminId: { _errors: [] } } : undefined);
                         }}
                     />)}
                 </div>
