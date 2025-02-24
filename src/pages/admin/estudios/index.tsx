@@ -9,8 +9,8 @@ import {
     H1
 } from "@blueprintjs/core";
 import WithAuth from "@/(components)/WithAuth";
-import { GetServerSideProps } from "next"
-import { useState } from "react"
+import { GetServerSideProps } from "next";
+import { useState } from "react";
 import { danger, success, useToaster } from "@/(context)/toasterctx";
 import { NewStudioSchema } from "@/(schemas)/models.zod";
 import { IFullRoom, IFullStudio, IFullUser, IStudio } from "@/(types)/models";
@@ -103,6 +103,29 @@ const AdminStudioComponent = (
         return res
     }
 
+    const deleteStudio = (id: string) => {
+        const res = api.client.delete(
+            `/studios/${id}`
+        )
+            .then(({ status, data }) => {
+                if (status === 204) {
+                    mutateStudios()
+                    setToast(success('Estúdio excluido com sucesso.'));
+                    setStudioPopupData({ open: false, studio: undefined })
+                    return true
+                } else {
+                    setToast(danger('Erro ao excluir estúdio.'));
+                    return false
+                }
+            })
+            .catch(error => {
+                console.log(error)
+                setToast(danger('Erro ao excluir estúdio.'))
+                return false
+            })
+        return res
+    }
+
     return (
         <>
             <H1>Gerenciamento de Estúdios</H1>
@@ -156,6 +179,14 @@ const AdminStudioComponent = (
                                             </div>
                                         </div>
                                         <div className="flex flex-col text-left gap-4">
+                                            <Button
+                                                text="Excluir"
+                                                intent="danger"
+                                                className='btn'
+                                                onClick={
+                                                    () => { deleteStudio(studio.id) }
+                                                }
+                                            />
                                             <Button
                                                 text="Editar"
                                                 intent="primary"
