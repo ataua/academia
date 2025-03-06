@@ -184,7 +184,7 @@ const AdminStudioComponent = (
                                                 intent="danger"
                                                 className='btn'
                                                 onClick={
-                                                    () => { deleteStudio(studio.id) }
+                                                    () => { deleteStudio(String(studio.id)) }
                                                 }
                                             />
                                             <Button
