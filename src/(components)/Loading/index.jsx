@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-const Chakra = import(`@public/assets/images/chakras/${Math.floor(Math.random()*7)+1}.png`)
+const Chakra = await import(`@public/assets/images/chakras/${Math.floor(Math.random()*7)+1}.png`)
 
 const Loading = ({size = 320, className = ''})=>{
 
