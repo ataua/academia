@@ -169,6 +169,20 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                     </li>
 
                     {/* <li>
+                        <Link href='/professor/reserva-sala'>
+                            <Button
+                                type='button'
+                                intent='primary'
+                                fill large
+                                icon={ <FaCalendarPlus /> }
+                                className={ `btn w-full ${ pathname === '/professor/reserva-sala' && 'currentpath' }` }
+                                text='Reservar Sala'
+                                onClick={ onClick }
+                            />
+                        </Link>
+                    </li> */}
+
+                    {/* <li>
                         <Link href='/professor/eventos'>
                             <Button
                                 type='button'
