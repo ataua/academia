@@ -1,7 +1,7 @@
 import { Button, Drawer, H3 } from "@blueprintjs/core"
 import { useSession, signOut } from "next-auth/react"
 import Link from "next/link"
-import { FaCalendarDay, FaCircleUser, FaHouseCircleCheck, FaDatabase } from "react-icons/fa6"
+import { FaCalendarDay, FaCircleUser, FaHouseCircleCheck, FaDatabase, FaCalendarPlus } from "react-icons/fa6"
 import { ImExit } from "react-icons/im"
 import { MdOutlineSelfImprovement } from "react-icons/md"
 import { useRouter } from 'next/router'
@@ -103,6 +103,20 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                         </Link>
                     </li>
 
+                    <li>
+                        <Link href='/admin/salas'>
+                            <Button
+                                type='button'
+                                intent='primary'
+                                fill large
+                                icon={ <FaCalendarPlus /> }
+                                className={ `btn w-full ${ pathname === '/admin/salas' && 'currentpath' }` }
+                                text='Reservas'
+                                onClick={ onClick }
+                            />
+                        </Link>
+                    </li>
+
                     {/* <li>
                         <Link href='/admin/eventos'>
                             <Button
@@ -191,19 +205,19 @@ const MenuContent = ( { onClick }: { onClick: () => void } ) => {
                     <H3 className='!text-b1'>Aluno</H3>
                 </li>
 
-                <li className='w-100 text-center'>
-                <Link href='/aluno/agenda'>
-                    <Button
-                        type='button'
-                        intent='primary'
-                        fill large
-                        icon={ <FaCalendarDay /> }
-                        className={ `btn w-full ${ pathname === '/aluno/agenda' && 'currentpath' }` }
-                        text='Agenda'
-                                onClick={onClick}
-                    />
-                </Link>
-            </li>
+                {/* <li className='w-100 text-center'>
+                    <Link href='/aluno/agenda'>
+                        <Button
+                            type='button'
+                            intent='primary'
+                            fill large
+                            icon={ <FaCalendarDay /> }
+                            className={ `btn w-full ${ pathname === '/aluno/agenda' && 'currentpath' }` }
+                            text='Agenda'
+                                    onClick={onClick}
+                        />
+                    </Link>
+                </li> */}
 
                 <li className='w-100 text-center'>
                     <Link href='/aluno/aulas'>
