@@ -7,6 +7,11 @@ import { UserModel } from "@/(models)/UserModel";
 import { IEvent } from "@/(types)/models";
 import { Op } from "sequelize";
 
+/**
+ * Cria um novo evento
+ * @param eventData Dados do evento a ser criado
+ * @returns O evento criado, ou um erro caso n o tenha sido poss vel criar
+ */
 export const createEvent = async ( eventData: IEvent ) => {
     try {
         const created = await EventModel.create( eventData )
@@ -16,6 +21,12 @@ export const createEvent = async ( eventData: IEvent ) => {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
+
+/**
+ * Cria v rios eventos de uma vez
+ * @param eventData Uma lista de objetos com os dados dos eventos a serem criados
+ * @returns Uma lista com os eventos criados, ou um erro caso não tenha sido possível criar
+ */
 export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
     try {
         const created = await EventModel.bulkCreate( eventData )
@@ -25,6 +36,16 @@ export const bulkCreateEvent = async ( eventData: IEvent[] ) => {
         throw new Err( error?.code || 500, error?.message || error )
     }
 }
+
+/**
+ * Busca eventos
+ * @param query Um objeto com filtros para a busca. Aceita as seguintes propriedades:
+ * - isAuthorized: boolean. Se verdadeiro, só serão retornados os eventos autorizados
+ * - roomId: number. Filtra os eventos para uma sala específica
+ * - instructorId: number. Filtra os eventos para um instrutor específico
+ * - studioId: number. Filtra os eventos para um estúdio específico
+ * @returns Uma lista com os eventos encontrados, ou um erro caso nío tenha sido possível encontrar
+ */
 export const getEvents = async ( query?: any ) => {
     try {
         const events = await EventModel.findAll( {
