@@ -11,24 +11,6 @@ const nextConfig = {
             }, {
                 protocol: 'http',
                 hostname: 'localhost',
-            }, {
-                protocol: 'http',
-                hostname: 'casadedelo.com.br',
-            }, {
-                protocol: 'https',
-                hostname: 'casadedelo.com.br',
-            }, {
-                protocol: 'http',
-                hostname: 'agendamento.casadedelo.com.br',
-            }, {
-                protocol: 'https',
-                hostname: 'agendamento.casadedelo.com.br',
-            }, {
-                protocol: 'https',
-                hostname: 'agendamento-delta.vercel.app',
-            }, {
-                protocol: 'https',
-                hostname: 'agendamento-yoga.vercel.app',
             }
         ],
     },

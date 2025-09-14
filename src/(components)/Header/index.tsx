@@ -22,8 +22,8 @@ const Header = () => {
                 </li>
 
                 <li className='flex flex-col w-fit whitespace-nowrap grow text-center content-center min-h-[80px]'>
-                    <H1 className='!text-a1'>Agendamento Yoga</H1>
-                    <small className='text-a1 font-bold'>Casa de Elo / Yoga Mudras</small>
+                    <H1 className='!text-a1'>Agendamento Academias</H1>
+                    <small className='text-a1 font-bold'>Academia</small>
                 </li>
 
                 <li className="hidden sm:flex gap-8 items-center ml-auto mr-6">

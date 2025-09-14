@@ -7,7 +7,7 @@ const PrivacyPolicy = () => {
 
             <H2>Introdução</H2>
 
-            <p>A <b>Casa de Elo Espaço de Yoga</b> está comprometida em proteger a privacidade de seus usuários. Esta Política de Privacidade descreve como coletamos, usamos e compartilhamos informações sobre você quando você usa nosso site, <b>https://agendamento-yoga.vercel.app</b>.</p>
+            <p>A <b>Academia</b> está comprometida em proteger a privacidade de seus usuários. Esta Política de Privacidade descreve como coletamos, usamos e compartilhamos informações sobre você quando você usa nosso site, <b>https://todo/#</b>.</p>
 
             <H2>Coleta de Informações</H2>
 
@@ -121,18 +121,18 @@ const PrivacyPolicy = () => {
             <div className="flex flex-col text-start p-4 rounded-md bg-[#fffa]">
                 <ul>
                     <li>
-                        <b>Casa de Elo Espaço de Yoga</b>
+                        <b>Academia</b>
                     </li>
                     <li>
-                        <b>Responsável: </b>Eloir Rocha
+                        <b>Responsável: </b>...
                     </li>
                     <li>
-                        <b>Endereço: </b>R. Estanislau Marks, 175 - Mossunguê, Curitiba - PR, 81200-090</li>
+                        <b>Endereço: </b>...</li>
                     <li>
-                        <b>Fone / WhatsApp: </b>41 99625-3935
+                        <b>Fone / WhatsApp: </b>00 98877-6655
                     </li>
                     <li>
-                        <b>E-mail: </b><a href="mailto:eloirrocha@hotmail.com">eloirrocha@hotmail.com</a>
+                        <b>E-mail: </b><a href="mailto:todo@mail.com">todo@mail.com</a>
                     </li>
                 </ul>
             </div>

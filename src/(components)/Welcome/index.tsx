@@ -15,7 +15,7 @@ const Welcome = () => {
     }, [] )
 
     return <>
-        <h1>Casa de Elo / Yoga Mudras</h1>
+        <h1>Academia</h1>
         <H2>Seja bem-vindo(a)</H2>
         <div className='flex flex-row w-100 gap-6 p-2 justify-center'>
 

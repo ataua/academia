@@ -1,14 +1,14 @@
 {
-    "name": "agendamento-yoga",
+    "name": "agendamento-academias",
     "version": "1.0.0",
     "license": "UNLICENSED",
     "author": {
         "name": "Atauã Pinali Doederlein",
         "email": "ataua.doederlein@gmail.com",
-        "url": "https://github.com/ataua/ataua"
+        "url": "https://github.com/ataua"
     },
-    "description": "Sistema de agendamento de aulas e eventos e controle de alunos para os estúdios de Yoga Casa de Elo e Yoga Mudras, em Curitiba - PR.",
-    "homepage": "https://agendamento-yoga.vercel.app/",
+    "description": "Sistema de agendamento de aulas e eventos e controle de alunos para academias.",
+    "homepage": "todo",
     "private": true,
     "engines": {
         "node": "^18.17.1 || ^18.18.1 || >=20.5.0"

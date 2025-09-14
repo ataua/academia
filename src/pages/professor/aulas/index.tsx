@@ -232,7 +232,7 @@ const InstructorClassesComponent = ( { studios, rooms }: { studios: IFullStudio[
                         type='text'
                         name='name'
                         ref={ nameRef }
-                        defaultValue='Hatha Yoga'
+                        defaultValue='Academia'
                         className='w-full'
                     />
                 </label>

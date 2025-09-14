@@ -1,7 +1,7 @@
 {
-    "name": "Agendamento Yoga",
-    "short_name": "Agendamento Yoga",
-    "description": "Aplicativo de agendamento de aulas e eventos para Casa de Elo Espaço de Yoga",
+    "name": "Agendamento Academias",
+    "short_name": "Agendamento Academias",
+    "description": "Aplicativo de agendamento de aulas e eventos para academias",
     "start_url": "/",
     "scope": "/",
     "display": "standalone",

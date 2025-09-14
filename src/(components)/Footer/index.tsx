@@ -19,7 +19,7 @@ const Footer = () => {
             <footer className=' relative w-full pb-12 pt-[4px] bg-gradient-to-tr from-b1 to-slate-400 -mt-4 z-20' >
                 <div className="h-[4px] w-full bg-a1 mb-10 "></div>
                 <div className='leading-12 text-a2 m-auto flex flex-col sm:flex-row justify-around text-center gap-4'>
-                    <span>&copy; { new Date().getFullYear() } Espaço de Yoga Casa de Elo</span>
+                    <span>&copy; { new Date().getFullYear() } Academia</span>
                     <span><Link href="/sobre" className='text-a2 hover:text-a1'>Sobre nós</Link></span>
                 </div>
             </footer>

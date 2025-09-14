@@ -14,8 +14,7 @@ const Home = () => {
             <br />
             <p>Saiba mais sobre nossos espaços e nossa história, visite nosso site principal:</p>
             <p className='flex gap-4 mt-4'>
-                <Link className='text-b1' href="https://casadeelo.com.br">Casa de Elo</Link>{ ` - ` }
-                <Link className='text-b1' href="https://www.yogamudras.com.br">Yoga Mudras</Link>
+                <Link className='text-b1' href="#">Academia</Link>
             </p>
         </>
     )

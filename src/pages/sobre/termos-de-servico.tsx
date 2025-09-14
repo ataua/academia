@@ -7,14 +7,14 @@ const ServiceTerms = () => {
 
             <H2>Introdução</H2>
 
-            <p>A <b>Casa de Elo Espaço de Yoga</b> oferece um serviço de agendamento de aulas de yoga online. Estes Termos de Serviço regem o uso do site <b>Agendamento Yoga</b> e do serviço de agendamento de aulas.</p>
+            <p>A <b>Academia</b> oferece um serviço de agendamento de aulas de academia online. Estes Termos de Serviço regem o uso do site <b>Agendamento Academias</b> e do serviço de agendamento de aulas.</p>
 
             <H2>Serviços oferecidos pelo site</H2>
 
-            <p>O site <b>Agendamento Yoga</b> oferece os seguintes serviços:</p>
+            <p>O site <b>Agendamento Academias</b> oferece os seguintes serviços:</p>
 
             <ul className="list-disc mx-4 text-base">
-                <li>Agendamento de aulas de yoga: os usuários podem agendar aulas de yoga online, de acordo com sua disponibilidade e preferências.</li>
+                <li>Agendamento de aulas: os usuários podem agendar aulas online, de acordo com sua disponibilidade e preferências.</li>
                 <li>Informações sobre a academia: os usuários podem encontrar informações sobre a academia, como horários de funcionamento, localização e contatos.</li>
                 <li>Notícias e eventos: os usuários podem acompanhar as notícias e eventos da academia.</li>
             </ul>
@@ -60,10 +60,10 @@ const ServiceTerms = () => {
 
             <p>Se você tiver alguma dúvida sobre estes Termos de Serviço, entre em contato conosco usando as seguintes informações:</p>
             <div className="flex flex-col text-start p-4 rounded-md bg-[#fffa]">
-                <H3>Casa de Elo Espaço de Yoga</H3>
-                <p>Endereço: R. Estanislau Marks, 175 - Mossunguê, Curitiba - PR, 81200-090</p>
-                <p>Telefone / WahtsApp: 41 96525-3935</p>
-                <p>E-mail: <a href="mailto:eloirrocha@hotmail.com">eloirrocha@hotmail.com</a></p>
+                <H3>Academia</H3>
+                <p>Endereço: ...</p>
+                <p>Telefone / WahtsApp: 00 98877-6655</p>
+                <p>E-mail: <a href="mailto:todo@mail.com.com">todo@email.com</a></p>
             </div>
         </div>
     )

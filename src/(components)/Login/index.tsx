@@ -17,7 +17,7 @@ const Login = () => {
     const [ userEmail, setUserEmail ] = useState( '' )
 
     const changePasswordMessage = ( host: 'app' | 'web' ) => {
-        const message = encodeURIComponent( `Olá.\nVocê pode gerar uma nova senha para acesso ao site Agendamento Yoga?\nSeguem meus dados:\nE-mail: ${ userEmail }\nObrigado.` )
+        const message = encodeURIComponent( `Olá.\nVocê pode gerar uma nova senha para acesso ao site Agendamento Academias?\nSeguem meus dados:\nE-mail: ${ userEmail }\nObrigado.` )
         return host === 'app'
             ? `https://wa.me/${ process.env.NEXT_PUBLIC_WHATS_PHONE }?text=` + message
             : `https://web.whatsapp.com/send?phone=${ process.env.NEXT_PUBLIC_WHATS_PHONE }&text=` + message
